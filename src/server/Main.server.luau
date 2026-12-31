@@ -9,9 +9,12 @@ local InvestigationService = require(ServerScriptService.Server.Services.Investi
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local StudioTestService = require(ServerScriptService.Server.Services.StudioTestService)
+local SurvivalService = require(ServerScriptService.Server.Services.SurvivalService)
 
 NetService.start()
 InvestigationService.start()
+SurvivalService.start()
+-- En dernier parmi les règles : les autres services écoutent déjà les phases.
 MatchService.start()
 StudioTestService.start()
 

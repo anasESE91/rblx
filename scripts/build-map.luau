@@ -4,6 +4,8 @@
 local fs = require("@lune/fs")
 local roblox = require("@lune/roblox")
 
+local Config = require("../src/shared/Config")
+
 local CFrame = roblox.CFrame
 local Color3 = roblox.Color3
 local Enum = roblox.Enum
@@ -91,6 +93,16 @@ end
 
 local map = Instance.new("Folder")
 map.Name = "Map"
+
+-- Invite tactile. Le joueur voit le texte dans sa langue (PromptController).
+local function addPrompt(parent, name, holdSeconds)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = name
+	prompt.HoldDuration = holdSeconds
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = parent
+end
 
 local function buildGround()
 	local size = (HALF_MAP + GROUND_MARGIN) * 2
@@ -237,7 +249,7 @@ local function buildChalet()
 		COLORS.stone,
 		Enum.Material.Slate
 	)
-	invisible(
+	local firePoint = invisible(
 		ghost(
 			part(
 				chalet,
@@ -248,6 +260,12 @@ local function buildChalet()
 			)
 		)
 	)
+	addPrompt(firePoint, "FeedFire", Config.tasks.holdSeconds)
+	Instance.new("Fire").Parent = firePoint
+	local glow = Instance.new("PointLight")
+	glow.Name = "Glow"
+	glow.Color = COLORS.window
+	glow.Parent = firePoint
 
 	-- Deux lampes suspendues éclairent toute la pièce.
 	for _, x in { -11, 11 } do
@@ -295,6 +313,9 @@ local function buildLogs(zone, parent)
 			Enum.Material.Wood
 		)
 		log.Shape = Enum.PartType.Cylinder
+		if index == 3 then
+			addPrompt(log, "TakeWood", Config.tasks.holdSeconds)
+		end
 	end
 end
 

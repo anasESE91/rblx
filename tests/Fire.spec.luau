@@ -1,0 +1,38 @@
+local Config = require("../src/shared/Config")
+local Fire = require("../src/server/Domain/Fire")
+
+local FIRE = Config.fire
+local NIGHT = Config.match.nightSeconds
+
+return {
+	["le feu baisse avec le temps"] = function()
+		local after = Fire.burn(100, 10, 4, FIRE)
+		assert(after < 100)
+		assert(math.abs(Fire.burn(100, 5, 4, FIRE) - (100 + after) / 2) < 0.001)
+	end,
+
+	["le feu ne descend pas sous zéro"] = function()
+		assert(Fire.burn(1, 1000, 4, FIRE) == 0)
+	end,
+
+	["une bûche rallume un feu éteint"] = function()
+		assert(Fire.addLog(0, FIRE) == FIRE.perLog)
+	end,
+
+	["une bûche ne dépasse pas le maximum"] = function()
+		assert(Fire.addLog(FIRE.max - 1, FIRE) == FIRE.max)
+	end,
+
+	["sans bois, le feu ne tient pas une nuit"] = function()
+		for players = Config.players.min, Config.players.max do
+			assert(Fire.burn(FIRE.max, NIGHT, players, FIRE) == 0, `{players} joueurs`)
+		end
+	end,
+
+	["un seul joueur ne suffit pas à tenir le feu"] = function()
+		-- Aller et retour vers la zone la plus proche, environ 90 studs, à 16 studs par seconde.
+		local logsPerNight = NIGHT / (2 * 90 / 16 + Config.tasks.holdSeconds)
+		local burned = (FIRE.burnPerSecond + FIRE.burnPerPlayer * Config.players.min) * NIGHT
+		assert(logsPerNight * FIRE.perLog < burned, "une personne seule suffit")
+	end,
+}

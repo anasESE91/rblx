@@ -18,6 +18,12 @@ function PositionService.getPosition(player: Player): Vector3?
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
+-- Contrôle fait par le serveur au moment d'une action.
+function PositionService.isNear(player: Player, target: Vector3, distance: number): boolean
+	local position = PositionService.getPosition(player)
+	return position ~= nil and (position - target).Magnitude <= distance
+end
+
 function PositionService.isInChalet(player: Player): boolean?
 	local position = PositionService.getPosition(player)
 	if not position then
