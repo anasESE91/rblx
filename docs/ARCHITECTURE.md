@@ -71,7 +71,8 @@ tests/               Tests des règles de Domain/
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
-| `ProgressionService` | 5. Progression | Expérience, apparences, sauvegarde |
+| `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
+| `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
@@ -142,7 +143,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
-- **Panne de lecture** : le joueur joue quand même, et ses gains sont ajoutés quand le service répond.
+- **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
 - **Dans Studio** : une sauvegarde en mémoire remplace le DataStore. On peut tester sans publier le jeu et sans toucher aux vraies données.
 
 ## 6. API : messages entre joueur et serveur
@@ -170,7 +171,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 

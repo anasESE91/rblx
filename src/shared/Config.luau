@@ -89,6 +89,10 @@ local Config = {
 		levelXp = { 0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200 },
 		-- Parties retenues pour ne pas en compter une deux fois.
 		recentMatches = 5,
+		-- Temps entre deux essais quand Roblox ne répond pas.
+		retrySeconds = 30,
+		-- Temps laissé aux derniers enregistrements quand le serveur s'éteint.
+		closeSeconds = 25,
 	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {

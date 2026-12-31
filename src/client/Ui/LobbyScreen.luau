@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local ProfileController = require(script.Parent.Parent.Controllers.ProfileController)
 local ReadyController = require(script.Parent.Parent.Controllers.ReadyController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
@@ -28,12 +29,24 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 		Vector2.new(0.5, 1)
 	)
 	counter.Parent = screen
+	local level = Theme.createLabel(
+		UDim2.fromOffset(240, 26),
+		UDim2.new(0.5, 0, 1, -16 - Theme.buttonHeight - 48),
+		Vector2.new(0.5, 1)
+	)
+	level.TextSize = 14
+	level.Visible = false
+	level.Parent = screen
 	local notice =
 		Theme.createLabel(UDim2.fromOffset(280, 52), UDim2.new(0.5, 0, 0, 82), Vector2.new(0.5, 0))
 	notice.Text = texts.aborted
 	notice.Visible = false
 	notice.Parent = screen
 
+	ProfileController.onChange(function(profile)
+		level.Text = ProfileController.describe(profile)
+		level.Visible = not notice.Visible
+	end)
 	button.Activated:Connect(ReadyController.toggle)
 	ReadyController.onChange(function(isReady)
 		button.Text = if isReady then texts.cancelReady else texts.ready
@@ -43,6 +56,7 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	return function(state)
 		screen.Enabled = state.phase == "lobby"
 		notice.Visible = state.aborted
+		level.Visible = level.Text ~= "" and not state.aborted
 		counter.Text = string.format(texts.readyCount, state.readyCount, state.neededCount)
 	end
 end

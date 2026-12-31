@@ -49,6 +49,10 @@ return {
 	storyProwler = "Rôdeur",
 	replay = "Rejouer",
 
+	level = "Niveau %d · %d / %d points",
+	lastLevel = "Niveau %d · %d points",
+	gained = "+%d points",
+
 	takeWood = "Prendre du bois",
 	feedFire = "Nourrir le feu",
 	repairGenerator = "Réparer",

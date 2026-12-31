@@ -49,6 +49,10 @@ return {
 	storyProwler = "Prowler",
 	replay = "Play again",
 
+	level = "Level %d · %d / %d points",
+	lastLevel = "Level %d · %d points",
+	gained = "+%d points",
+
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
 	repairGenerator = "Repair",

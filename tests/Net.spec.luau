@@ -40,6 +40,14 @@ return {
 		assert(not table.find(Net.publicEvents, "PrivateRole"))
 	end,
 
+	["un joueur ne peut envoyer que ces demandes, jamais d'expérience"] = function()
+		local allowed = { SetReady = 1, RequestFreeze = 1, CastVote = 1, EquipCosmetic = 1 }
+		for name in Net.requests do
+			assert(allowed[name], `{name} n'a pas été relu`)
+		end
+		assert(table.find(Net.privateEvents, "ProfileChanged"))
+	end,
+
 	["la limite de demandes est active"] = function()
 		assert(Config.requests.maxPerWindow >= 1)
 		assert(Config.requests.windowSeconds > 0)
