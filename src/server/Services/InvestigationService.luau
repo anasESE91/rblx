@@ -12,12 +12,16 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local BodyVisibility = require(ServerScriptService.Server.Domain.BodyVisibility)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrozenBodyModel = require(ServerScriptService.Server.Services.FrozenBodyModel)
+local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 
 type Body = {
 	model: Model,
 	position: Vector3,
 	copies: { [Player]: Model },
+	-- Témoins qui étaient tout près : ils ne doivent pas voir le corps surgir. Chacun le verra
+	-- après s'être éloigné une fois.
+	hiddenFrom: { [Player]: true },
 }
 
 local InvestigationService = {}
@@ -57,7 +61,11 @@ local function updateCopies()
 			-- Roblox vide le PlayerGui quand un joueur réapparaît : la copie est alors à renvoyer.
 			local seesNow = copy ~= nil and copy.Parent ~= nil
 			local distance = distanceTo(player, body.position)
-			local shouldSee = BodyVisibility.shouldSee(seesNow, distance, Config.body)
+			if not distance or distance > Config.body.hideBeyond then
+				body.hiddenFrom[player] = nil
+			end
+			local shouldSee = not body.hiddenFrom[player]
+				and BodyVisibility.shouldSee(seesNow, distance, Config.body)
 			if shouldSee and not seesNow then
 				sendCopy(body, player)
 			elseif not shouldSee then
@@ -67,20 +75,65 @@ local function updateCopies()
 	end
 end
 
-function InvestigationService.freeze(character: Model)
+-- Un joueur pris en plein saut laisse un corps posé au sol, pas en l'air.
+local function putOnGround(model: Model)
+	local ignored: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignored, player.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignored
+
+	local pivot = model:GetPivot()
+	local ground = workspace:Raycast(pivot.Position, Vector3.new(0, -100, 0), params)
+	if ground then
+		local gap = FrozenBodyModel.getBottom(model) - ground.Position.Y
+		model:PivotTo(pivot + Vector3.new(0, -gap, 0))
+	end
+end
+
+-- Laisse une copie gelée du personnage à l'endroit `at`.
+function InvestigationService.freeze(character: Model, at: CFrame, witnesses: { Player })
 	local model = FrozenBodyModel.create(character)
+	model:PivotTo(at)
+	putOnGround(model)
+	local hiddenFrom: { [Player]: true } = {}
+	for _, player in witnesses do
+		hiddenFrom[player] = true
+	end
 	local body: Body = {
 		model = model,
 		position = model:GetPivot().Position,
 		copies = {},
+		hiddenFrom = hiddenFrom,
 	}
 	table.insert(bodies, body)
+end
+
+local function removeAllBodies()
+	for _, body in bodies do
+		for player in table.clone(body.copies) do
+			removeCopy(body, player)
+		end
+		body.model:Destroy()
+	end
+	table.clear(bodies)
 end
 
 function InvestigationService.start()
 	Players.PlayerRemoving:Connect(function(player)
 		for _, body in bodies do
 			removeCopy(body, player)
+			body.hiddenFrom[player] = nil
+		end
+	end)
+	-- Les corps restent jusqu'à l'écran de fin, puis disparaissent avant la partie suivante.
+	MatchService.onPhase(function(state)
+		if state.phase == "lobby" then
+			removeAllBodies()
 		end
 	end)
 

@@ -32,6 +32,11 @@ function PositionService.isInChalet(player: Player): boolean?
 	return Zones.contains(chalet.Size, chalet.CFrame:PointToObjectSpace(position))
 end
 
+-- Dehors, à quelques pas de la porte avant.
+function PositionService.getDoorstep(): CFrame
+	return chalet.CFrame * CFrame.new(0, 0, chalet.Size.Z / 2 + 8)
+end
+
 -- Place les joueurs en cercle sur le tapis du chalet, tournés vers le centre.
 function PositionService.gatherInChalet(players: { Player })
 	for index, player in players do

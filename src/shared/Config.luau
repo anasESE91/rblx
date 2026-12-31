@@ -84,6 +84,8 @@ local Config = {
 		-- Deux seuils pour qu'un corps ne clignote pas quand un joueur reste à la limite.
 		showWithin = 33,
 		hideBeyond = 35,
+		-- Durée d'apparition et de disparition à l'écran.
+		fadeSeconds = 0.8,
 		checkSeconds = 0.25,
 		-- Attente maximale de toutes les pièces d'un corps, côté joueur.
 		receiveSeconds = 2,
