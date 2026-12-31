@@ -1,0 +1,59 @@
+--!strict
+-- Participants d'une partie et leur rôle. Cette liste reste sur le serveur : elle est secrète.
+-- Elle est liée au joueur, pas à son personnage : mourir ou réapparaître ne change rien.
+
+export type Role = "human" | "clone" | "prowler"
+
+export type Participant = {
+	userId: number,
+	name: string,
+	role: Role,
+	-- Faux quand le joueur a quitté : il ne compte plus, mais l'écran de fin s'en souvient.
+	isPresent: boolean,
+}
+
+local Roster = {}
+
+function Roster.new()
+	local participants: { [number]: Participant } = {}
+	local roster = {}
+
+	function roster.join(userId: number, name: string, role: Role)
+		participants[userId] = { userId = userId, name = name, role = role, isPresent = true }
+	end
+
+	function roster.leave(userId: number)
+		local participant = participants[userId]
+		if participant then
+			participant.isPresent = false
+		end
+	end
+
+	-- nil si le joueur ne participe pas ou s'il a quitté.
+	function roster.get(userId: number): Participant?
+		local participant = participants[userId]
+		return if participant and participant.isPresent then participant else nil
+	end
+
+	-- Joueurs encore présents, d'un seul rôle si `role` est donné. L'ordre est toujours le même.
+	function roster.list(role: Role?): { Participant }
+		local found: { Participant } = {}
+		for _, participant in participants do
+			if participant.isPresent and (role == nil or participant.role == role) then
+				table.insert(found, participant)
+			end
+		end
+		table.sort(found, function(a: Participant, b: Participant)
+			return a.userId < b.userId
+		end)
+		return found
+	end
+
+	function roster.clear()
+		table.clear(participants)
+	end
+
+	return roster
+end
+
+return Roster

@@ -100,6 +100,7 @@ stateDiagram-v2
 
 - Il y a deux journées, donc **deux votes d'exil** par partie.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
+- Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
 - Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».

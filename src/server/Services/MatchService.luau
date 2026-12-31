@@ -11,18 +11,22 @@ local MatchFlow = require(ServerScriptService.Server.Domain.MatchFlow)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local PublicMatch = require(ServerScriptService.Server.Domain.PublicMatch)
+local Roster = require(ServerScriptService.Server.Domain.Roster)
 local WeatherService = require(ServerScriptService.Server.Services.WeatherService)
 
-local MatchService = {}
+local MatchService = {
+	-- Rôles secrets : à ne jamais envoyer à un autre joueur que la personne concernée.
+	roster = Roster.new(),
+}
 
 local state = MatchFlow.newLobby()
 local settings = table.clone(Config.match)
 local readyPlayers: { [Player]: true } = {}
-local participants: { [Player]: true } = {}
+local roster = MatchService.roster
 
-local function count(players: { [Player]: true }): number
+local function getReadyCount(): number
 	local total = 0
-	for _ in players do
+	for _ in readyPlayers do
 		total += 1
 	end
 	return total
@@ -37,7 +41,7 @@ local function getNeededCount(): number
 end
 
 local function broadcast()
-	local lobby = { readyCount = count(readyPlayers), neededCount = getNeededCount() }
+	local lobby = { readyCount = getReadyCount(), neededCount = getNeededCount() }
 	NetService.sendToAll("MatchState", PublicMatch.describe(state, lobby))
 end
 
@@ -45,7 +49,7 @@ local function change(after: MatchFlow.State)
 	state = after
 	WeatherService.set(if after.phase == "night" then "night" else "day")
 	if after.phase == "lobby" then
-		table.clear(participants)
+		roster.clear()
 		PositionService.gatherInChalet(Players:GetPlayers())
 	end
 	broadcast()
@@ -55,7 +59,7 @@ end
 local function startMatch(now: number)
 	local players = Players:GetPlayers()
 	for _, player in players do
-		participants[player] = true
+		roster.join(player.UserId, player.DisplayName, "human")
 	end
 	table.clear(readyPlayers)
 	-- Une partie de test à un seul joueur ne doit pas s'arrêter aussitôt.
@@ -67,13 +71,12 @@ end
 local function update()
 	local now = workspace:GetServerTimeNow()
 	if state.phase == "lobby" then
-		if count(readyPlayers) >= getNeededCount() then
+		if getReadyCount() >= getNeededCount() then
 			startMatch(now)
 		end
 		return
 	end
-	local playerCount = count(participants)
-	local situation = { playerCount = playerCount, humanCount = playerCount }
+	local situation = { playerCount = #roster.list(), humanCount = #roster.list("human") }
 	local after = MatchFlow.step(state, now, situation, settings)
 	if after ~= state then
 		change(after)
@@ -99,7 +102,7 @@ function MatchService.start()
 	Players.PlayerAdded:Connect(broadcast)
 	Players.PlayerRemoving:Connect(function(player)
 		readyPlayers[player] = nil
-		participants[player] = nil
+		roster.leave(player.UserId)
 		-- Le joueur est encore dans la liste pendant cet événement.
 		task.defer(broadcast)
 	end)
