@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local BodyVisibility = require(ServerScriptService.Server.Domain.BodyVisibility)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrozenBodyModel = require(ServerScriptService.Server.Services.FrozenBodyModel)
+local PositionService = require(ServerScriptService.Server.Services.PositionService)
 
 type Body = {
 	model: Model,
@@ -24,12 +25,8 @@ local InvestigationService = {}
 local bodies: { Body } = {}
 
 local function distanceTo(player: Player, position: Vector3): number?
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if root and root:IsA("BasePart") then
-		return (root.Position - position).Magnitude
-	end
-	return nil
+	local playerPosition = PositionService.getPosition(player)
+	return if playerPosition then (playerPosition - position).Magnitude else nil
 end
 
 local function sendCopy(body: Body, player: Player)
