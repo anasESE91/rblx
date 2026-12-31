@@ -221,7 +221,7 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 - Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`).
 - Boutons assez grands pour le pouce, aucune action réservée au clavier.
-- Textes dans `src/shared/I18n/`, en anglais et en français. L'anglais sert de secours.
+- Textes dans `src/shared/I18n/`, en anglais et en français, un fichier par langue. La langue vient de `Player.LocaleId`, celle du compte Roblox. L'anglais sert de secours. Un test échoue si un texte manque dans une langue.
 
 ## 13. Décisions validées
 
