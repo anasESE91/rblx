@@ -8,6 +8,7 @@ local ExileVote = require(ServerScriptService.Server.Domain.ExileVote)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local ProwlerService = require(ServerScriptService.Server.Services.ProwlerService)
 
 local VoteService = {}
 
@@ -17,26 +18,21 @@ local isOpen = false
 
 local function getVoters(): ExileVote.Voters
 	local voters: ExileVote.Voters = {}
-	for _, participant in roster.list() do
-		if participant.role ~= "prowler" then
-			voters[participant.userId] = true
-		end
+	for _, participant in roster.listGroup() do
+		voters[participant.userId] = true
 	end
 	return voters
 end
 
 -- Message public : qui peut être visé et qui a voté, mais jamais pour qui, ni aucun rôle.
 local function broadcast(isFinished: boolean, exiledName: string?)
-	local voters = getVoters()
 	local candidates = {}
-	for _, participant in roster.list() do
-		if voters[participant.userId] then
-			table.insert(candidates, {
-				userId = participant.userId,
-				name = participant.name,
-				hasVoted = vote.hasVoted(participant.userId),
-			})
-		end
+	for _, participant in roster.listGroup() do
+		table.insert(candidates, {
+			userId = participant.userId,
+			name = participant.name,
+			hasVoted = vote.hasVoted(participant.userId),
+		})
 	end
 	NetService.sendToAll("VoteState", {
 		isOpen = isOpen,
@@ -49,8 +45,9 @@ end
 local function finish()
 	local exiledId = vote.getExiled(getVoters())
 	local exiled = if exiledId then roster.get(exiledId) else nil
-	if exiled then
-		roster.exile(exiled.userId, MatchService.getState().night - 1)
+	local player = if exiledId then Players:GetPlayerByUserId(exiledId) else nil
+	if player then
+		ProwlerService.exile(player, MatchService.getState().night - 1)
 	end
 	broadcast(true, if exiled then exiled.name else nil)
 end

@@ -33,6 +33,18 @@ function Roster.new()
 		}
 	end
 
+	-- Arrivée ou retour en cours de partie. Un retour garde l'histoire du joueur pour l'écran de
+	-- fin, mais pas son rôle : quitter ne doit pas permettre de redevenir humain.
+	function roster.joinLate(userId: number, name: string)
+		local participant = participants[userId]
+		if participant then
+			participant.isPresent = true
+			participant.role = "prowler"
+		else
+			roster.join(userId, name, "prowler")
+		end
+	end
+
 	function roster.leave(userId: number)
 		local participant = participants[userId]
 		if participant then
@@ -78,6 +90,17 @@ function Roster.new()
 			return a.userId < b.userId
 		end)
 		return found
+	end
+
+	-- Humains et clones présents : le groupe du chalet, sans les rôdeurs.
+	function roster.listGroup(): { Participant }
+		local group: { Participant } = {}
+		for _, participant in roster.list() do
+			if participant.role ~= "prowler" then
+				table.insert(group, participant)
+			end
+		end
+		return group
 	end
 
 	function roster.clear()

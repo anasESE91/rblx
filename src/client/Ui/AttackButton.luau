@@ -1,5 +1,5 @@
 --!strict
--- Bouton « Geler » du clone. Il s'allume quand une cible semble possible.
+-- Bouton « Geler » du clone et du rôdeur. Il s'allume quand une cible semble possible.
 -- C'est une aide : le serveur vérifie tout et ne répond pas à une demande refusée.
 
 local Players = game:GetService("Players")
@@ -18,6 +18,12 @@ local function getPosition(player: Player): Vector3?
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
+-- Un rôdeur se reconnaît à son apparence. Il n'est ni une cible ni un témoin.
+local function isProwler(player: Player): boolean
+	local character = player.Character
+	return character ~= nil and character:FindFirstChild("ProwlerLook") ~= nil
+end
+
 -- Renvoie la cible la plus proche si personne d'autre n'est en vue.
 local function findTarget(): Player?
 	local here = getPosition(Players.LocalPlayer)
@@ -27,7 +33,8 @@ local function findTarget(): Player?
 	local target: Player? = nil
 	local others = 0
 	for _, player in Players:GetPlayers() do
-		local position = if player ~= Players.LocalPlayer then getPosition(player) else nil
+		local isOther = player ~= Players.LocalPlayer and not isProwler(player)
+		local position = if isOther then getPosition(player) else nil
 		if position then
 			local distance = (position - here).Magnitude
 			if distance <= Config.isolation.witnessDistance then

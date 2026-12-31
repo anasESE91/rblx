@@ -32,6 +32,13 @@ return {
 		assert(isAllowed())
 	end,
 
+	["un rôdeur peut attaquer un joueur isolé"] = function()
+		assert(isAllowed(function(attempt)
+			attempt.attackerRole = "prowler"
+			attempt.attacker.isWitness = false
+		end))
+	end,
+
 	["un humain qui truque sa demande est refusé"] = function()
 		assert(not isAllowed(function(attempt)
 			attempt.attackerRole = "human"

@@ -35,7 +35,7 @@ end
 
 function Attack.isAllowed(attempt: Attempt, reach: number, witnessDistance: number): boolean
 	return attempt.phase == "night"
-		and attempt.attackerRole == "clone"
+		and attempt.attackerRole ~= "human"
 		and attempt.targetRole ~= "prowler"
 		and attempt.attacker.userId ~= attempt.target.userId
 		and attempt.attacker.isExposed

@@ -60,6 +60,21 @@ return {
 		assert(#roster.list() == 3, "il joue encore")
 	end,
 
+	["une arrivée en cours de partie donne un rôdeur"] = function()
+		local roster = newRoster()
+		roster.joinLate(4, "Dan")
+		assert(roster.get(4).role == "prowler")
+		assert(#roster.listGroup() == 3 and #roster.list() == 4)
+	end,
+
+	["un joueur qui revient est rôdeur et garde son histoire"] = function()
+		local roster = newRoster()
+		roster.replace(ANNA, 1)
+		roster.leave(ANNA)
+		roster.joinLate(ANNA, "Anna")
+		assert(roster.get(ANNA).role == "prowler" and roster.get(ANNA).replacedNight == 1)
+	end,
+
 	["la liste se vide entre deux parties"] = function()
 		local roster = newRoster()
 		roster.clear()
