@@ -107,6 +107,14 @@ local Config = {
 		{ id = "rose", level = 5, color = "ff6eaf" },
 		{ id = "violet", level = 8, color = "aa6eff" },
 	},
+	-- Sons à choisir dans la boutique de créations Roblox. Un son dont `id` vaut 0 reste muet.
+	sounds = {
+		storm = { id = 0, volume = 0.6, insideShare = 0.35, dayShare = 0.2 },
+		fire = { id = 0, volume = 0.5 },
+		breakdown = { id = 0, volume = 0.6 },
+		discovery = { id = 0, volume = 0.7 },
+		checkSeconds = 0.5,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

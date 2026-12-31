@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local BodyVisibility = require(ServerScriptService.Server.Domain.BodyVisibility)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrozenBodyModel = require(ServerScriptService.Server.Services.FrozenBodyModel)
+local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 
@@ -27,6 +28,7 @@ type Body = {
 local InvestigationService = {}
 
 local bodies: { Body } = {}
+local random = Random.new()
 
 local function distanceTo(player: Player, position: Vector3): number?
 	local playerPosition = PositionService.getPosition(player)
@@ -97,7 +99,8 @@ end
 
 -- Laisse une copie gelée du personnage à l'endroit `at`.
 function InvestigationService.freeze(character: Model, at: CFrame, witnesses: { Player })
-	local model = FrozenBodyModel.create(character)
+	local pose = FrozenPoses.poses[random:NextInteger(1, #FrozenPoses.poses)]
+	local model = FrozenBodyModel.create(character, pose)
 	model:PivotTo(at)
 	putOnGround(model)
 	local hiddenFrom: { [Player]: true } = {}

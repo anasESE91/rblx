@@ -44,7 +44,7 @@ local function fade(body: Model, from: number, to: number)
 	end
 end
 
-function BodyController.start(onShown: OnShown?)
+function BodyController.start(onShown: OnShown)
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local shown: { [Instance]: Model } = {}
 
@@ -68,7 +68,7 @@ function BodyController.start(onShown: OnShown?)
 		body.Parent = container
 		shown[received] = body
 		task.spawn(fade, body, 0, 1)
-		if onShown and type(sentAt) == "number" then
+		if type(sentAt) == "number" then
 			onShown(body, workspace:GetServerTimeNow() - sentAt)
 		end
 	end
