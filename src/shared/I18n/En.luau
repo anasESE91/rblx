@@ -14,6 +14,12 @@ return {
 	dawn = "Dawn",
 	result = "Results",
 
+	helpTitle = "Who is still human?",
+	helpDanger = "Alone outside at night, you freeze and become your own clone.",
+	helpVote = "By day, find the clones and vote to exile them.",
+	helpWin = "To win: a burning fire and more humans than clones at the end.",
+	skipHelp = "Skip",
+
 	fire = "Fire",
 	goalReady = "Press Ready to start",
 	goalIntro = "Stay warm. Stay together.",

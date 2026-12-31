@@ -58,6 +58,8 @@ export type ProfileView = {
 	nextLevelXp: number?,
 	-- Présent seulement à la fin d'une partie.
 	gainedXp: number?,
+	-- Vrai tant que le joueur n'a fini aucune partie.
+	isNew: boolean,
 	-- Lampe portée.
 	equipped: string,
 }

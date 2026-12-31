@@ -77,6 +77,7 @@ local function show(userId: number, gainedXp: number?)
 			level = Progression.getLevel(profile.xp, settings.levelXp),
 			nextLevelXp = Progression.getNextLevelXp(profile.xp, settings.levelXp),
 			gainedXp = gainedXp,
+			isNew = profile.gamesPlayed == 0,
 			equipped = ProgressionService.getEquipped(player),
 		})
 		for _, listener in listeners do
