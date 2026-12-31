@@ -50,7 +50,7 @@ local function getPeople(): { Isolation.Person }
 end
 
 -- Informe le joueur, et lui seul, de son rôle et de sa prochaine attaque possible.
-local function setCooldown(player: Player, seconds: number)
+function ReplacementService.setCooldown(player: Player, seconds: number)
 	local participant = roster.get(player.UserId)
 	if participant then
 		readyAt[player.UserId] = workspace:GetServerTimeNow() + seconds
@@ -93,7 +93,7 @@ local function replace(userId: number, witnesses: { Player })
 	if player and roster.replace(userId, MatchService.getState().night) then
 		aloneSeconds[userId] = nil
 		leaveBody(player, witnesses)
-		setCooldown(player, Config.attack.firstSeconds)
+		ReplacementService.setCooldown(player, Config.attack.firstSeconds)
 	end
 end
 
@@ -126,7 +126,7 @@ local function tryFreeze(player: Player, targetUserId: number)
 		readyAt = readyAt[player.UserId] or 0,
 	}
 	if Attack.isAllowed(attempt, Config.attack.reach, Config.isolation.witnessDistance) then
-		setCooldown(player, Config.attack.cooldownSeconds)
+		ReplacementService.setCooldown(player, Config.attack.cooldownSeconds)
 		-- Sans effet sur un clone. L'attaquant voit le corps apparaître : il sait déjà.
 		replace(targetUserId, {})
 	end
@@ -158,7 +158,7 @@ local function updateStorm(elapsed: number)
 		candidates = candidates,
 		people = people,
 		cloneCount = #roster.list("clone"),
-		playerCount = #roster.list(),
+		playerCount = #roster.listGroup(),
 		night = state.night,
 		secondsLeft = state.endsAt - workspace:GetServerTimeNow(),
 		elapsed = elapsed,

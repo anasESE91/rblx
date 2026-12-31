@@ -116,7 +116,13 @@ function MatchService.start()
 		end
 	end)
 
-	Players.PlayerAdded:Connect(broadcast)
+	Players.PlayerAdded:Connect(function(player)
+		-- Avant la première nuit, un retardataire joue normalement. Ensuite : ProwlerService.
+		if state.phase == "intro" then
+			roster.join(player.UserId, player.DisplayName, "human")
+		end
+		broadcast()
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		readyPlayers[player] = nil
 		roster.leave(player.UserId)

@@ -9,6 +9,11 @@ local PositionService = {}
 
 local map = workspace:WaitForChild("Map")
 local chalet = map:WaitForChild("Zones"):WaitForChild("ChaletInside") :: BasePart
+local forestSpots: { BasePart } = {}
+for _, name in { "Wood1", "Wood2", "Wood3", "Generator" } do
+	table.insert(forestSpots, map:WaitForChild("Zones"):WaitForChild(name) :: BasePart)
+end
+local random = Random.new()
 local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: BasePart
 
 -- nil tant que le personnage n'est pas là.
@@ -34,7 +39,16 @@ end
 
 -- Dehors, à quelques pas de la porte avant.
 function PositionService.getDoorstep(): CFrame
-	return chalet.CFrame * CFrame.new(0, 0, chalet.Size.Z / 2 + 8)
+	return CFrame.new(chalet.Position.X, 4, chalet.Position.Z + chalet.Size.Z / 2 + 8)
+end
+
+-- Envoie le joueur dans une clairière au hasard, loin du chalet.
+function PositionService.sendToForest(player: Player)
+	local character = player.Character
+	if character then
+		local spot = forestSpots[random:NextInteger(1, #forestSpots)]
+		character:PivotTo(CFrame.new(spot.Position.X + 9, 4, spot.Position.Z + 9))
+	end
 end
 
 -- Place les joueurs en cercle sur le tapis du chalet, tournés vers le centre.

@@ -69,6 +69,10 @@ local Config = {
 		firstSeconds = 15,
 		cooldownSeconds = 35,
 	},
+	-- Temps entre deux contrôles de la porte du chalet, interdite aux rôdeurs.
+	prowlers = {
+		checkSeconds = 0.2,
+	},
 	-- Durée d'affichage du résultat du vote.
 	vote = {
 		resultSeconds = 5,

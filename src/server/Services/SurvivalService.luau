@@ -187,7 +187,7 @@ function SurvivalService.start()
 			local seconds = task.wait(Config.fire.updateSeconds)
 			updateGenerator()
 			if MatchService.getPhase() == "night" then
-				local playerCount = #MatchService.roster.list()
+				local playerCount = #MatchService.roster.listGroup()
 				setFire(Fire.burn(fireLevel, seconds, playerCount, isBroken, Config.fire))
 			end
 		end

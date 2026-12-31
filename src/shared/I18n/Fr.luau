@@ -25,6 +25,9 @@ return {
 
 	takenTitle = "La tempête t'a pris",
 	takenText = "Ton corps est gelé dans la neige. Tu es maintenant un clone. Personne ne le sait.",
+	prowlerTitle = "Tu es un rôdeur",
+	prowlerText = "Tu restes dehors, dans la tempête. Gèle ceux qui marchent seuls.",
+	goalProwler = "Rôdeur : gèle ceux qui sont seuls",
 	freeze = "Geler",
 	goalClone = "Secret : remplace les humains",
 
