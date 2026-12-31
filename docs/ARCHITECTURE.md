@@ -72,6 +72,7 @@ tests/               Tests des règles de Domain/
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
+| `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, dans la couleur choisie |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
@@ -171,7 +172,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe portée |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 
@@ -212,6 +213,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
 | Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
+| Lampe `BeltLamp` | Couleur choisie au salon | Non. Même lumière pour tous. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
 Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu.

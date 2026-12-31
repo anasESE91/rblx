@@ -53,6 +53,18 @@ return {
 	lastLevel = "Level %d · %d points",
 	gained = "+%d points",
 
+	lamp = "Lamp",
+	lampTitle = "Your lamp for the night",
+	lampChosen = "Selected",
+	lampChoose = "Select",
+	lampLocked = "Level %d",
+	lampAmber = "Amber",
+	lampIce = "Ice",
+	lampAurora = "Aurora",
+	lampRose = "Pink",
+	lampViolet = "Purple",
+	close = "Close",
+
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
 	repairGenerator = "Repair",

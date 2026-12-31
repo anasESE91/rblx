@@ -58,6 +58,8 @@ export type ProfileView = {
 	nextLevelXp: number?,
 	-- Présent seulement à la fin d'une partie.
 	gainedXp: number?,
+	-- Lampe portée.
+	equipped: string,
 }
 
 -- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone

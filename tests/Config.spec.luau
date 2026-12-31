@@ -17,6 +17,18 @@ return {
 		assert(total >= 540 and total <= 660, `durée totale : {total} s`)
 	end,
 
+	["il y a 5 lampes, dont une dès le départ"] = function()
+		local seen = {}
+		assert(#Config.cosmetics == 5 and Config.cosmetics[1].level == 1)
+		for _, cosmetic in Config.cosmetics do
+			assert(not seen[cosmetic.id], `{cosmetic.id} existe deux fois`)
+			seen[cosmetic.id] = true
+			assert(cosmetic.level <= #Config.progression.levelXp, `{cosmetic.id} inaccessible`)
+			assert(string.match(cosmetic.color, "^%x%x%x%x%x%x$"), `couleur de {cosmetic.id}`)
+			assert(#cosmetic.id <= Config.requests.maxTextLength)
+		end
+	end,
+
 	["la nuit cache l'apparition des corps gelés"] = function()
 		local weather = Config.weather
 		assert(weather.nightViewDistance <= 35, "on voit trop loin la nuit")
