@@ -30,7 +30,7 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	)
 	counter.Parent = screen
 	local notice =
-		Theme.createLabel(UDim2.fromOffset(280, 52), UDim2.new(0.5, 0, 0, 52), Vector2.new(0.5, 0))
+		Theme.createLabel(UDim2.fromOffset(280, 52), UDim2.new(0.5, 0, 0, 82), Vector2.new(0.5, 0))
 	notice.Text = texts.aborted
 	notice.Visible = false
 	notice.Parent = screen

@@ -14,6 +14,15 @@ return {
 	dawn = "Aube",
 	result = "Résultats",
 
+	fire = "Feu",
+	goalReady = "Appuie sur Prêt pour commencer",
+	goalIntro = "Restez au chaud. Restez ensemble.",
+	goalNight = "Gardez le feu, ne sortez pas seuls",
+	goalWood = "Le feu faiblit : rapportez du bois",
+	goalRelight = "Le feu est éteint ! Rapportez du bois",
+	goalRepair = "Panne : réparez le générateur",
+	goalDay = "Qui n'est plus humain ? Discutez",
+
 	takeWood = "Prendre du bois",
 	feedFire = "Nourrir le feu",
 	repairGenerator = "Réparer",

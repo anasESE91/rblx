@@ -14,6 +14,15 @@ return {
 	dawn = "Dawn",
 	result = "Results",
 
+	fire = "Fire",
+	goalReady = "Press Ready to start",
+	goalIntro = "Stay warm. Stay together.",
+	goalNight = "Keep the fire alive, stay in pairs",
+	goalWood = "The fire is dying: bring wood",
+	goalRelight = "The fire is out! Bring wood",
+	goalRepair = "Power is out: repair the generator",
+	goalDay = "Who is no longer human? Talk it over",
+
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
 	repairGenerator = "Repair",

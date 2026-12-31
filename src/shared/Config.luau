@@ -30,6 +30,8 @@ local Config = {
 	-- Le feu baisse la nuit : `burnPerSecond` + `burnPerPlayer` fois le nombre de joueurs.
 	fire = {
 		max = 100,
+		-- En dessous, l'objectif affiché devient « rapporter du bois ».
+		low = 40,
 		perLog = 12,
 		burnPerSecond = 0.4,
 		burnPerPlayer = 0.2,
