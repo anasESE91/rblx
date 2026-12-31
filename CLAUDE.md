@@ -8,7 +8,7 @@ Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 
 ## Au début de chaque session
 
 1. Relire ce fichier.
-2. Relire le tableau Trello (lien ajouté en phase 4).
+2. Relire le [tableau Trello](https://trello.com/b/Vp4qkCNM) (privé).
 3. Reprendre la carte « En cours » s'il y en a une, sinon la première de « À faire ».
 
 ## Avancement
@@ -17,9 +17,9 @@ Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 
 |---|---|
 | 1. Cadrage | Validée |
 | 2. Architecture | Validée |
-| 3. GitHub | En cours |
-| 4. Trello | À faire |
-| 5. Développement | À faire |
+| 3. GitHub | Validée |
+| 4. Trello | Validée |
+| 5. Développement | En cours, une carte à la fois |
 
 À la fin de chaque phase : s'arrêter et attendre la validation de l'utilisateur.
 
