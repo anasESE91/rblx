@@ -23,6 +23,10 @@ return {
 	goalRepair = "Power is out: repair the generator",
 	goalDay = "Who is no longer human? Talk it over",
 
+	takenTitle = "The storm took you",
+	takenText = "Your body lies frozen in the snow. You are now a clone. Nobody knows.",
+	goalClone = "Secret: replace the humans",
+
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
 	repairGenerator = "Repair",

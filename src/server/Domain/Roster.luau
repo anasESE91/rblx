@@ -10,6 +10,8 @@ export type Participant = {
 	role: Role,
 	-- Faux quand le joueur a quitté : il ne compte plus, mais l'écran de fin s'en souvient.
 	isPresent: boolean,
+	-- Nuit du remplacement, pour l'écran de fin.
+	replacedNight: number?,
 }
 
 local Roster = {}
@@ -19,7 +21,13 @@ function Roster.new()
 	local roster = {}
 
 	function roster.join(userId: number, name: string, role: Role)
-		participants[userId] = { userId = userId, name = name, role = role, isPresent = true }
+		participants[userId] = {
+			userId = userId,
+			name = name,
+			role = role,
+			isPresent = true,
+			replacedNight = nil,
+		}
 	end
 
 	function roster.leave(userId: number)
@@ -27,6 +35,17 @@ function Roster.new()
 		if participant then
 			participant.isPresent = false
 		end
+	end
+
+	-- Un humain devient clone. Renvoie faux si le joueur n'est pas un humain présent.
+	function roster.replace(userId: number, night: number): boolean
+		local participant = participants[userId]
+		if not participant or not participant.isPresent or participant.role ~= "human" then
+			return false
+		end
+		participant.role = "clone"
+		participant.replacedNight = night
+		return true
 	end
 
 	-- nil si le joueur ne participe pas ou s'il a quitté.

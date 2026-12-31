@@ -40,6 +40,17 @@ return {
 		assert(roster.get(99) == nil and #roster.list() == 3)
 	end,
 
+	["seul un humain présent peut être remplacé"] = function()
+		local roster = newRoster()
+		assert(roster.replace(ANNA, 2))
+		assert(roster.get(ANNA).role == "clone" and roster.get(ANNA).replacedNight == 2)
+		assert(not roster.replace(ANNA, 3), "déjà clone")
+		assert(roster.get(ANNA).replacedNight == 2)
+		roster.leave(CHLOE)
+		assert(not roster.replace(CHLOE, 2), "partie")
+		assert(not roster.replace(99, 2), "inconnu")
+	end,
+
 	["la liste se vide entre deux parties"] = function()
 		local roster = newRoster()
 		roster.clear()
