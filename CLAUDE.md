@@ -1,0 +1,92 @@
+# CLAUDE.md
+
+Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 à 8 joueurs. Un joueur isolé est remplacé par un clone, et son corps gelé dans la neige sert de preuve.
+
+- Règles du jeu et MVP : `docs/PRD.md`
+- Choix techniques : `docs/ARCHITECTURE.md`
+
+## Au début de chaque session
+
+1. Relire ce fichier.
+2. Relire le tableau Trello (lien ajouté en phase 4).
+3. Reprendre la carte « En cours » s'il y en a une, sinon la première de « À faire ».
+
+## Avancement
+
+| Phase | État |
+|---|---|
+| 1. Cadrage | Validée |
+| 2. Architecture | En attente de validation |
+| 3. GitHub | À faire |
+| 4. Trello | À faire |
+| 5. Développement | À faire |
+
+À la fin de chaque phase : s'arrêter et attendre la validation de l'utilisateur.
+
+## Règles de travail
+
+- Une seule carte en cours à la fois.
+- Une branche et une PR par carte : `feat/`, `fix/` ou `chore/`. Jamais de push direct sur `main`.
+- Merger seulement après l'OK de l'utilisateur, puis passer la carte en « Terminé ».
+- Ne rien ajouter qui n'est pas dans une carte. Les nouvelles idées vont dans Backlog.
+- En cas de doute, demander au lieu d'inventer.
+- Après 2 échecs sur le même bug, s'arrêter et expliquer la cause probable.
+- Aucun secret dans le code. Le dépôt est **public** : pas d'information personnelle non plus.
+
+### Cycle d'une carte
+
+1. Passer la carte en « En cours » et annoncer le plan en quelques lignes.
+2. Coder avec les tests, puis les lancer.
+3. Ouvrir la PR, mettre son lien sur la carte, passer la carte en « En revue ».
+4. Expliquer ce qui a été fait et comment le tester dans Studio, étape par étape.
+5. Attendre l'OK, merger, passer la carte en « Terminé ».
+
+## Commandes
+
+Disponibles à partir de la phase 3, une fois le squelette du projet créé.
+
+```bash
+lune run scripts/test                  # tests des règles
+stylua --check src tests scripts       # mise en forme
+selene src                             # erreurs courantes
+lune run scripts/build-map             # génère la carte
+rojo build -o build/Remplace.rbxl      # fichier à ouvrir dans Studio
+```
+
+Dans la session cloud du 31 décembre 2026, `selene` n'a pas pu télécharger la définition Roblox, sans doute à cause du proxy. La CI fera foi pour `selene` et `luau-lsp`.
+
+## Structure
+
+```text
+src/shared/          visible par les joueurs : réglages, textes, messages réseau
+src/server/Domain/   règles pures, sans API Roblox, testées
+src/server/Services/ lien entre les règles et Roblox
+src/client/          interface et contrôles
+tests/               tests de Domain/
+scripts/             tests et génération de la carte
+assets/              carte et modèles en .rbxmx
+```
+
+## Conventions de code
+
+- `--!strict` en première ligne de chaque fichier de `src/`.
+- Noms dans le code en anglais. Commentaires et documentation en français.
+- Modules et services en `PascalCase`, variables et fonctions en `camelCase`.
+- `Domain/` : pas de `game`, `workspace`, `Instance` ni horloge ou hasard directs. Tout passe en paramètre.
+- Dans `Domain/`, `require("./Voisin")` seulement. Pas de fichier `init.luau`.
+- Durées, distances et quantités dans `src/shared/Config.luau`, jamais en dur.
+- Textes affichés dans `src/shared/I18n/`, en anglais et en français.
+- Commits conventionnels, description en français : `feat: ajouter le vote d'exil`.
+
+## Sécurité du jeu
+
+- Le serveur décide de tout. Un message du client est une demande à vérifier : type, phase, distance, temps d'attente, fréquence.
+- **Le rôle d'un joueur ne part jamais vers un autre client avant la fin de la partie** : ni message, ni attribut, ni équipe, ni étiquette, ni objet du `Workspace`, ni différence visible.
+- Un corps gelé n'est envoyé qu'aux joueurs proches.
+- L'identité vient du `Player` fourni par Roblox, jamais du contenu d'un message.
+
+## Avec l'utilisateur
+
+- Répondre en français, simplement.
+- Donner les étapes de Studio une par une : c'est un outil nouveau dans ce projet.
+- Claude ne peut pas ouvrir Roblox Studio. Ne jamais dire qu'un affichage ou une sensation de jeu a été vérifié.

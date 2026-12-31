@@ -1,10 +1,10 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.1, budget ajouté, en attente de validation finale
+- **Version** : 1.1, validée le 31 décembre 2026
 - **Date** : 31 décembre 2026
-- **Phase** : 1, cadrage
+- **Phase** : 1, cadrage, terminée
 
-> Les points marqués **[À confirmer]** restent ouverts. Les durées et les nombres sont des valeurs de départ, à régler pendant les tests.
+> Les durées et les nombres sont des valeurs de départ, à régler pendant les tests.
 
 **Choix validés** : public dès 9 ans, corps gelé comme preuve, joueur exilé qui devient rôdeur, ambiance flippante et drôle, jeu en anglais et en français, « Remplacé » comme nom provisoire.
 
@@ -125,7 +125,7 @@ Si le test échoue, on change les règles avant d'écrire plus de code.
 | Frais de publication pour les moins de 16 ans : 1 000 Robux par jeu | À la sortie | Environ 12 à 15 € |
 | Publicité Roblox, facultative | Après des tests réussis | Environ 35 €, soit 5 $ par jour pendant 7 jours |
 
-**Minimum : environ 15 €. Confortable : environ 50 €.** **[À confirmer]**
+**Minimum : environ 15 €. Confortable : environ 50 €.**
 
 - Les frais de 1 000 Robux sont annoncés comme remboursables, en Robux, environ 3 mois plus tard, sauf si le jeu est sanctionné par la modération.
 - L'autre option est l'abonnement Roblox Plus (4,99 $ par mois), à garder au moins 2 mois de suite avant de publier. Les frais uniques sont plus simples.

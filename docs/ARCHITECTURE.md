@@ -1,0 +1,231 @@
+# Architecture : Remplacé (nom provisoire)
+
+- **Version** : 1, en attente de validation
+- **Date** : 31 décembre 2026
+- **Phase** : 2, architecture
+- **Règles du jeu** : voir [PRD.md](PRD.md)
+
+## 1. Vue d'ensemble
+
+Le jeu tourne entièrement sur Roblox. Il n'y a ni site web, ni serveur à louer, ni base de données à installer.
+
+```mermaid
+flowchart LR
+    A[Téléphone, PC ou console] -- demandes --> B[Serveur Roblox : 1 partie, 8 joueurs max]
+    B -- ce que ce joueur a le droit de voir --> A
+    B -- progression --> C[(DataStore Roblox)]
+    D[Dépôt GitHub] -- Rojo --> E[Fichier Remplace.rbxl]
+    E -- Roblox Studio --> B
+```
+
+**Principe central** : le serveur décide de tout. L'appareil du joueur affiche et envoie des demandes, il ne connaît jamais le rôle des autres.
+
+## 2. Outils choisis
+
+| Besoin | Choix | Pourquoi |
+|---|---|---|
+| Langage | **Luau**, en mode strict | Seul langage des scripts Roblox. Le mode strict repère des erreurs avant de jouer |
+| Code vers Roblox | **Rojo** 7.8 | Transforme les fichiers du dépôt en fichier `.rbxl` à ouvrir dans Studio |
+| Tests | **Lune** 0.11 | Lance les tests des règles sans ouvrir Roblox |
+| Mise en forme | **StyLua** 2 | Style identique partout, sans débat |
+| Erreurs courantes | **selene** 0.33 | Repère les variables inutilisées et les mauvais usages de Roblox |
+| Vérification des types | **luau-lsp**, dans la CI | Contrôle les types avec les définitions Roblox |
+| Versions des outils | **Rokit** (`rokit.toml`) | Mêmes versions pour tout le monde |
+| Sauvegarde | **DataStoreService** | Intégré et gratuit |
+
+**Écarté volontairement :**
+
+- **Next.js, Spring Boot, PostgreSQL** : inutiles, Roblox fournit déjà les serveurs et le stockage.
+- **Bibliothèques externes dans le jeu** : aucune pour le MVP. Moins de code inconnu, moins de failles.
+- **Synchronisation en direct entre VS Code et Studio** : trop d'installations pour débuter. On pourra l'ajouter plus tard.
+
+## 3. Organisation du code
+
+```text
+assets/              Carte et modèles, au format texte .rbxmx
+docs/                PRD, architecture
+scripts/             Lancement des tests, génération de la carte
+src/
+  shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
+  server/
+    Main.server.luau Démarre les services
+    Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience
+    Services/        Lien entre les règles et Roblox
+  client/
+    Main.client.luau Démarre l'interface
+    Controllers/     Réagit aux messages du serveur
+    Ui/              Écrans
+tests/               Tests des règles de Domain/
+```
+
+- **`Domain/` ne touche jamais à Roblox** : pas de `game`, `workspace` ni `Instance`. L'heure, le hasard et les réglages lui sont passés en paramètres. C'est ce qui permet de tester sans Studio.
+- **Un module de `Domain/` n'appelle que ses voisins** avec `require("./Voisin")`, la forme qui marche à la fois dans Roblox et dans Lune.
+- **Pas de fichier `init.luau`** : les chemins relatifs y sont interprétés différemment selon les outils.
+
+| Service | Fonctionnalité du PRD | Rôle |
+|---|---|---|
+| `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
+| `SurvivalService` | 2. Survie | Feu, bois, générateur |
+| `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
+| `InvestigationService` | 4. Enquête | Corps gelés, votes d'exil |
+| `ProgressionService` | 5. Progression | Expérience, apparences, sauvegarde |
+
+## 4. Déroulement d'une partie
+
+```mermaid
+stateDiagram-v2
+    [*] --> Salon
+    Salon --> Intro : 4 joueurs prêts
+    Intro --> Nuit
+    Nuit --> Jour : nuits 1 et 2
+    Jour --> Nuit : fin du vote
+    Nuit --> Aube : nuit 3
+    Nuit --> Aube : plus aucun humain
+    Aube --> Resultat
+    Resultat --> Salon
+```
+
+| Phase | Durée de départ |
+|---|---|
+| Intro | 15 s |
+| Nuit (3 fois) | 140 s |
+| Jour et vote (2 fois) | 60 s |
+| Aube et résultat | 25 s |
+| **Total** | **Environ 10 min** |
+
+- Il y a deux journées, donc **deux votes d'exil** par partie.
+- Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
+- Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
+- Toutes les durées sont dans `src/shared/Config.luau`.
+
+## 5. Modèle de données
+
+### Pendant la partie, sur le serveur uniquement
+
+| Donnée | Contenu |
+|---|---|
+| `Match` | identifiant, phase, numéro de nuit, heure de fin de phase, niveau du feu |
+| `Participant` | `userId`, rôle (`human`, `clone`, `prowler`), heure du remplacement, temps passé seul, attente avant la prochaine attaque |
+| `FrozenBody` | identifiant, `userId` de la victime, position, nuit |
+| `Vote` | jour, votant, cible ou abstention |
+
+Rien de tout cela n'est écrit dans un attribut, une équipe, une étiquette ou un objet du `Workspace` : ces éléments sont copiés chez tous les joueurs.
+
+### Entre les parties, dans le DataStore
+
+Magasin `PlayerProfile`, clé `u_<userId>` :
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `version` | nombre | Permet de faire évoluer le format |
+| `xp` | nombre | Le niveau et les apparences débloquées en sont déduits |
+| `gamesPlayed`, `winsHuman`, `winsClone` | nombres | Statistiques |
+| `equipped` | texte | Apparence choisie |
+| `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
+
+- **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
+- **Panne de lecture** : le joueur joue quand même, et ses gains sont ajoutés quand le service répond.
+- **Dans Studio** : une sauvegarde en mémoire remplace le DataStore. On peut tester sans publier le jeu et sans toucher aux vraies données.
+
+## 6. API : messages entre joueur et serveur
+
+Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, définie dans `src/shared/Net.luau`.
+
+**Du joueur vers le serveur (demandes)**
+
+| Message | Contenu | Le serveur vérifie |
+|---|---|---|
+| `SetReady` | oui ou non | Phase salon |
+| `RequestFreeze` | cible | Rôle, nuit, les deux dehors, distance, aucun témoin proche, temps d'attente |
+| `CastVote` | cible ou abstention | Jour, votant dans le chalet, cible valide, un seul vote |
+| `EquipCosmetic` | identifiant | Apparence débloquée |
+
+Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatibles avec le tactile. Le serveur revérifie la phase et la distance.
+
+**Du serveur vers le joueur**
+
+| Message | Destinataire | Contenu |
+|---|---|---|
+| `MatchState` | Tous | Phase, heure de fin, niveau du feu, liste des présents |
+| `PrivateRole` | **Joueur concerné seulement** | Son rôle et son objectif |
+| `BodyRevealed` | **Joueurs proches du corps seulement** | Victime et position |
+| `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
+| `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
+
+## 7. Authentification
+
+- Roblox connecte le joueur. Le jeu ne voit ni mot de passe, ni e-mail, ni âge.
+- L'identité vient toujours du `Player` fourni par Roblox au serveur, jamais d'un identifiant envoyé dans un message.
+- Il n'y a pas de rôle administrateur dans le MVP.
+
+## 8. Sécurité
+
+Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel message.
+
+| Menace | Protection |
+|---|---|
+| Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas |
+| Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et le brouillard de la tempête cache son apparition |
+| Deviner un remplacement par un détail | Même vitesse, mêmes sons, mêmes animations et même affichage pour un clone et un humain |
+| Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
+| Inonder le serveur de messages | Limite par joueur et par type de message |
+| Modifier sa progression | Aucun message ne permet d'envoyer de l'expérience |
+| Se téléporter ou aller trop vite | Contrôle simple des distances au moment des actions. Anti-triche avancé hors MVP |
+| Fuite de secret, le dépôt étant public | Aucun secret nécessaire au MVP. Scan automatique dans la CI, secrets GitHub si besoin plus tard |
+
+**Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Une clé par joueur permet de tout effacer sur demande.
+
+**Chat** : on garde celui de Roblox, sans zone de texte libre à nous. Il n'y a donc rien à filtrer.
+
+**Limite assumée** : on ne peut pas empêcher des amis de se parler en appel vocal.
+
+## 9. Tests
+
+| Niveau | Quoi | Qui |
+|---|---|---|
+| Automatique | Règles de `Domain/` : victoire, votes, choix de la victime, confidentialité, expérience, textes présents dans les deux langues | Claude et la CI, à chaque PR |
+| Studio | Mode « Server & Clients » avec 4 joueurs simulés sur ton PC, en suivant une liste écrite dans la PR | Toi |
+| Réel | Parties avec tes amis, y compris sur téléphone | Toi et tes amis |
+
+Les tests automatiques ne couvrent pas l'affichage, la carte ni les sensations de jeu.
+
+## 10. Intégration continue (phase 3)
+
+À chaque PR : StyLua, selene, luau-lsp, tests Lune, construction du `.rbxl`, scan des secrets et mises à jour des dépendances. Le fichier `.rbxl` est joint au résultat. Le merge est bloqué si une étape échoue.
+
+## 11. Comment tu testes une carte
+
+1. Tu reçois `Remplace.rbxl` avec la PR.
+2. Tu l'ouvres dans Roblox Studio.
+3. Tu lances « Server & Clients » avec 4 joueurs.
+4. Tu suis la liste de vérification et tu me dis OK ou ce qui ne va pas.
+
+**Attention** : une modification faite dans Studio disparaît au fichier suivant. Pour garder un changement de la carte, exporte l'objet en `.rbxmx` et envoie-le-moi.
+
+La publication se fait à la main depuis Studio. L'automatiser demanderait une clé secrète, donc on verra plus tard.
+
+## 12. Performances et mobile
+
+- Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`).
+- Boutons assez grands pour le pouce, aucune action réservée au clavier.
+- Textes dans `src/shared/I18n/`, en anglais et en français. L'anglais sert de secours.
+
+## 13. Décisions à valider
+
+| # | Question | Proposition |
+|---|---|---|
+| D1 | Que fait un joueur qui arrive en pleine partie ? Attendre jusqu'à 10 minutes le ferait partir. | Il joue tout de suite comme **rôdeur**, dehors. Ce rôle existe déjà et ne compte pas à l'aube |
+| D2 | Les clones se connaissent-ils entre eux ? | **Non.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente. La paranoïa touche aussi les clones |
+
+## 14. Vérifié et à vérifier
+
+**Testé le 31 décembre 2026 sur un prototype jetable** : génération d'une carte simple, tests des règles avec Lune, construction d'un `.rbxl` contenant scripts et carte.
+
+**À vérifier dans Studio, dans les premières cartes de la phase 5 :**
+
+- l'ouverture du fichier et les `require("./...")` ;
+- l'affichage du corps gelé avec l'avatar exact du joueur, chez les joueurs proches seulement ;
+- le temps d'affichage de ce corps sur téléphone.
+
+Le corps gelé est l'idée centrale du jeu. Il sera donc prototypé en premier, avant de construire le reste.
