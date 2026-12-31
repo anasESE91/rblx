@@ -2,8 +2,11 @@
 -- Fabrique le modèle d'un corps gelé à partir du personnage d'un joueur.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
+local BodyPoser = require(ServerScriptService.Server.Services.BodyPoser)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
 
 local ICE_COLOR = Color3.fromRGB(150, 205, 255)
 
@@ -32,15 +35,26 @@ local function freezePart(part: BasePart)
 	part.CanQuery = false
 end
 
+-- Demi-taille de la boîte droite qui contient une pièce tournée.
+local function getReach(place: CFrame, size: Vector3): Vector3
+	local x, y, z = place.RightVector * size.X, place.UpVector * size.Y, place.LookVector * size.Z
+	return Vector3.new(
+		math.abs(x.X) + math.abs(y.X) + math.abs(z.X),
+		math.abs(x.Y) + math.abs(y.Y) + math.abs(z.Y),
+		math.abs(x.Z) + math.abs(y.Z) + math.abs(z.Z)
+	) / 2
+end
+
 -- Taille calculée sur les membres seulement, pour que des ailes ne donnent pas un bloc géant.
 local function createIce(body: Model): BasePart
 	local origin = body:GetPivot()
 	local low, high = Vector3.zero, Vector3.zero
 	for _, limb in body:GetChildren() do
 		if limb:IsA("BasePart") then
-			local center = origin:PointToObjectSpace(limb.Position)
-			low = low:Min(center - limb.Size / 2)
-			high = high:Max(center + limb.Size / 2)
+			local place = origin:ToObjectSpace(limb.CFrame)
+			local reach = getReach(place, limb.Size)
+			low = low:Min(place.Position - reach)
+			high = high:Max(place.Position + reach)
 		end
 	end
 
@@ -79,9 +93,9 @@ function FrozenBodyModel.allowCopy(character: Model)
 end
 
 -- Copie le personnage au lieu de recharger l'avatar depuis Roblox : c'est l'apparence exacte
--- du moment, sans requête web. Le modèle rendu n'est rangé nulle part.
+-- du moment, sans requête web, avec une pose en plus. Le modèle rendu n'est rangé nulle part.
 -- `allowCopy` doit avoir été appelé avant.
-function FrozenBodyModel.create(character: Model): Model
+function FrozenBodyModel.create(character: Model, pose: FrozenPoses.Pose): Model
 	local body = character:Clone() :: Model
 
 	body.Name = "FrozenBody"
@@ -101,6 +115,7 @@ function FrozenBodyModel.create(character: Model): Model
 		humanoid.EvaluateStateMachine = false
 	end
 
+	BodyPoser.apply(body, pose)
 	createIce(body).Parent = body
 	createFrost().Parent = body
 	return body

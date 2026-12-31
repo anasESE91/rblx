@@ -67,7 +67,7 @@ tests/               Tests des règles de Domain/
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
 | `SurvivalService` | 2. Survie | Feu, bois, générateur |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
-| `InvestigationService` | 4. Enquête | Corps gelés |
+| `InvestigationService` | 4. Enquête | Corps gelés, dans une pose tirée au hasard |
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
@@ -218,6 +218,8 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu.
 
+Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 
 **Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Une clé par joueur permet de tout effacer sur demande.
@@ -280,4 +282,5 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 **À vérifier :**
 
 - les `require("./...")` dans Studio ;
+- les poses des corps gelés, sur les personnages récents de Roblox (`AnimationConstraint`) comme sur les anciens (`Motor6D`) ;
 - le temps d'affichage du corps, avec le panneau de test, puis sur un vrai téléphone (carte 26).
