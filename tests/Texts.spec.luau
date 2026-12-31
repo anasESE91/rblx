@@ -2,6 +2,15 @@ local En = require("../src/shared/I18n/En")
 local Fr = require("../src/shared/I18n/Fr")
 local Texts = require("../src/shared/I18n/Texts")
 
+-- Emplacements à remplir d'un texte, comme %d.
+local function getPlaces(text)
+	local places = {}
+	for place in string.gmatch(text, "%%%a") do
+		table.insert(places, place)
+	end
+	return places
+end
+
 return {
 	["chaque texte existe dans toutes les langues"] = function()
 		for language, texts in Texts.languages do
@@ -18,6 +27,16 @@ return {
 		for language, texts in Texts.languages do
 			for name, text in texts do
 				assert(string.find(text, "%S"), `{name} est vide dans la langue {language}`)
+			end
+		end
+	end,
+
+	["les emplacements des nombres sont les mêmes partout"] = function()
+		for language, texts in Texts.languages do
+			for name, text in texts do
+				local expected = table.concat(getPlaces(En[name]), " ")
+				local places = table.concat(getPlaces(text), " ")
+				assert(places == expected, `{name} : « {places} » dans la langue {language}`)
 			end
 		end
 	end,

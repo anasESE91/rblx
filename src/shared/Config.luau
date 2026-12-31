@@ -16,6 +16,8 @@ local Config = {
 		resultSeconds = 20,
 		-- En dessous de ce nombre de joueurs, la partie en cours s'arrête.
 		abortBelow = 2,
+		-- Temps entre deux contrôles du minuteur.
+		checkSeconds = 0.25,
 	},
 	-- Distances en studs. La nuit, le brouillard cache l'apparition des corps gelés.
 	weather = {

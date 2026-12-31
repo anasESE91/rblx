@@ -3,10 +3,12 @@
 
 return {
 	ready = "Prêt",
+	cancelReady = "Pas prêt",
+	readyCount = "%d / %d prêts",
 
 	lobby = "En attente de joueurs",
 	intro = "La tempête arrive",
-	night = "Nuit",
+	night = "Nuit %d / %d",
 	day = "Jour",
 	dawn = "Aube",
 	result = "Résultats",

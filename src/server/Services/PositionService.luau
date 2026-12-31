@@ -7,8 +7,9 @@ local Zones = require(ServerScriptService.Server.Domain.Zones)
 
 local PositionService = {}
 
-local zones = workspace:WaitForChild("Map"):WaitForChild("Zones")
-local chalet = zones:WaitForChild("ChaletInside") :: BasePart
+local map = workspace:WaitForChild("Map")
+local chalet = map:WaitForChild("Zones"):WaitForChild("ChaletInside") :: BasePart
+local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: BasePart
 
 -- nil tant que le personnage n'est pas là.
 function PositionService.getPosition(player: Player): Vector3?
@@ -23,6 +24,17 @@ function PositionService.isInChalet(player: Player): boolean?
 		return nil
 	end
 	return Zones.contains(chalet.Size, chalet.CFrame:PointToObjectSpace(position))
+end
+
+-- Place les joueurs en cercle sur le tapis du chalet, tournés vers le centre.
+function PositionService.gatherInChalet(players: { Player })
+	for index, player in players do
+		local character = player.Character
+		if character then
+			local turn = CFrame.Angles(0, 2 * math.pi * index / #players, 0)
+			character:PivotTo(spawnPoint.CFrame * turn * CFrame.new(0, 3.5, 5))
+		end
+	end
 end
 
 return PositionService

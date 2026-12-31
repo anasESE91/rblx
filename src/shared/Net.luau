@@ -9,9 +9,20 @@ export type RequestName =
 	| "EquipCosmetic"
 	| "StudioFreezeMe"
 	| "StudioChangeWeather"
+	| "StudioNextPhase"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged"
+
+-- Contenu de MatchState, le même pour tous les joueurs : jamais d'information sur un rôle.
+export type MatchState = {
+	phase: string,
+	night: number,
+	endsAt: number?,
+	aborted: boolean,
+	readyCount: number,
+	neededCount: number,
+}
 
 -- Contenu attendu de chaque demande, dans l'ordre. Types possibles : voir Domain/RequestShape.
 local requests: { [string]: { string } } = {
@@ -28,6 +39,7 @@ local requests: { [string]: { string } } = {
 local studioRequests: { [string]: { string } } = {
 	StudioFreezeMe = {},
 	StudioChangeWeather = {},
+	StudioNextPhase = {},
 }
 
 return {
