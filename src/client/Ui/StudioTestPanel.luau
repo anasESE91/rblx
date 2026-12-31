@@ -63,14 +63,22 @@ function StudioTestPanel.start()
 	screen.Name = "StudioTestPanel"
 	screen.ResetOnSpawn = false
 
-	-- En haut au centre : loin du joystick, du bouton de saut et du chat.
+	-- Le panneau se replie pour voir l'écran du jeu, surtout en mode téléphone.
+	local toggle: TextButton = createRow("TextButton", 0)
+	toggle.Position = UDim2.fromOffset(8, 8)
+	toggle.Size = UDim2.fromOffset(70, 28)
+	toggle.Text = "Test"
+	toggle.Parent = screen
+
 	local frame = Instance.new("Frame")
-	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, 8)
+	frame.Position = UDim2.fromOffset(8, 40)
 	frame.Size = UDim2.fromOffset(300, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.BackgroundTransparency = 1
 	frame.Parent = screen
+	toggle.Activated:Connect(function()
+		frame.Visible = not frame.Visible
+	end)
 
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -107,6 +115,9 @@ function StudioTestPanel.start()
 	addButton("Jour / nuit", function()
 		NetController.request("StudioChangeWeather")
 	end)
+	addButton("Phase suivante", function()
+		NetController.request("StudioNextPhase")
+	end)
 
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame
@@ -124,7 +135,7 @@ function StudioTestPanel.start()
 		timingLabel.Text = `Dernier affichage : {timing}`
 		local texts = TextController.get()
 		languageLabel.Text =
-			`Langue : {Players.LocalPlayer.LocaleId} · {texts.ready} · {texts.night}`
+			`Langue : {Players.LocalPlayer.LocaleId} · {texts.ready} · {texts.day}`
 	end)
 
 	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

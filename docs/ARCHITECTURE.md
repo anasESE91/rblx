@@ -102,6 +102,8 @@ stateDiagram-v2
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
+- Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
+- Dans Studio seulement, la partie démarre dès que tous les présents sont prêts, même à moins de 4.
 
 ## 5. Modèle de données
 
@@ -153,7 +155,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 
 | Message | Destinataire | Contenu |
 |---|---|---|
-| `MatchState` | Tous | Phase, heure de fin, niveau du feu, liste des présents |
+| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, niveau du feu |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle et son objectif |
 | `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
