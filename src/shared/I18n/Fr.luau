@@ -23,6 +23,10 @@ return {
 	goalRepair = "Panne : réparez le générateur",
 	goalDay = "Qui n'est plus humain ? Discutez",
 
+	takenTitle = "La tempête t'a pris",
+	takenText = "Ton corps est gelé dans la neige. Tu es maintenant un clone. Personne ne le sait.",
+	goalClone = "Secret : remplace les humains",
+
 	takeWood = "Prendre du bois",
 	feedFire = "Nourrir le feu",
 	repairGenerator = "Réparer",

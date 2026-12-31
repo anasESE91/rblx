@@ -91,6 +91,10 @@ function MatchService.getPhase(): MatchFlow.Phase
 	return state.phase
 end
 
+function MatchService.getState(): MatchFlow.State
+	return state
+end
+
 -- `handler` est appelé au début de chaque phase. À appeler avant MatchService.start.
 function MatchService.onPhase(handler: (state: MatchFlow.State) -> ())
 	table.insert(phaseHandlers, handler)

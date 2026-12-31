@@ -184,7 +184,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 
 | Menace | Protection |
 |---|---|
-| Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas |
+| Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas et ne changent pas avec le nombre d'humains |
 | Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et la nuit le brouillard de la tempête cache son apparition |
 | Deviner un remplacement par un détail | Même vitesse, mêmes sons, mêmes animations et même affichage pour un clone et un humain |
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |

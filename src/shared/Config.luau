@@ -63,6 +63,10 @@ local Config = {
 		forceBeforeEnd = 20,
 		checkSeconds = 0.5,
 	},
+	-- Durée de l'annonce faite au joueur remplacé.
+	roles = {
+		noticeSeconds = 5,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

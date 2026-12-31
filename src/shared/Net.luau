@@ -24,6 +24,9 @@ export type MatchState = {
 	neededCount: number,
 }
 
+-- Contenu de PrivateRole, envoyé seulement au joueur concerné.
+export type Role = "human" | "clone" | "prowler"
+
 -- Contenu attendu de chaque demande, dans l'ordre. Types possibles : voir Domain/RequestShape.
 local requests: { [string]: { string } } = {
 	SetReady = { "boolean" },
