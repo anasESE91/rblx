@@ -99,6 +99,7 @@ stateDiagram-v2
 | **Total** | **Environ 10 min** |
 
 - Il y a deux journées, donc **deux votes d'exil** par partie.
+- Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
@@ -156,11 +157,13 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 
 | Message | Destinataire | Contenu |
 |---|---|---|
-| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, niveau du feu |
+| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle et son objectif |
 | `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
+
+Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, que Roblox copie chez tous les joueurs.
 
 `PrivateRole` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
 

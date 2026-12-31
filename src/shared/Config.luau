@@ -27,6 +27,19 @@ local Config = {
 		-- La lumière du chalet s'affiche au-delà de cette distance.
 		beaconFrom = 30,
 	},
+	-- Le feu baisse la nuit : `burnPerSecond` + `burnPerPlayer` fois le nombre de joueurs.
+	fire = {
+		max = 100,
+		perLog = 12,
+		burnPerSecond = 0.4,
+		burnPerPlayer = 0.2,
+		updateSeconds = 1,
+	},
+	-- Tâches : distance en studs acceptée par le serveur et temps d'appui.
+	tasks = {
+		reach = 16,
+		holdSeconds = 0.8,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

@@ -21,6 +21,7 @@ local MatchService = {
 
 local state = MatchFlow.newLobby()
 local settings = table.clone(Config.match)
+local phaseHandlers: { (state: MatchFlow.State) -> () } = {}
 local readyPlayers: { [Player]: true } = {}
 local roster = MatchService.roster
 
@@ -53,6 +54,9 @@ local function change(after: MatchFlow.State)
 		PositionService.gatherInChalet(Players:GetPlayers())
 	end
 	broadcast()
+	for _, handler in phaseHandlers do
+		handler(after)
+	end
 end
 
 -- Tous les présents jouent, y compris ceux qui n'ont pas appuyé sur « Prêt ».
@@ -81,6 +85,15 @@ local function update()
 	if after ~= state then
 		change(after)
 	end
+end
+
+function MatchService.getPhase(): MatchFlow.Phase
+	return state.phase
+end
+
+-- `handler` est appelé au début de chaque phase. À appeler avant MatchService.start.
+function MatchService.onPhase(handler: (state: MatchFlow.State) -> ())
+	table.insert(phaseHandlers, handler)
 end
 
 -- Termine la phase tout de suite. Sert aux tests dans Studio.

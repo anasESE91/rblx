@@ -13,4 +13,7 @@ return {
 	day = "Jour",
 	dawn = "Aube",
 	result = "Résultats",
+
+	takeWood = "Prendre du bois",
+	feedFire = "Nourrir le feu",
 }

@@ -13,4 +13,7 @@ return {
 	day = "Day",
 	dawn = "Dawn",
 	result = "Results",
+
+	takeWood = "Take wood",
+	feedFire = "Feed the fire",
 }
