@@ -5,6 +5,8 @@
 export type Pass = {
 	-- Numéro du pass sur Roblox. 0 tant qu'il n'est pas en vente.
 	passId: number,
+	-- Champ du profil où ranger le choix du joueur.
+	kind: string,
 	items: { string },
 }
 export type Passes = { [string]: Pass }
@@ -23,18 +25,35 @@ function Shop.findPass(passes: Passes, passId: number): string?
 	return nil
 end
 
-function Shop.canUse(passes: Passes, owned: Owned, itemId: string): boolean
+-- Sorte d'un objet payant si le joueur a son pass, sinon nil.
+local function getOwnedKind(passes: Passes, owned: Owned, itemId: string): string?
 	for name, pass in passes do
 		if owned[name] and table.find(pass.items, itemId) then
-			return true
+			return pass.kind
 		end
 	end
-	return false
+	return nil
 end
 
--- Choix enregistré, ou nil s'il n'y en a pas ou s'il n'est plus permis.
+-- Sorte de l'objet si le joueur a le droit de le choisir, sinon nil.
+-- `free` donne le choix gratuit de chaque sorte.
+function Shop.getKind(
+	passes: Passes,
+	free: { [string]: string },
+	owned: Owned,
+	itemId: string
+): string?
+	for kind, freeId in free do
+		if freeId == itemId then
+			return kind
+		end
+	end
+	return getOwnedKind(passes, owned, itemId)
+end
+
+-- Objet payant à porter, ou nil si le choix est gratuit, absent ou plus permis.
 function Shop.getChoice(choice: string?, passes: Passes, owned: Owned): string?
-	return if choice and Shop.canUse(passes, owned, choice) then choice else nil
+	return if choice and getOwnedKind(passes, owned, choice) then choice else nil
 end
 
 return Shop

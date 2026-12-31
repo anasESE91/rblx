@@ -2,10 +2,13 @@
 -- Réglages du jeu. Ce fichier est visible par les joueurs : ne rien y mettre de secret.
 
 -- Boutique : que des apparences, jamais un avantage. `passId` est le numéro du pass sur Roblox,
--- 0 tant qu'il n'est pas en vente.
-local passes: { [string]: { passId: number, items: { string } } } = {
-	poses = { passId = 0, items = { "statue", "dance", "fall" } },
+-- 0 tant qu'il n'est pas en vente. `kind` est le champ du profil où ranger le choix.
+local passes: { [string]: { passId: number, kind: string, items: { string } } } = {
+	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
+	ices = { passId = 0, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
 }
+-- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, et la glace normale.
+local free: { [string]: string } = { pose = "random", ice = "plain" }
 
 local Config = {
 	players = {
@@ -115,8 +118,7 @@ local Config = {
 	},
 	shop = {
 		passes = passes,
-		-- Choix gratuit : une pose tirée au sort à chaque fois.
-		randomPose = "random",
+		free = free,
 		-- Vérification d'un pass : essais quand Roblox ne répond pas ou n'a pas encore enregistré
 		-- l'achat, et temps entre deux.
 		maxTries = 12,
@@ -149,6 +151,11 @@ local Config = {
 		iceMargin = 1.6,
 		iceTransparency = 0.5,
 		frostTransparency = 0.65,
+		-- Glace normale. De loin, toutes les glaces ont cette couleur : une glace achetée ne se
+		-- révèle qu'entre ces deux distances, pour ne pas aider à trouver le corps.
+		iceColor = "96cdff",
+		iceRevealFrom = 20,
+		iceRevealFull = 10,
 	},
 }
 

@@ -16,8 +16,8 @@ local Progression = require(ServerScriptService.Server.Domain.Progression)
 local Shop = require(ServerScriptService.Server.Domain.Shop)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 
--- Lampe et pose choisies, pas encore enregistrées.
-type Choices = { equipped: string?, pose: string? }
+-- Apparences choisies, pas encore enregistrées, par champ du profil.
+type Choices = { [string]: string }
 
 type Session = {
 	-- nil tant que Roblox n'a pas répondu.
@@ -44,8 +44,9 @@ local function apply(
 		profile = Progression.add(profile, gain, settings)
 	end
 	profile = table.clone(profile)
-	profile.equipped = choices.equipped or profile.equipped
-	profile.pose = choices.pose or profile.pose
+	for kind, id in choices do
+		(profile :: any)[kind] = id
+	end
 	return profile
 end
 
@@ -58,23 +59,20 @@ local function getCurrent(userId: number): Progression.Profile?
 	return nil
 end
 
-local function isEmpty(choices: Choices): boolean
-	return not choices.equipped and not choices.pose
-end
-
 local function needsSaving(session: Session): boolean
-	return #session.pending > 0 or not isEmpty(session.choices)
+	return #session.pending > 0 or next(session.choices) ~= nil
 end
 
 function ProgressionService.getEquipped(player: Player): string
 	return Progression.getEquipped(getCurrent(player.UserId), Config.cosmetics, settings.levelXp)
 end
 
--- Pose achetée et choisie, ou nil si elle est tirée au sort.
-function ProgressionService.getPose(player: Player): string?
+-- Objet de la boutique choisi pour cette sorte, ou nil pour le choix gratuit.
+function ProgressionService.getChoice(player: Player, kind: "pose" | "ice"): string?
 	local profile = getCurrent(player.UserId)
 	local owned = ShopService.getOwned(player)
-	return if profile then Shop.getChoice(profile.pose, Config.shop.passes, owned) else nil
+	local choice = if profile then (profile :: any)[kind] else nil
+	return Shop.getChoice(choice, Config.shop.passes, owned)
 end
 
 -- `listener` est appelé quand le profil d'un joueur arrive ou change.
@@ -97,7 +95,8 @@ local function show(userId: number, gainedXp: number?)
 			gainedXp = gainedXp,
 			isNew = profile.gamesPlayed == 0,
 			equipped = ProgressionService.getEquipped(player),
-			pose = ProgressionService.getPose(player),
+			pose = ProgressionService.getChoice(player, "pose"),
+			ice = ProgressionService.getChoice(player, "ice"),
 			passes = passes,
 		})
 		for _, listener in listeners do
@@ -113,7 +112,7 @@ local function exchange(
 	choices: Choices
 ): Progression.Profile
 	local key = `u_{userId}`
-	if #gains == 0 and isEmpty(choices) then
+	if #gains == 0 and next(choices) == nil then
 		return Progression.read(store.get(key))
 	end
 	return Progression.read(store.update(key, userId, function(saved)
@@ -141,11 +140,10 @@ local function synchronize(userId: number)
 	for _ = 1, #gains do
 		table.remove(session.pending, 1)
 	end
-	if session.choices.equipped == choices.equipped then
-		session.choices.equipped = nil
-	end
-	if session.choices.pose == choices.pose then
-		session.choices.pose = nil
+	for kind, id in choices do
+		if session.choices[kind] == id then
+			session.choices[kind] = nil
+		end
 	end
 	if isFirst then
 		show(userId)
@@ -196,22 +194,22 @@ local function hasPending(): boolean
 	return false
 end
 
+-- Sorte de l'apparence si le joueur a le droit de la porter, sinon nil.
+local function getKind(player: Player, profile: Progression.Profile, id: string): string?
+	if Progression.isUnlocked(id, profile.xp, Config.cosmetics, settings.levelXp) then
+		return "equipped"
+	end
+	return Shop.getKind(Config.shop.passes, Config.shop.free, ShopService.getOwned(player), id)
+end
+
 -- Le choix est enregistré au prochain passage, pour ne pas écrire à chaque touche.
 local function equip(player: Player, id: string)
 	local session, profile = sessions[player.UserId], getCurrent(player.UserId)
-	if not profile then
+	local kind = if profile then getKind(player, profile, id) else nil
+	if not kind then
 		return
 	end
-	if Progression.isUnlocked(id, profile.xp, Config.cosmetics, settings.levelXp) then
-		session.choices.equipped = id
-	elseif
-		id == Config.shop.randomPose
-		or Shop.canUse(Config.shop.passes, ShopService.getOwned(player), id)
-	then
-		session.choices.pose = id
-	else
-		return
-	end
+	session.choices[kind] = id
 	show(player.UserId)
 end
 

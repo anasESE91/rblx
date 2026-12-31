@@ -65,6 +65,8 @@ export type ProfileView = {
 	equipped: string,
 	-- Pose choisie pour son corps gelé. Absente si elle est tirée au sort.
 	pose: string?,
+	-- Glace choisie. Absente si c'est la glace normale.
+	ice: string?,
 	-- Noms des passes achetés.
 	passes: { string },
 }
@@ -80,7 +82,7 @@ local requests: { [string]: { string } } = {
 	RequestFreeze = { "userId" },
 	-- Joueur visé, ou rien pour s'abstenir.
 	CastVote = { "userId?" },
-	-- Identifiant d'une lampe ou d'une pose.
+	-- Identifiant d'une lampe, d'une pose ou d'une glace.
 	EquipCosmetic = { "shortText" },
 }
 
