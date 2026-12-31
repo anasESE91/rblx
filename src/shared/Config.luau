@@ -5,8 +5,6 @@ local Config = {
 	players = {
 		min = 4,
 		max = 8,
-		-- En dessous de ce nombre, la partie en cours s'arrête.
-		abortBelow = 2,
 	},
 	-- Durées en secondes.
 	match = {
@@ -14,7 +12,10 @@ local Config = {
 		introSeconds = 15,
 		nightSeconds = 140,
 		daySeconds = 60,
-		resultSeconds = 25,
+		dawnSeconds = 5,
+		resultSeconds = 20,
+		-- En dessous de ce nombre de joueurs, la partie en cours s'arrête.
+		abortBelow = 2,
 	},
 	-- Distances en studs. La nuit, le brouillard cache l'apparition des corps gelés.
 	weather = {

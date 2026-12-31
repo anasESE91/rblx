@@ -2,7 +2,7 @@ local Config = require("../src/shared/Config")
 
 return {
 	["le nombre de joueurs est cohérent"] = function()
-		assert(Config.players.abortBelow <= Config.players.min, "abortBelow dépasse min")
+		assert(Config.match.abortBelow <= Config.players.min, "abortBelow dépasse min")
 		assert(Config.players.min <= Config.players.max, "min dépasse max")
 	end,
 
@@ -12,6 +12,7 @@ return {
 		local total = match.introSeconds
 			+ match.nights * match.nightSeconds
 			+ (match.nights - 1) * match.daySeconds
+			+ match.dawnSeconds
 			+ match.resultSeconds
 		assert(total >= 540 and total <= 660, `durée totale : {total} s`)
 	end,

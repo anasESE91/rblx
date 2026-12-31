@@ -82,6 +82,7 @@ stateDiagram-v2
     Intro --> Nuit
     Nuit --> Jour : nuits 1 et 2
     Jour --> Nuit : fin du vote
+    Jour --> Aube : plus aucun humain
     Nuit --> Aube : nuit 3
     Nuit --> Aube : plus aucun humain
     Aube --> Resultat
@@ -93,7 +94,8 @@ stateDiagram-v2
 | Intro | 15 s |
 | Nuit (3 fois) | 140 s |
 | Jour et vote (2 fois) | 60 s |
-| Aube et résultat | 25 s |
+| Aube | 5 s |
+| Résultat | 20 s |
 | **Total** | **Environ 10 min** |
 
 - Il y a deux journées, donc **deux votes d'exil** par partie.
