@@ -1,0 +1,20 @@
+# Fichiers générés
+/build/
+/sourcemap.json
+/globalTypes.d.luau
+/roblox.yml
+
+# Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

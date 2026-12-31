@@ -1,0 +1,13 @@
+# Propose les mises à jour des actions GitHub.
+# Les outils de rokit.toml ne sont pas gérés par Dependabot : ils se mettent à jour à la main.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns: ["*"]

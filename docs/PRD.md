@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.1, validée le 31 décembre 2026
+- **Version** : 1.2, validée le 31 décembre 2026
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -48,6 +48,8 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
+- **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
+- **Un joueur qui arrive en pleine partie** joue tout de suite comme rôdeur.
 - **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube.
 - **À l'aube de la troisième nuit**, les humains gagnent si le feu brûle encore et s'ils sont plus nombreux que les clones. Sinon, les clones gagnent.
 
