@@ -16,4 +16,5 @@ return {
 
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
+	repairGenerator = "Repair",
 }

@@ -6,13 +6,17 @@ local NIGHT = Config.match.nightSeconds
 
 return {
 	["le feu baisse avec le temps"] = function()
-		local after = Fire.burn(100, 10, 4, FIRE)
+		local after = Fire.burn(100, 10, 4, false, FIRE)
 		assert(after < 100)
-		assert(math.abs(Fire.burn(100, 5, 4, FIRE) - (100 + after) / 2) < 0.001)
+		assert(math.abs(Fire.burn(100, 5, 4, false, FIRE) - (100 + after) / 2) < 0.001)
+	end,
+
+	["le feu baisse plus vite pendant une panne"] = function()
+		assert(Fire.burn(100, 10, 4, true, FIRE) < Fire.burn(100, 10, 4, false, FIRE))
 	end,
 
 	["le feu ne descend pas sous zéro"] = function()
-		assert(Fire.burn(1, 1000, 4, FIRE) == 0)
+		assert(Fire.burn(1, 1000, 4, false, FIRE) == 0)
 	end,
 
 	["une bûche rallume un feu éteint"] = function()
@@ -25,7 +29,7 @@ return {
 
 	["sans bois, le feu ne tient pas une nuit"] = function()
 		for players = Config.players.min, Config.players.max do
-			assert(Fire.burn(FIRE.max, NIGHT, players, FIRE) == 0, `{players} joueurs`)
+			assert(Fire.burn(FIRE.max, NIGHT, players, false, FIRE) == 0, `{players} joueurs`)
 		end
 	end,
 

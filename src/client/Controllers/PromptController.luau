@@ -1,5 +1,5 @@
 --!strict
--- Invites d'action (bois, feu) : texte dans la langue du joueur, affichées au bon moment.
+-- Invites d'action (bois, feu, générateur) : texte dans la langue du joueur, affichées au bon moment.
 -- C'est un confort d'affichage : le serveur revérifie tout.
 
 local Players = game:GetService("Players")
@@ -23,6 +23,9 @@ local canUse: { [string]: () -> boolean } = {
 	FeedFire = function()
 		return (currentPhase == "night" or currentPhase == "day") and isCarryingLog()
 	end,
+	RepairGenerator = function()
+		return workspace:GetAttribute("GeneratorBroken") == true
+	end,
 }
 
 function PromptController.setPhase(phase: string)
@@ -34,6 +37,7 @@ function PromptController.start()
 	local labels: { [string]: string } = {
 		TakeWood = texts.takeWood,
 		FeedFire = texts.feedFire,
+		RepairGenerator = texts.repairGenerator,
 	}
 	local prompts: { [ProximityPrompt]: true } = {}
 
