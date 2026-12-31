@@ -1,0 +1,71 @@
+-- Tout ce que le serveur écrit ici arrive chez tous les joueurs, tricheurs compris.
+-- Un ajout fait échouer ce test : vérifier qu'il ne trahit aucun rôle, puis compléter la liste
+-- ici et dans docs/ARCHITECTURE.md, section 8.
+
+local fs = require("@lune/fs")
+
+local ATTRIBUTES = {
+	FireLevel = true,
+	GeneratorBroken = true,
+	Weather = true,
+	-- Sur les copies de corps gelés, envoyées aux joueurs proches seulement.
+	PieceCount = true,
+	SentAt = true,
+}
+local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true }
+
+local function readServer(folder: string, sources: { [string]: string })
+	for _, name in fs.readDir(folder) do
+		local path = `{folder}/{name}`
+		if fs.isDir(path) then
+			readServer(path, sources)
+		elseif string.match(name, "%.luau$") then
+			-- Sans les déclarations de fonctions, qui ne sont pas des appels.
+			sources[path] = string.gsub(fs.readFile(path), "function [%w%.:]+%b()", "")
+		end
+	end
+	return sources
+end
+
+local sources = readServer("src/server", {})
+
+-- Chaque appel doit donner son nom en toutes lettres et figurer dans la liste.
+local function checkCalls(call: string, allowed: { [string]: boolean })
+	local found = 0
+	for path, source in sources do
+		for argument in string.gmatch(source, `[%.:]{call}%(%s*([^%),]*)`) do
+			local name = string.match(argument, '^"(%w+)"$')
+			assert(name and allowed[name], `{path} : {call}({argument}) n'est pas dans la liste`)
+			found += 1
+		end
+	end
+	assert(found > 0, `aucun {call} trouvé : le test ne contrôle plus rien`)
+end
+
+return {
+	["seuls les attributs relus sont visibles par tous"] = function()
+		checkCalls("SetAttribute", ATTRIBUTES)
+	end,
+
+	["seuls les messages relus partent chez tous"] = function()
+		checkCalls("sendToAll", PUBLIC_MESSAGES)
+	end,
+
+	["aucune équipe, étiquette ni score visible"] = function()
+		for path, source in sources do
+			for _, word in { "AddTag", "%.Team", "TeamColor", "leaderstats" } do
+				assert(not string.find(source, word), `{path} utilise {word}`)
+			end
+		end
+	end,
+
+	["seul NetService parle aux joueurs"] = function()
+		for path, source in sources do
+			if not string.find(path, "NetService", 1, true) then
+				for _, word in { "FireAllClients", "FireClient", "RemoteEvent", "RemoteFunction" } do
+					assert(not string.find(source, word), `{path} utilise {word}`)
+				end
+			end
+		end
+	end,
+}

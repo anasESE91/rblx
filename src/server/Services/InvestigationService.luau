@@ -123,7 +123,18 @@ local function removeAllBodies()
 	table.clear(bodies)
 end
 
+local function onPlayerAdded(player: Player)
+	player.CharacterAdded:Connect(FrozenBodyModel.allowCopy)
+	if player.Character then
+		FrozenBodyModel.allowCopy(player.Character)
+	end
+end
+
 function InvestigationService.start()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		onPlayerAdded(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		for _, body in bodies do
 			removeCopy(body, player)

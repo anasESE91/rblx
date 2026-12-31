@@ -199,6 +199,24 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 | Se téléporter ou aller trop vite | Contrôle simple des distances au moment des actions. Anti-triche avancé hors MVP |
 | Fuite de secret, le dépôt étant public | Aucun secret nécessaire au MVP. Scan automatique dans la CI, secrets GitHub si besoin plus tard |
 
+### Ce qu'un tricheur peut lire pendant la partie
+
+Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajout qui n'y est pas.
+
+| Élément visible par tous | Contenu | Trahit un rôle ? |
+|---|---|---|
+| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts | Non. Il ne part pas au moment d'un remplacement |
+| Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
+| Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
+| Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
+| Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
+| Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
+| Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
+
+Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu.
+
+Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
+
 **Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Une clé par joueur permet de tout effacer sur demande.
 
 **Chat** : on garde celui de Roblox, sans zone de texte libre à nous. Il n'y a donc rien à filtrer.
