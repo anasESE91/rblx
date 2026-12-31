@@ -38,6 +38,17 @@ return {
 	exiled = "Exil dans la tempête : %s",
 	nobodyExiled = "Aucun exil aujourd'hui",
 
+	humansWin = "Les humains gagnent !",
+	clonesWin = "Les clones gagnent !",
+	reasonFireOn = "Le feu brûle. Humains : %d, clones : %d",
+	reasonFireOut = "Le feu est éteint. Humains : %d, clones : %d",
+	storyHuman = "Humain jusqu'au bout",
+	storyReplaced = "Remplacé nuit %d",
+	storyExiled = "Exilé jour %d",
+	storyLeft = "A quitté la partie",
+	storyProwler = "Rôdeur",
+	replay = "Rejouer",
+
 	takeWood = "Prendre du bois",
 	feedFire = "Nourrir le feu",
 	repairGenerator = "Réparer",

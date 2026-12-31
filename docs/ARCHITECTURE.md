@@ -69,6 +69,7 @@ tests/               Tests des règles de Domain/
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
 | `InvestigationService` | 4. Enquête | Corps gelés |
 | `VoteService` | 4. Enquête | Votes d'exil |
+| `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience, apparences, sauvegarde |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
@@ -152,7 +153,7 @@ Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, défini
 
 | Message | Contenu | Le serveur vérifie |
 |---|---|---|
-| `SetReady` | oui ou non | Phase salon |
+| `SetReady` | oui ou non | Phase salon ou écran de fin |
 | `RequestFreeze` | cible | Rôle, nuit, les deux dehors, distance, aucun témoin proche, temps d'attente |
 | `CastVote` | cible ou abstention | Jour, votant dans le chalet, cible valide, un seul vote |
 | `EquipCosmetic` | identifiant | Apparence débloquée |
@@ -168,7 +169,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
-| `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
+| `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.

@@ -110,7 +110,8 @@ end
 
 function MatchService.start()
 	NetService.onRequest("SetReady", function(player, isReady: boolean)
-		if state.phase == "lobby" then
+		-- Pendant l'écran de fin, « Rejouer » compte déjà pour la partie suivante.
+		if state.phase == "lobby" or state.phase == "result" then
 			readyPlayers[player] = if isReady then true else nil
 			broadcast()
 		end

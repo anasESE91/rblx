@@ -52,4 +52,20 @@ function Theme.createButton(size: UDim2, position: UDim2, anchor: Vector2): Text
 	return button
 end
 
+-- Grand panneau opaque sous la barre de phase, qui passe devant les autres écrans.
+function Theme.createPanel(name: string): TextLabel
+	local panel =
+		Theme.createLabel(UDim2.new(1, -16, 1, -42), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0))
+	panel.Name = name
+	panel.Text = ""
+	panel.BackgroundTransparency = 0
+	-- Une touche entre deux boutons ne doit pas traverser le panneau.
+	panel.Active = true
+	panel.Visible = false
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(440, 330)
+	limit.Parent = panel
+	return panel
+end
+
 return Theme
