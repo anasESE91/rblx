@@ -24,6 +24,16 @@ export type MatchState = {
 	neededCount: number,
 }
 
+-- Contenu de VoteState, public aussi. On sait qui a voté, mais pas pour qui.
+export type Candidate = { userId: number, name: string, hasVoted: boolean }
+export type VoteState = {
+	isOpen: boolean,
+	candidates: { Candidate },
+	-- Vrai une seule fois, à l'annonce du résultat. Sans nom, personne n'est exilé.
+	isFinished: boolean,
+	exiledName: string?,
+}
+
 -- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone
 -- l'heure du serveur à partir de laquelle il peut attaquer.
 export type Role = "human" | "clone" | "prowler"

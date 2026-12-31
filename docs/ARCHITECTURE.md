@@ -67,7 +67,8 @@ tests/               Tests des règles de Domain/
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
 | `SurvivalService` | 2. Survie | Feu, bois, générateur |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
-| `InvestigationService` | 4. Enquête | Corps gelés, votes d'exil |
+| `InvestigationService` | 4. Enquête | Corps gelés |
+| `VoteService` | 4. Enquête | Votes d'exil |
 | `ProgressionService` | 5. Progression | Expérience, apparences, sauvegarde |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
@@ -98,7 +99,7 @@ stateDiagram-v2
 | Résultat | 20 s |
 | **Total** | **Environ 10 min** |
 
-- Il y a deux journées, donc **deux votes d'exil** par partie.
+- Il y a deux journées, donc **deux votes d'exil** par partie. On vote depuis le chalet. Une égalité n'exile personne, et l'abstention compte comme un choix.
 - Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois.
 - Le générateur tombe en panne une fois par nuit, à un moment imprévisible. Jusqu'à la réparation, les lampes du chalet sont éteintes et le feu brûle plus vite. Au matin, il repart tout seul.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
@@ -164,7 +165,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 |---|---|---|
 | `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
-| `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
+| `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
 

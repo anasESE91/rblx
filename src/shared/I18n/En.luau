@@ -28,6 +28,13 @@ return {
 	freeze = "Freeze",
 	goalClone = "Secret: replace the humans",
 
+	vote = "Vote",
+	voteCount = "%d / %d voted",
+	voteOutside = "Go back to the chalet to vote",
+	skipVote = "Exile nobody",
+	exiled = "%s is exiled into the storm",
+	nobodyExiled = "Nobody is exiled today",
+
 	takeWood = "Take wood",
 	feedFire = "Feed the fire",
 	repairGenerator = "Repair",

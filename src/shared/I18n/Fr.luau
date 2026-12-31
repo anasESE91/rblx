@@ -28,6 +28,13 @@ return {
 	freeze = "Geler",
 	goalClone = "Secret : remplace les humains",
 
+	vote = "Voter",
+	voteCount = "%d / %d ont voté",
+	voteOutside = "Rentre au chalet pour voter",
+	skipVote = "N'exiler personne",
+	exiled = "Exil dans la tempête : %s",
+	nobodyExiled = "Aucun exil aujourd'hui",
+
 	takeWood = "Prendre du bois",
 	feedFire = "Nourrir le feu",
 	repairGenerator = "Réparer",
