@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local NetController = require(script.Parent.Parent.Controllers.NetController)
+local TextController = require(script.Parent.Parent.Controllers.TextController)
 
 local StudioTestPanel = {}
 
@@ -21,7 +22,8 @@ end
 local function createRow(className: "TextButton" | "TextLabel", order: number): any
 	local row = Instance.new(className) :: any
 	row.LayoutOrder = order
-	row.Size = UDim2.fromOffset(300, 44)
+	-- Un bouton doit rester facile à toucher au pouce.
+	row.Size = UDim2.fromOffset(300, if className == "TextButton" then 44 else 28)
 	row.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
 	row.TextColor3 = Color3.new(1, 1, 1)
 	row.TextSize = 16
@@ -93,6 +95,8 @@ function StudioTestPanel.start()
 	distanceLabel.Parent = frame
 	local timingLabel: TextLabel = createRow("TextLabel", 4)
 	timingLabel.Parent = frame
+	local languageLabel: TextLabel = createRow("TextLabel", 5)
+	languageLabel.Parent = frame
 
 	RunService.Heartbeat:Connect(function()
 		local position = getPosition()
@@ -101,6 +105,9 @@ function StudioTestPanel.start()
 			else "-"
 		distanceLabel.Text = `Corps visibles : {#bodies:GetChildren()} · Mon corps : {distance}`
 		timingLabel.Text = `Dernier affichage : {timing}`
+		local texts = TextController.get()
+		languageLabel.Text =
+			`Langue : {Players.LocalPlayer.LocaleId} · {texts.ready} · {texts.night}`
 	end)
 
 	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
