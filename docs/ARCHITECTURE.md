@@ -104,6 +104,7 @@ stateDiagram-v2
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
 - **La tempête** prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs. Vingt secondes avant la fin de la nuit 1, s'il n'y a aucun clone, elle prend le joueur le plus exposé, même au chalet.
+- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques.
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
@@ -161,7 +162,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | Message | Destinataire | Contenu |
 |---|---|---|
 | `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts |
-| `PrivateRole` | **Joueur concerné seulement** | Son rôle et son objectif |
+| `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |

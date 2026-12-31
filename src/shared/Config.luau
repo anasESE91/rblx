@@ -63,6 +63,12 @@ local Config = {
 		forceBeforeEnd = 20,
 		checkSeconds = 0.5,
 	},
+	-- Attaque d'un clone : distance en studs, et attente avant la première puis entre deux.
+	attack = {
+		reach = 10,
+		firstSeconds = 15,
+		cooldownSeconds = 35,
+	},
 	-- Durée de l'annonce faite au joueur remplacé.
 	roles = {
 		noticeSeconds = 5,
