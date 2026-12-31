@@ -1,5 +1,5 @@
 --!strict
--- Survie : le feu qui baisse et le bois à rapporter.
+-- Survie : le feu qui baisse, le bois à rapporter et le générateur à réparer.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fire = require(ServerScriptService.Server.Domain.Fire)
+local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 
@@ -17,7 +18,23 @@ local firePoint = map:WaitForChild("Chalet"):WaitForChild("FirePoint") :: BasePa
 local flames = firePoint:WaitForChild("Fire") :: Fire
 local glow = firePoint:WaitForChild("Glow") :: PointLight
 
+local engine =
+	map:WaitForChild("Props"):WaitForChild("Generator"):WaitForChild("Engine") :: BasePart
+local smoke = engine:WaitForChild("Smoke") :: Smoke
+local lamps: { BasePart } = {}
+for _, item in map:WaitForChild("Chalet"):GetChildren() do
+	if item.Name == "Lamp" and item:IsA("BasePart") then
+		table.insert(lamps, item)
+	end
+end
+
+local random = Random.new()
 local fireLevel = Config.fire.max
+local isBroken = false
+-- Vides en dehors de la nuit.
+local nightStart: number? = nil
+local breakdownAt = 0
+local isRepaired = false
 
 local function setFire(level: number)
 	fireLevel = level
@@ -29,6 +46,29 @@ local function setFire(level: number)
 	glow.Enabled = level > 0
 	glow.Range = 14 + 26 * share
 	glow.Brightness = 0.6 + 1.4 * share
+end
+
+-- La panne se voit de partout : lampes du chalet éteintes et fumée au générateur.
+local function setBroken(broken: boolean)
+	isBroken = broken
+	workspace:SetAttribute("GeneratorBroken", broken)
+	smoke.Enabled = broken
+	for _, lamp in lamps do
+		lamp.Material = if broken then Enum.Material.SmoothPlastic else Enum.Material.Neon
+		for _, light in lamp:GetChildren() do
+			if light:IsA("PointLight") then
+				light.Enabled = not broken
+			end
+		end
+	end
+end
+
+local function updateGenerator()
+	local broken = nightStart ~= nil
+		and Generator.isBroken(os.clock() - nightStart, breakdownAt, isRepaired)
+	if broken ~= isBroken then
+		setBroken(broken)
+	end
 end
 
 -- La bûche portée est visible par tous, sur le dos du joueur.
@@ -109,6 +149,16 @@ local function connectFire()
 	end)
 end
 
+local function connectGenerator()
+	local prompt = engine:WaitForChild("RepairGenerator") :: ProximityPrompt
+	prompt.Triggered:Connect(function(player)
+		if isBroken and canWork(player, engine) then
+			isRepaired = true
+			updateGenerator()
+		end
+	end)
+end
+
 function SurvivalService.isFireBurning(): boolean
 	return fireLevel > 0
 end
@@ -116,8 +166,14 @@ end
 function SurvivalService.start()
 	connectWoodPiles()
 	connectFire()
+	connectGenerator()
 
 	MatchService.onPhase(function(state)
+		-- Au matin, le générateur repart tout seul : chaque nuit a sa propre panne.
+		nightStart = if state.phase == "night" then os.clock() else nil
+		breakdownAt = Generator.pickBreakdown(random:NextNumber(), Config.generator)
+		isRepaired = false
+		setBroken(false)
 		if state.phase == "intro" or state.phase == "lobby" then
 			setFire(Config.fire.max)
 			for _, player in Players:GetPlayers() do
@@ -129,9 +185,10 @@ function SurvivalService.start()
 	task.spawn(function()
 		while true do
 			local seconds = task.wait(Config.fire.updateSeconds)
+			updateGenerator()
 			if MatchService.getPhase() == "night" then
 				local playerCount = #MatchService.roster.list()
-				setFire(Fire.burn(fireLevel, seconds, playerCount, Config.fire))
+				setFire(Fire.burn(fireLevel, seconds, playerCount, isBroken, Config.fire))
 			end
 		end
 	end)

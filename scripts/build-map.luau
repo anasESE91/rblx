@@ -330,7 +330,7 @@ local function buildGenerator(zone, parent)
 		COLORS.stone,
 		Enum.Material.Concrete
 	)
-	part(
+	local engine = part(
 		generator,
 		"Engine",
 		Vector3.new(8, 5, 5),
@@ -338,6 +338,11 @@ local function buildGenerator(zone, parent)
 		COLORS.metal,
 		Enum.Material.Metal
 	)
+	addPrompt(engine, "RepairGenerator", Config.generator.repairSeconds)
+	local smoke = Instance.new("Smoke")
+	smoke.Enabled = false
+	smoke.Color = COLORS.darkWood
+	smoke.Parent = engine
 	part(
 		generator,
 		"Exhaust",

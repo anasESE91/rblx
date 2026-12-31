@@ -33,7 +33,15 @@ local Config = {
 		perLog = 12,
 		burnPerSecond = 0.4,
 		burnPerPlayer = 0.2,
+		-- Pendant une panne du générateur, le feu brûle plus vite.
+		breakdownFactor = 1.5,
 		updateSeconds = 1,
+	},
+	-- Panne du générateur : une par nuit, entre ces deux moments en secondes.
+	generator = {
+		breakEarliest = 25,
+		breakLatest = 80,
+		repairSeconds = 4,
 	},
 	-- Tâches : distance en studs acceptée par le serveur et temps d'appui.
 	tasks = {
