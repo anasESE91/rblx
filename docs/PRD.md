@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.2, validée le 31 décembre 2026
+- **Version** : 1.3, du 31 décembre 2026 : ajout de la boutique
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -72,7 +72,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 | 2 | **Survie** : feu, bois, générateur | Le feu baisse avec le temps et les tâches obligent à se séparer |
 | 3 | **Remplacement** : passage d'humain à clone | Seul le joueur concerné est informé, et aucun autre client ne reçoit cette information |
 | 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'avatar exact du joueur remplacé, et le vote fonctionne sans chat |
-| 5 | **Progression** : expérience, niveau, quelques apparences à débloquer | La progression est retrouvée après déconnexion |
+| 5 | **Progression** : expérience, niveau, quelques apparences à débloquer ou à acheter | La progression et les achats sont retrouvés après déconnexion |
 
 **Contraintes pour toutes les fonctionnalités** :
 
@@ -81,10 +81,25 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - textes en anglais et en français ;
 - 1 seule carte, le chalet, faite de formes simples et sans modélisation 3D avancée.
 
+### Boutique
+
+Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la partie.
+
+| Objet | Contenu | Prix de départ |
+|---|---|---|
+| Poses gelées | Statue, danse, chute : la pose que prend ton corps gelé | 99 Robux |
+| Glaces spéciales | Dorée, arc-en-ciel, pastèque | 79 Robux |
+| Lampes rares | Flammes, étoiles, citrouille | 49 Robux |
+| Pack Hiver | Les trois ensemble | 179 Robux |
+| Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
+
+Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs/production/monetization/passes) : on paie une fois et on garde.
+
 ## 8. Hors périmètre du MVP
 
 - Mode solo et joueurs contrôlés par l'ordinateur
-- Boutique en Robux, passes et objets payants
+- Payer pour être clone, survivre ou voter deux fois
+- Coffres payants au contenu tiré au hasard
 - Autres cartes, événements et rôles spéciaux
 - Chat vocal de proximité
 - Classements, clans, échanges

@@ -1,6 +1,12 @@
 --!strict
 -- Réglages du jeu. Ce fichier est visible par les joueurs : ne rien y mettre de secret.
 
+-- Boutique : que des apparences, jamais un avantage. `passId` est le numéro du pass sur Roblox,
+-- 0 tant qu'il n'est pas en vente.
+local passes: { [string]: { passId: number, items: { string } } } = {
+	poses = { passId = 0, items = { "statue", "dance", "fall" } },
+}
+
 local Config = {
 	players = {
 		min = 4,
@@ -106,6 +112,15 @@ local Config = {
 		{ id = "aurora", level = 3, color = "50f0a0" },
 		{ id = "rose", level = 5, color = "ff6eaf" },
 		{ id = "violet", level = 8, color = "aa6eff" },
+	},
+	shop = {
+		passes = passes,
+		-- Choix gratuit : une pose tirée au sort à chaque fois.
+		randomPose = "random",
+		-- Vérification d'un pass : essais quand Roblox ne répond pas ou n'a pas encore enregistré
+		-- l'achat, et temps entre deux.
+		maxTries = 12,
+		retrySeconds = 5,
 	},
 	-- Sons à choisir dans la boutique de créations Roblox. Un son dont `id` vaut 0 reste muet.
 	sounds = {

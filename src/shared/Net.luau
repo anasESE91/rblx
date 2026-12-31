@@ -10,6 +10,7 @@ export type RequestName =
 	| "StudioFreezeMe"
 	| "StudioChangeWeather"
 	| "StudioNextPhase"
+	| "StudioGiveShop"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged"
@@ -62,6 +63,10 @@ export type ProfileView = {
 	isNew: boolean,
 	-- Lampe portée.
 	equipped: string,
+	-- Pose choisie pour son corps gelé. Absente si elle est tirée au sort.
+	pose: string?,
+	-- Noms des passes achetés.
+	passes: { string },
 }
 
 -- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone
@@ -75,7 +80,7 @@ local requests: { [string]: { string } } = {
 	RequestFreeze = { "userId" },
 	-- Joueur visé, ou rien pour s'abstenir.
 	CastVote = { "userId?" },
-	-- Identifiant de l'apparence.
+	-- Identifiant d'une lampe ou d'une pose.
 	EquipCosmetic = { "shortText" },
 }
 
@@ -84,6 +89,7 @@ local studioRequests: { [string]: { string } } = {
 	StudioFreezeMe = {},
 	StudioChangeWeather = {},
 	StudioNextPhase = {},
+	StudioGiveShop = {},
 }
 
 return {

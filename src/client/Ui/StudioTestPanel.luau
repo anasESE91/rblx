@@ -119,6 +119,10 @@ function StudioTestPanel.start()
 		NetController.request("StudioNextPhase")
 	end)
 
+	addButton("Boutique offerte", function()
+		NetController.request("StudioGiveShop")
+	end)
+
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame
 	local timingLabel: TextLabel = createRow("TextLabel", 4)

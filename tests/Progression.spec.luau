@@ -15,6 +15,12 @@ local function play(profile, matchId)
 end
 
 return {
+	["la pose choisie est relue, un champ abîmé est ignoré"] = function()
+		assert(Progression.read({ pose = "statue" }).pose == "statue")
+		assert(Progression.read({ pose = 12 }).pose == nil)
+		assert(Progression.newProfile().pose == nil)
+	end,
+
 	["humains et clones gagnent autant en cas de victoire"] = function()
 		local human, clone = getGain("human", "humans"), getGain("clone", "clones")
 		assert(human.xp == settings.matchXp + settings.winXp and clone.xp == human.xp)
