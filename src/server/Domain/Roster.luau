@@ -12,6 +12,8 @@ export type Participant = {
 	isPresent: boolean,
 	-- Nuit du remplacement, pour l'écran de fin.
 	replacedNight: number?,
+	-- Jour de l'exil.
+	exiledDay: number?,
 }
 
 local Roster = {}
@@ -27,6 +29,7 @@ function Roster.new()
 			role = role,
 			isPresent = true,
 			replacedNight = nil,
+			exiledDay = nil,
 		}
 	end
 
@@ -46,6 +49,15 @@ function Roster.new()
 		participant.role = "clone"
 		participant.replacedNight = night
 		return true
+	end
+
+	-- Un exilé devient rôdeur, qu'il soit humain ou clone.
+	function roster.exile(userId: number, day: number)
+		local participant = participants[userId]
+		if participant and participant.isPresent and participant.role ~= "prowler" then
+			participant.role = "prowler"
+			participant.exiledDay = day
+		end
 	end
 
 	-- nil si le joueur ne participe pas ou s'il a quitté.

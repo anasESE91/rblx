@@ -1,9 +1,9 @@
 --!strict
 -- Position des joueurs, lue sur le serveur.
 
-local ServerScriptService = game:GetService("ServerScriptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Zones = require(ServerScriptService.Server.Domain.Zones)
+local Zones = require(ReplicatedStorage.Shared.Zones)
 
 local PositionService = {}
 

@@ -51,6 +51,15 @@ return {
 		assert(not roster.replace(99, 2), "inconnu")
 	end,
 
+	["un exilé devient rôdeur et ne compte plus parmi les humains ni les clones"] = function()
+		local roster = newRoster()
+		roster.exile(ANNA, 1)
+		roster.exile(BOB, 2)
+		assert(#roster.list("human") == 1 and #roster.list("clone") == 0)
+		assert(roster.get(ANNA).role == "prowler" and roster.get(ANNA).exiledDay == 1)
+		assert(#roster.list() == 3, "il joue encore")
+	end,
+
 	["la liste se vide entre deux parties"] = function()
 		local roster = newRoster()
 		roster.clear()

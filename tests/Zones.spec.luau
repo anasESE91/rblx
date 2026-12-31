@@ -1,4 +1,4 @@
-local Zones = require("../src/server/Domain/Zones")
+local Zones = require("../src/shared/Zones")
 
 local SIZE = { X = 40, Y = 20, Z = 30 }
 

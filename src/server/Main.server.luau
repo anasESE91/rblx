@@ -11,11 +11,13 @@ local NetService = require(ServerScriptService.Server.Services.NetService)
 local ReplacementService = require(ServerScriptService.Server.Services.ReplacementService)
 local StudioTestService = require(ServerScriptService.Server.Services.StudioTestService)
 local SurvivalService = require(ServerScriptService.Server.Services.SurvivalService)
+local VoteService = require(ServerScriptService.Server.Services.VoteService)
 
 NetService.start()
 InvestigationService.start()
 SurvivalService.start()
 ReplacementService.start()
+VoteService.start()
 -- En dernier parmi les règles : les autres services écoutent déjà les phases.
 MatchService.start()
 StudioTestService.start()

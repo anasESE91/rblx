@@ -34,10 +34,12 @@ return {
 
 	["un seul vote par joueur et par jour"] = function()
 		local vote = ExileVote.new()
+		assert(not vote.hasVoted(ANNA))
 		assert(vote.cast(ANNA, BOB, ALL))
+		assert(vote.hasVoted(ANNA))
 		assert(not vote.cast(ANNA, CHLOE, ALL))
 		assert(not vote.cast(ANNA, nil, ALL))
-		assert(vote.count(ALL) == 1 and vote.getExiled(ALL) == BOB)
+		assert(vote.getExiled(ALL) == BOB)
 	end,
 
 	["un rôdeur ne vote pas et ne peut pas être visé"] = function()

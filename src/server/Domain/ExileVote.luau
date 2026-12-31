@@ -23,14 +23,8 @@ function ExileVote.new()
 		return true
 	end
 
-	function vote.count(voters: Voters): number
-		local total = 0
-		for voterId in choices do
-			if voters[voterId] then
-				total += 1
-			end
-		end
-		return total
+	function vote.hasVoted(voterId: number): boolean
+		return choices[voterId] ~= nil
 	end
 
 	-- Renvoie le joueur exilé, ou nil. Une égalité n'exile personne, y compris avec l'abstention.

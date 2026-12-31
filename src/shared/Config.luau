@@ -69,6 +69,10 @@ local Config = {
 		firstSeconds = 15,
 		cooldownSeconds = 35,
 	},
+	-- Durée d'affichage du résultat du vote.
+	vote = {
+		resultSeconds = 5,
+	},
 	-- Durée de l'annonce faite au joueur remplacé.
 	roles = {
 		noticeSeconds = 5,
