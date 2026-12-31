@@ -7,8 +7,8 @@ local RunService = game:GetService("RunService")
 local Client = script.Parent
 local BodyController = require(Client.Controllers.BodyController)
 local LobbyScreen = require(Client.Ui.LobbyScreen)
+local MatchHud = require(Client.Ui.MatchHud)
 local NetController = require(Client.Controllers.NetController)
-local PhaseBar = require(Client.Ui.PhaseBar)
 local PromptController = require(Client.Controllers.PromptController)
 local StudioTestPanel = require(Client.Ui.StudioTestPanel)
 local WeatherController = require(Client.Controllers.WeatherController)
@@ -21,10 +21,10 @@ BodyController.start(if RunService:IsStudio() then StudioTestPanel.reportShown e
 StudioTestPanel.start()
 
 local updateLobby = LobbyScreen.create(playerGui)
-local updatePhase = PhaseBar.create(playerGui)
+local updateHud = MatchHud.create(playerGui)
 NetController.onEvent("MatchState", function(state)
 	updateLobby(state)
-	updatePhase(state)
+	updateHud(state)
 	PromptController.setPhase(state.phase)
 end)
 

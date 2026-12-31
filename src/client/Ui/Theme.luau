@@ -8,6 +8,8 @@ Theme.colors = {
 	text = Color3.new(1, 1, 1),
 	action = Color3.fromRGB(40, 110, 190),
 	active = Color3.fromRGB(45, 140, 90),
+	fire = Color3.fromRGB(255, 150, 60),
+	danger = Color3.fromRGB(225, 70, 60),
 }
 
 -- Hauteur minimale d'un bouton facile à toucher au pouce.
