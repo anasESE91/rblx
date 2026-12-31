@@ -1,0 +1,48 @@
+local Roster = require("../src/server/Domain/Roster")
+
+local ANNA, BOB, CHLOE = 1, 2, 3
+
+local function newRoster()
+	local roster = Roster.new()
+	roster.join(CHLOE, "Chloé", "human")
+	roster.join(ANNA, "Anna", "human")
+	roster.join(BOB, "Bob", "clone")
+	return roster
+end
+
+return {
+	["un joueur parti ne compte plus"] = function()
+		local roster = newRoster()
+		roster.leave(ANNA)
+		assert(#roster.list() == 2)
+		assert(#roster.list("human") == 1)
+		assert(roster.get(ANNA) == nil)
+	end,
+
+	["on peut compter un seul rôle"] = function()
+		local roster = newRoster()
+		assert(#roster.list("human") == 2)
+		assert(#roster.list("clone") == 1)
+		assert(#roster.list("prowler") == 0)
+	end,
+
+	["l'ordre de la liste est toujours le même"] = function()
+		local names = {}
+		for _, participant in newRoster().list() do
+			table.insert(names, participant.name)
+		end
+		assert(table.concat(names, " ") == "Anna Bob Chloé")
+	end,
+
+	["un inconnu ne participe pas"] = function()
+		local roster = newRoster()
+		roster.leave(99)
+		assert(roster.get(99) == nil and #roster.list() == 3)
+	end,
+
+	["la liste se vide entre deux parties"] = function()
+		local roster = newRoster()
+		roster.clear()
+		assert(#roster.list() == 0 and roster.get(BOB) == nil)
+	end,
+}

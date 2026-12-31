@@ -29,6 +29,11 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 		Vector2.new(0.5, 1)
 	)
 	counter.Parent = screen
+	local notice =
+		Theme.createLabel(UDim2.fromOffset(280, 52), UDim2.new(0.5, 0, 0, 52), Vector2.new(0.5, 0))
+	notice.Text = texts.aborted
+	notice.Visible = false
+	notice.Parent = screen
 
 	local function showReady()
 		button.Text = if isReady then texts.cancelReady else texts.ready
@@ -47,6 +52,7 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 			isReady = false
 			showReady()
 		end
+		notice.Visible = state.aborted
 		counter.Text = string.format(texts.readyCount, state.readyCount, state.neededCount)
 	end
 end

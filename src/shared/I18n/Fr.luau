@@ -7,6 +7,7 @@ return {
 	readyCount = "%d / %d prêts",
 
 	lobby = "En attente de joueurs",
+	aborted = "Partie arrêtée : il ne reste pas assez de joueurs",
 	intro = "La tempête arrive",
 	night = "Nuit %d / %d",
 	day = "Jour",
