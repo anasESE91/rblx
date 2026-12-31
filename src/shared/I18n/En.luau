@@ -81,6 +81,8 @@ return {
 	packIncluded = "In the pack",
 	packOwned = "Already yours",
 	shopLocked = "Locked",
+	shopView = "View",
+	shopBack = "Back",
 	shopBuy = "Buy\nall 3",
 	shopBuyPack = "Buy\nthe pack",
 	shopOwned = "Thank you!\nAll yours",

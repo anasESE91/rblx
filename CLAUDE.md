@@ -63,7 +63,7 @@ Dans une session cloud :
 ## Structure
 
 ```text
-src/shared/          visible par les joueurs : réglages, textes, messages réseau
+src/shared/          visible par les joueurs : réglages, textes, messages réseau, corps gelé
 src/server/Domain/   règles pures, sans API Roblox, testées
 src/server/Services/ lien entre les règles et Roblox
 src/client/          interface et contrôles

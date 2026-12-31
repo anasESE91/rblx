@@ -1,5 +1,5 @@
 local Config = require("../src/shared/Config")
-local FrozenPoses = require("../src/server/Domain/FrozenPoses")
+local FrozenPoses = require("../src/shared/FrozenBody/FrozenPoses")
 
 local poses = table.clone(FrozenPoses.poses)
 table.move(FrozenPoses.shopPoses, 1, #FrozenPoses.shopPoses, #poses + 1, poses)
