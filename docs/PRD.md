@@ -1,0 +1,116 @@
+# PRD : Remplacé (nom provisoire)
+
+- **Version** : 0, brouillon en attente de validation
+- **Date** : 31 décembre 2026
+- **Phase** : 1, cadrage
+
+> Les points marqués **[À confirmer]** sont des hypothèses. Ils changeront selon les réponses aux questions de cadrage.
+
+## 1. Le jeu en une phrase
+
+Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est gelée dehors dans la neige.
+
+## 2. Problème
+
+- Dans la plupart des jeux d'imposteur, le méchant est tiré au sort au début. Les innocents attendent et parlent, et les joueurs éliminés regardent les autres jouer.
+- Ces jeux reposent sur la discussion. Or, sur Roblox, le chat demande une vérification d'âge et ne marche qu'entre tranches d'âge proches. Une partie des joueurs d'un même serveur ne peut donc pas se parler.
+
+**Notre réponse** : personne n'est méchant au départ, on le devient en cours de partie. La preuve se voit au lieu de se discuter, et personne ne finit simple spectateur.
+
+## 3. Cible
+
+- **Principale** : groupes de 2 à 5 amis, 9 à 17 ans, qui aiment l'horreur légère et les jeux d'imposteur. **[À confirmer]**
+- **Secondaire** : joueurs seuls qui rejoignent un serveur public.
+- **Appareils** : téléphone d'abord, puis PC et console.
+- **Classification visée** : accessible dès 9 ans. Pas de sang : les victimes sont prises dans la glace. **[À confirmer]**
+
+## 4. Concurrence
+
+| Jeu | Ce qu'il fait | Différence avec nous |
+|---|---|---|
+| **Deceive** (Roblox, septembre 2026, alpha) | Horreur et déduction dans un asile, jusqu'à 7 joueurs. Un infecté caché dès le début se transforme et chasse. Environ 2 000 à 3 000 joueurs simultanés, 92 à 94 % d'avis positifs. | **Concurrent direct.** Chez nous, on devient clone en cours de partie et le corps gelé sert de preuve. |
+| **Clone Infection** (Roblox) | Les infectés deviennent des copies de l'avatar du premier infecté. | Jeu de poursuite, sans déduction. |
+| **The Pretender** (Roblox) | Des démons se font passer pour des membres de la famille. | Pas de preuve physique liée à l'avatar des joueurs, d'après sa description. |
+| **Murder Mystery 2** (Roblox) | Un meurtrier caché, manches très courtes. | Rôles fixes, peu d'enquête. |
+| **Among Us, Deceit 2** (hors Roblox) | Références du genre. | Rôles attribués au départ. |
+
+Les chiffres viennent de sites de statistiques externes qui se contredisent. Aucun de ces jeux n'a encore été testé par nous : jouer à Deceive fait partie du cadrage.
+
+## 5. Règles d'une partie [À confirmer]
+
+- 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
+- **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
+- **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
+- Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
+- **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
+- **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube.
+- **À l'aube de la troisième nuit**, les humains gagnent si le feu brûle encore et s'ils sont plus nombreux que les clones. Sinon, les clones gagnent.
+
+## 6. Parcours utilisateur
+
+1. Le joueur voit la miniature : un ami à côté de lui, et le même ami gelé dans la neige.
+2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte.
+3. La partie démarre dès que 4 joueurs sont prêts.
+4. Première nuit : il reçoit une tâche claire et sort.
+5. Soit il revient humain et observe les autres, soit il est remplacé et reçoit son objectif secret.
+6. Quelqu'un trouve un corps gelé. Les soupçons montent, puis le vote a lieu.
+7. À l'aube, l'écran de fin montre qui était clone et à quel moment chacun a été remplacé.
+8. Il gagne de l'expérience et relance une partie en un bouton.
+
+## 7. MVP : 5 fonctionnalités
+
+| # | Fonctionnalité | Terminé quand |
+|---|---|---|
+| 1 | **Boucle de partie** : salon, 3 nuits, fin, relance | Une partie complète à 4 joueurs se joue sans intervention, même si un joueur quitte |
+| 2 | **Survie** : feu, bois, générateur | Le feu baisse avec le temps et les tâches obligent à se séparer |
+| 3 | **Remplacement** : passage d'humain à clone | Seul le joueur concerné est informé, et aucun autre client ne reçoit cette information |
+| 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'avatar exact du joueur remplacé, et le vote fonctionne sans chat |
+| 5 | **Progression** : expérience, niveau, quelques apparences à débloquer | La progression est retrouvée après déconnexion |
+
+**Contraintes pour toutes les fonctionnalités** : jouable au tactile, règles décidées par le serveur, 1 seule carte (le chalet).
+
+## 8. Hors périmètre du MVP
+
+- Mode solo et joueurs contrôlés par l'ordinateur
+- Boutique en Robux, passes et objets payants
+- Autres cartes, événements et rôles spéciaux
+- Chat vocal de proximité
+- Classements, clans, échanges
+- Portage hors Roblox
+
+Ces idées iront dans la liste Backlog avec le label « plus tard ».
+
+## 9. Risques
+
+| Risque | Gravité | Réponse |
+|---|---|---|
+| Deceive occupe déjà le créneau | Forte | Tout miser sur le corps gelé, visible dès la miniature |
+| Serveurs vides au lancement, le jeu demande 4 joueurs | Forte | Parties courtes, invitations d'amis, lancement groupé avec des testeurs |
+| Peu de raisons de revenir le lendemain | Forte | Progression dans le MVP, puis nouvelles cartes si le test est bon |
+| Des amis en appel vocal se disent qui est clone | Moyenne | Récompenser la victoire du clone. Impossible à bloquer totalement |
+| Règles trop compliquées pour les plus jeunes | Moyenne | Un seul objectif affiché à la fois, test avec de vrais joueurs |
+| Rester groupé devient la stratégie parfaite | Moyenne | Tâches simultanées et éloignées, le feu punit l'inaction |
+| Le concept est copié rapidement | Moyenne | Sortir vite un MVP soigné, puis mettre à jour souvent |
+| Accès aux moins de 16 ans refusé ou retardé | Moyenne | Vérifier l'éligibilité du compte avant de développer |
+
+## 10. Comment on saura si ça marche
+
+Avant d'ajouter du contenu, on fait 10 parties avec de vrais joueurs :
+
+- Les testeurs comprennent le but sans explication orale.
+- Au moins la moitié des testeurs relancent une partie d'eux-mêmes. **[À confirmer]**
+- Les humains gagnent entre 40 et 60 % des parties. **[À confirmer]**
+
+Après la sortie, on suit les signaux que Roblox utilise pour recommander un jeu : clics menant à une partie, départs dès la première session, jours de jeu par joueur et jeu entre amis. Les objectifs chiffrés seront fixés avec les premières données réelles.
+
+Si le test échoue, on change les règles avant d'écrire plus de code.
+
+## 11. Sources
+
+- [Deceive sur Roblox](https://www.roblox.com/games/107432910600267/Deceive)
+- Statistiques de Deceive : [Rival Ducks](https://rivalducks.com/apps/radar/games/10765739841-deceive), [Routility](https://routility.io/games/10765739841), [Bloxarchive](https://bloxarchive.com/deceive-codes)
+- [Vérification d'âge pour le chat](https://about.roblox.com/newsroom/2025/11/roblox-requires-age-checks-limits-minor-and-adult-chat)
+- [Publication pour les moins de 16 ans](https://create.roblox.com/docs/production/publishing/kids-and-select)
+- [Signaux de recommandation Roblox](https://create.roblox.com/docs/discovery)
+
+Ces pages ont été consultées à travers des résultats de recherche, pas lues en entier.
