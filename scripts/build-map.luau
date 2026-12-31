@@ -249,6 +249,26 @@ local function buildChalet()
 		)
 	)
 
+	-- Deux lampes suspendues éclairent toute la pièce.
+	for _, x in { -11, 11 } do
+		local lamp = ghost(
+			part(
+				chalet,
+				"Lamp",
+				Vector3.new(2, 1, 2),
+				CFrame.new(x, top - 1, 0),
+				COLORS.window,
+				Enum.Material.Neon
+			)
+		)
+		lamp.CastShadow = false
+		local light = Instance.new("PointLight")
+		light.Color = COLORS.window
+		light.Range = 34
+		light.Brightness = 1.2
+		light.Parent = lamp
+	end
+
 	local spawnPoint = part(
 		chalet,
 		"SpawnPoint",

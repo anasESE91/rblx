@@ -69,6 +69,7 @@ tests/               Tests des règles de Domain/
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
 | `InvestigationService` | 4. Enquête | Corps gelés, votes d'exil |
 | `ProgressionService` | 5. Progression | Expérience, apparences, sauvegarde |
+| `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
 
@@ -173,7 +174,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 | Menace | Protection |
 |---|---|
 | Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas |
-| Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et le brouillard de la tempête cache son apparition |
+| Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et la nuit le brouillard de la tempête cache son apparition |
 | Deviner un remplacement par un détail | Même vitesse, mêmes sons, mêmes animations et même affichage pour un clone et un humain |
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
 | Inonder le serveur de messages | Limite par joueur et par type de message |

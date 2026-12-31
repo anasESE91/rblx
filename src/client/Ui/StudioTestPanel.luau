@@ -22,8 +22,7 @@ end
 local function createRow(className: "TextButton" | "TextLabel", order: number): any
 	local row = Instance.new(className) :: any
 	row.LayoutOrder = order
-	-- Un bouton doit rester facile à toucher au pouce.
-	row.Size = UDim2.fromOffset(300, if className == "TextButton" then 44 else 28)
+	row.Size = UDim2.fromOffset(300, 28)
 	row.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
 	row.TextColor3 = Color3.new(1, 1, 1)
 	row.TextSize = 16
@@ -68,7 +67,8 @@ function StudioTestPanel.start()
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	frame.Position = UDim2.new(0.5, 0, 0, 8)
-	frame.Size = UDim2.fromOffset(300, 176)
+	frame.Size = UDim2.fromOffset(300, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.BackgroundTransparency = 1
 	frame.Parent = screen
 
@@ -76,20 +76,37 @@ function StudioTestPanel.start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 
-	local freezeButton: TextButton = createRow("TextButton", 1)
-	freezeButton.BackgroundColor3 = Color3.fromRGB(40, 110, 190)
-	freezeButton.Text = "Me geler (test)"
-	freezeButton.Parent = frame
-	freezeButton.Activated:Connect(function()
+	-- Trois boutons par ligne, assez grands pour le pouce.
+	local buttons = Instance.new("Frame")
+	buttons.LayoutOrder = 1
+	buttons.Size = UDim2.fromOffset(300, 0)
+	buttons.AutomaticSize = Enum.AutomaticSize.Y
+	buttons.BackgroundTransparency = 1
+	buttons.Parent = frame
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(98, 44)
+	grid.CellPadding = UDim2.fromOffset(3, 3)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = buttons
+
+	local function addButton(text: string, onPressed: () -> ())
+		local button: TextButton = createRow("TextButton", #buttons:GetChildren())
+		button.BackgroundColor3 = Color3.fromRGB(40, 110, 190)
+		button.Text = text
+		button.TextWrapped = true
+		button.Parent = buttons
+		button.Activated:Connect(function()
+			onPressed()
+		end)
+	end
+	addButton("Me geler", function()
 		frozenAt = getPosition()
 		NetController.request("StudioFreezeMe")
 	end)
-
-	local forgeButton: TextButton = createRow("TextButton", 2)
-	forgeButton.BackgroundColor3 = Color3.fromRGB(170, 60, 60)
-	forgeButton.Text = "Demandes truquées (test)"
-	forgeButton.Parent = frame
-	forgeButton.Activated:Connect(sendForgedRequests)
+	addButton("Demandes truquées", sendForgedRequests)
+	addButton("Jour / nuit", function()
+		NetController.request("StudioChangeWeather")
+	end)
 
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame
