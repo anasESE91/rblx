@@ -1,0 +1,41 @@
+--!strict
+-- Liste fermée des messages entre joueurs et serveur : aucun autre message ne doit exister.
+-- Ce fichier est visible par les joueurs : ne rien y mettre de secret.
+
+export type RequestName =
+	"SetReady"
+	| "RequestFreeze"
+	| "CastVote"
+	| "EquipCosmetic"
+	| "StudioFreezeMe"
+
+export type PublicEventName = "MatchState" | "VoteState" | "MatchResult"
+export type PrivateEventName = "PrivateRole" | "ProfileChanged"
+
+-- Contenu attendu de chaque demande, dans l'ordre. Types possibles : voir Domain/RequestShape.
+local requests: { [string]: { string } } = {
+	SetReady = { "boolean" },
+	-- Joueur visé.
+	RequestFreeze = { "userId" },
+	-- Joueur visé, ou rien pour s'abstenir.
+	CastVote = { "userId?" },
+	-- Identifiant de l'apparence.
+	EquipCosmetic = { "shortText" },
+}
+
+-- Créées seulement dans Studio.
+local studioRequests: { [string]: { string } } = {
+	StudioFreezeMe = {},
+}
+
+return {
+	folderName = "Messages",
+
+	-- Du joueur vers le serveur : ce sont des demandes, toujours vérifiées.
+	requests = requests,
+	studioRequests = studioRequests,
+
+	-- Du serveur vers les joueurs. Un message privé ne peut pas être envoyé à tout le monde.
+	publicEvents = { "MatchState", "VoteState", "MatchResult" },
+	privateEvents = { "PrivateRole", "ProfileChanged" },
+}

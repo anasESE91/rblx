@@ -140,6 +140,8 @@ Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, défini
 | `CastVote` | cible ou abstention | Jour, votant dans le chalet, cible valide, un seul vote |
 | `EquipCosmetic` | identifiant | Apparence débloquée |
 
+`NetService` filtre toutes les demandes : il refuse d'abord celles qui dépassent la limite, puis celles qui sont mal formées. Le service concerné vérifie ensuite le reste. Dans Studio, chaque refus s'affiche dans la fenêtre Output.
+
 Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatibles avec le tactile. Le serveur revérifie la phase et la distance.
 
 **Du serveur vers le joueur**
@@ -151,6 +153,8 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
+
+`PrivateRole` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
 
 **Les corps gelés ne passent pas par un message.** Le serveur copie le personnage de la victime, ce qui donne son apparence exacte sans requête web. Il place ensuite une copie dans le `PlayerGui` des joueurs proches, que Roblox n'envoie qu'à son propriétaire, et la retire quand ils s'éloignent.
 

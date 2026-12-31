@@ -4,8 +4,9 @@
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local NetController = require(script.Parent.Parent.Controllers.NetController)
 
 local StudioTestPanel = {}
 
@@ -28,6 +29,19 @@ local function createRow(className: "TextButton" | "TextLabel", order: number): 
 	return row
 end
 
+-- Imite un tricheur : 5 demandes mal formées, puis trop de demandes.
+local function sendForgedRequests()
+	local send = NetController.request :: any
+	send("SetReady", "oui")
+	send("SetReady", true, "en trop")
+	send("RequestFreeze", 0 / 0)
+	send("CastVote", { 1, 2 })
+	send("EquipCosmetic", string.rep("a", 1000))
+	for _ = 1, 30 do
+		send("SetReady", true)
+	end
+end
+
 -- À appeler quand un corps vient d'être affiché. Les textures finissent parfois d'arriver après.
 function StudioTestPanel.reportShown(body: Model, seconds: number)
 	timing = string.format("corps %d ms, textures…", seconds * 1000)
@@ -42,7 +56,6 @@ function StudioTestPanel.start()
 	if not RunService:IsStudio() then
 		return
 	end
-	local freezeMe = ReplicatedStorage:WaitForChild("StudioFreezeMe") :: RemoteEvent
 	local bodies = workspace:WaitForChild("NearbyBodies")
 
 	local screen = Instance.new("ScreenGui")
@@ -53,7 +66,7 @@ function StudioTestPanel.start()
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 0)
 	frame.Position = UDim2.new(0.5, 0, 0, 8)
-	frame.Size = UDim2.fromOffset(300, 132)
+	frame.Size = UDim2.fromOffset(300, 176)
 	frame.BackgroundTransparency = 1
 	frame.Parent = screen
 
@@ -61,18 +74,24 @@ function StudioTestPanel.start()
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 
-	local button: TextButton = createRow("TextButton", 1)
-	button.BackgroundColor3 = Color3.fromRGB(40, 110, 190)
-	button.Text = "Me geler (test)"
-	button.Parent = frame
-	button.Activated:Connect(function()
+	local freezeButton: TextButton = createRow("TextButton", 1)
+	freezeButton.BackgroundColor3 = Color3.fromRGB(40, 110, 190)
+	freezeButton.Text = "Me geler (test)"
+	freezeButton.Parent = frame
+	freezeButton.Activated:Connect(function()
 		frozenAt = getPosition()
-		freezeMe:FireServer()
+		NetController.request("StudioFreezeMe")
 	end)
 
-	local distanceLabel: TextLabel = createRow("TextLabel", 2)
+	local forgeButton: TextButton = createRow("TextButton", 2)
+	forgeButton.BackgroundColor3 = Color3.fromRGB(170, 60, 60)
+	forgeButton.Text = "Demandes truquées (test)"
+	forgeButton.Parent = frame
+	forgeButton.Activated:Connect(sendForgedRequests)
+
+	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame
-	local timingLabel: TextLabel = createRow("TextLabel", 3)
+	local timingLabel: TextLabel = createRow("TextLabel", 4)
 	timingLabel.Parent = frame
 
 	RunService.Heartbeat:Connect(function()
