@@ -15,6 +15,7 @@ local FrozenBodyModel = require(ServerScriptService.Server.Services.FrozenBodyMo
 local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 
 type Body = {
 	model: Model,
@@ -99,7 +100,9 @@ end
 
 -- Laisse une copie gelée du personnage à l'endroit `at`.
 function InvestigationService.freeze(character: Model, at: CFrame, witnesses: { Player })
-	local pose = FrozenPoses.poses[random:NextInteger(1, #FrozenPoses.poses)]
+	local victim = Players:GetPlayerFromCharacter(character)
+	local chosen = if victim then ProgressionService.getPose(victim) else nil
+	local pose = FrozenPoses.pick(chosen, random:NextNumber())
 	local model = FrozenBodyModel.create(character, pose)
 	model:PivotTo(at)
 	putOnGround(model)

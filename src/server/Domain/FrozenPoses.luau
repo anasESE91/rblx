@@ -80,6 +80,60 @@ local poses: { Pose } = {
 	},
 }
 
+-- Vendues dans la boutique. Elles ne sortent jamais au hasard.
+local shopPoses: { Pose } = {
+	{
+		name = "statue",
+		limbs = {
+			Head = { 8, 0, 0 },
+			RightUpperArm = { 0, 0, 168 },
+			LeftUpperArm = { 35, 0, -12 },
+			LeftLowerArm = { 95, 0, 0 },
+			LeftUpperLeg = { 12, 0, -6 },
+			LeftLowerLeg = { -18, 0, 0 },
+		},
+	},
+	{
+		name = "dance",
+		limbs = {
+			LowerTorso = { 0, 0, -8 },
+			UpperTorso = { 0, 0, 20 },
+			Head = { 0, 0, -16 },
+			RightUpperArm = { 0, 0, 130 },
+			LeftUpperArm = { 20, 0, -30 },
+			LeftLowerArm = { 0, 0, 100 },
+			RightUpperLeg = { 0, 0, 30 },
+			LeftUpperLeg = { 40, 0, -20 },
+			LeftLowerLeg = { -60, 0, 0 },
+		},
+	},
+	{
+		-- La tête la première dans la neige.
+		name = "fall",
+		limbs = {
+			LowerTorso = { 165, 0, 0 },
+			Head = { 15, 0, 0 },
+			RightUpperArm = { 0, 0, 95 },
+			LeftUpperArm = { 0, 0, -95 },
+			RightUpperLeg = { 45, 0, 25 },
+			RightLowerLeg = { -70, 0, 0 },
+			LeftUpperLeg = { -20, 0, -35 },
+			LeftLowerLeg = { -35, 0, 0 },
+		},
+	},
+}
+
 FrozenPoses.poses = poses
+FrozenPoses.shopPoses = shopPoses
+
+-- `chosen` est la pose achetée et choisie. Sinon, `roll`, entre 0 et 1, tire une pose gratuite.
+function FrozenPoses.pick(chosen: string?, roll: number): Pose
+	for _, pose in shopPoses do
+		if pose.name == chosen then
+			return pose
+		end
+	end
+	return poses[math.min(#poses, math.floor(roll * #poses) + 1)]
+end
 
 return FrozenPoses

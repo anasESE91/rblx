@@ -1,6 +1,6 @@
 # Architecture : Remplacé (nom provisoire)
 
-- **Version** : 1.2, mise à jour après la carte 01
+- **Version** : 1.3, mise à jour avec la boutique
 - **Date** : 31 décembre 2026
 - **Phase** : 2, architecture, terminée
 - **Règles du jeu** : voir [PRD.md](PRD.md)
@@ -67,12 +67,13 @@ tests/               Tests des règles de Domain/
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
 | `SurvivalService` | 2. Survie | Feu, bois, générateur |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
-| `InvestigationService` | 4. Enquête | Corps gelés, dans une pose tirée au hasard |
+| `InvestigationService` | 4. Enquête | Corps gelés, dans une pose tirée au hasard ou choisie par la victime |
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, dans la couleur choisie |
+| `ShopService` | 5. Progression | Passes achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
@@ -140,9 +141,11 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `version` | nombre | Permet de faire évoluer le format |
 | `xp` | nombre | Le niveau et les apparences débloquées en sont déduits |
 | `gamesPlayed`, `winsHuman`, `winsClone` | nombres | Statistiques |
-| `equipped` | texte | Apparence choisie |
+| `equipped` | texte | Lampe choisie |
+| `pose` | texte | Pose choisie pour le corps gelé |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
+- **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
 - **Dans Studio** : une sauvegarde en mémoire remplace le DataStore. On peut tester sans publier le jeu et sans toucher aux vraies données.
@@ -158,7 +161,7 @@ Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, défini
 | `SetReady` | oui ou non | Phase salon ou écran de fin |
 | `RequestFreeze` | cible | Rôle, nuit, les deux dehors, distance, aucun témoin proche, temps d'attente |
 | `CastVote` | cible ou abstention | Jour, votant dans le chalet, cible valide, un seul vote |
-| `EquipCosmetic` | identifiant | Apparence débloquée |
+| `EquipCosmetic` | identifiant | Apparence débloquée ou achetée |
 
 `NetService` filtre toutes les demandes : il refuse d'abord celles qui dépassent la limite, puis celles qui sont mal formées. Le service concerné vérifie ensuite le reste. Dans Studio, chaque refus s'affiche dans la fenêtre Output.
 
@@ -172,11 +175,13 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe portée, premier essai ou non |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe et pose choisies, passes achetés, premier essai ou non |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 
 `PrivateRole` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
+
+**Les achats passent par Roblox**, pas par nos messages. L'appareil ouvre la fenêtre d'achat, puis le serveur demande à Roblox si le joueur possède le pass.
 
 **Les corps gelés ne passent pas par un message.** Le serveur copie le personnage de la victime, ce qui donne son apparence exacte sans requête web. Il place ensuite une copie dans le `PlayerGui` des joueurs proches, que Roblox n'envoie qu'à son propriétaire, et la retire quand ils s'éloignent.
 
@@ -198,6 +203,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
 | Inonder le serveur de messages | Limite par joueur et par type de message |
 | Modifier sa progression | Aucun message ne permet d'envoyer de l'expérience |
+| Annoncer un faux achat | L'annonce vient de l'appareil du joueur : elle ne donne rien. Le serveur demande la réponse à Roblox, 12 fois au plus |
 | Se téléporter ou aller trop vite | Contrôle simple des distances au moment des actions. Anti-triche avancé hors MVP |
 | Fuite de secret, le dépôt étant public | Aucun secret nécessaire au MVP. Scan automatique dans la CI, secrets GitHub si besoin plus tard |
 
@@ -216,7 +222,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Lampe `BeltLamp` | Couleur choisie au salon | Non. Même lumière pour tous. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
-Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu.
+Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose achetée ne se voit que sur ce corps. Les achats d'un joueur ne sont envoyés qu'à lui.
 
 Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
 

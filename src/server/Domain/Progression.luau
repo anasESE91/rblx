@@ -13,8 +13,9 @@ export type Profile = {
 	winsClone: number,
 	-- Identifiants des dernières parties comptées.
 	recentMatches: { string },
-	-- Apparence choisie. Absente tant que le joueur n'a rien choisi.
+	-- Lampe et pose choisies. Absentes tant que le joueur n'a rien choisi.
 	equipped: string?,
+	pose: string?,
 }
 
 export type Gain = {
@@ -72,6 +73,7 @@ function Progression.read(saved: any): Profile
 	end
 	profile.recentMatches = recentMatches
 	profile.equipped = if type(saved.equipped) == "string" then saved.equipped else nil
+	profile.pose = if type(saved.pose) == "string" then saved.pose else nil
 	return profile
 end
 

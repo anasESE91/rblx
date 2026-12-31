@@ -1,8 +1,12 @@
-local poses = require("../src/server/Domain/FrozenPoses").poses
+local Config = require("../src/shared/Config")
+local FrozenPoses = require("../src/server/Domain/FrozenPoses")
+
+local poses = table.clone(FrozenPoses.poses)
+table.move(FrozenPoses.shopPoses, 1, #FrozenPoses.shopPoses, #poses + 1, poses)
 
 -- Membres d'un personnage R15 qui peuvent tourner.
 local LIMBS = {}
-for _, name in { "UpperTorso", "Head" } do
+for _, name in { "LowerTorso", "UpperTorso", "Head" } do
 	LIMBS[name] = true
 end
 for _, side in { "Left", "Right" } do
@@ -14,7 +18,7 @@ end
 return {
 	["il y a plusieurs poses, toutes différentes"] = function()
 		local seen = {}
-		assert(#poses >= 3)
+		assert(#FrozenPoses.poses >= 3)
 		for _, pose in poses do
 			assert(not seen[pose.name], `{pose.name} existe deux fois`)
 			seen[pose.name] = true
@@ -36,5 +40,22 @@ return {
 				end
 			end
 		end
+	end,
+
+	["chaque pose vendue existe, et l'inverse"] = function()
+		local items = Config.shop.passes.poses.items
+		assert(#items == #FrozenPoses.shopPoses)
+		for _, id in items do
+			assert(FrozenPoses.pick(id, 0).name == id, `{id} n'existe pas`)
+		end
+	end,
+
+	["une pose vendue ne sort jamais au hasard"] = function()
+		for index = 0, 100 do
+			local pose = FrozenPoses.pick(nil, index / 100)
+			assert(table.find(FrozenPoses.poses, pose), `{pose.name} est à vendre`)
+		end
+		assert(FrozenPoses.pick(Config.shop.randomPose, 0) == FrozenPoses.poses[1])
+		assert(FrozenPoses.pick("inconnue", 0.99) == FrozenPoses.poses[#FrozenPoses.poses])
 	end,
 }

@@ -38,23 +38,9 @@ function LampScreen.create(playerGui: Instance): (phase: string) -> ()
 	openButton.Visible = false
 	openButton.Parent = screen
 
-	local panel = Theme.createPanel("LampPanel")
-	panel.Parent = screen
-	local title = Theme.createLabel(UDim2.new(1, 0, 0, 30), UDim2.new(0.5, 0, 0, 2), TOP)
-	title.BackgroundTransparency = 1
-	title.Text = texts.lampTitle
-	title.Parent = panel
-	local area = Instance.new("Frame")
-	area.Size = UDim2.new(1, -8, 1, -38)
-	area.Position = UDim2.fromOffset(4, 34)
-	area.BackgroundTransparency = 1
-	area.Parent = panel
 	-- Cinq lampes et « Fermer » : deux lignes de trois.
-	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.new(1 / 3, -4, 0, 84)
-	grid.CellPadding = UDim2.fromOffset(4, 4)
-	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.Parent = area
+	local panel, area = Theme.createGridPanel("LampPanel", texts.lampTitle)
+	panel.Parent = screen
 
 	local updaters: { (level: number, equipped: string) -> () } = {}
 	for index, cosmetic in Config.cosmetics do

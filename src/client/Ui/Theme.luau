@@ -55,6 +55,27 @@ function Theme.createButton(size: UDim2, position: UDim2, anchor: Vector2): Text
 end
 
 -- Grand panneau opaque sous la barre de phase, qui passe devant les autres écrans.
+-- Panneau avec un titre et des cases, trois par ligne. Renvoie le panneau et la zone des cases.
+function Theme.createGridPanel(name: string, titleText: string): (TextLabel, Frame)
+	local panel = Theme.createPanel(name)
+	local title =
+		Theme.createLabel(UDim2.new(1, 0, 0, 30), UDim2.new(0.5, 0, 0, 2), Vector2.new(0.5, 0))
+	title.BackgroundTransparency = 1
+	title.Text = titleText
+	title.Parent = panel
+	local area = Instance.new("Frame")
+	area.Size = UDim2.new(1, -8, 1, -38)
+	area.Position = UDim2.fromOffset(4, 34)
+	area.BackgroundTransparency = 1
+	area.Parent = panel
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(1 / 3, -4, 0, 84)
+	grid.CellPadding = UDim2.fromOffset(4, 4)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = area
+	return panel, area
+end
+
 function Theme.createPanel(name: string): TextLabel
 	local panel =
 		Theme.createLabel(UDim2.new(1, -16, 1, -42), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0))
