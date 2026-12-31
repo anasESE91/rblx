@@ -1,10 +1,12 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 0, brouillon en attente de validation
+- **Version** : 1, choix de jeu validés, en attente de validation finale
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage
 
-> Les points marqués **[À confirmer]** sont des hypothèses. Ils changeront selon les réponses aux questions de cadrage.
+> Les points marqués **[À confirmer]** restent ouverts. Les durées et les nombres sont des valeurs de départ, à régler pendant les tests.
+
+**Choix validés** : public dès 9 ans, corps gelé comme preuve, joueur exilé qui devient rôdeur, ambiance flippante et drôle, jeu en anglais et en français, « Remplacé » comme nom provisoire.
 
 ## 1. Le jeu en une phrase
 
@@ -19,10 +21,12 @@ Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est ge
 
 ## 3. Cible
 
-- **Principale** : groupes de 2 à 5 amis, 9 à 17 ans, qui aiment l'horreur légère et les jeux d'imposteur. **[À confirmer]**
+- **Principale** : groupes de 2 à 5 amis, 9 à 17 ans, qui aiment l'horreur légère et les jeux d'imposteur.
 - **Secondaire** : joueurs seuls qui rejoignent un serveur public.
 - **Appareils** : téléphone d'abord, puis PC et console.
-- **Classification visée** : accessible dès 9 ans. Pas de sang : les victimes sont prises dans la glace. **[À confirmer]**
+- **Classification visée** : accessible dès 9 ans. Pas de sang : les victimes sont prises dans la glace.
+- **Langues** : anglais et français dès le MVP. Aucun texte n'est écrit en dur dans le code.
+- **Ambiance** : flippante et drôle. La tempête et l'isolement font peur, les poses gelées et les votes ratés font rire.
 
 ## 4. Concurrence
 
@@ -36,7 +40,7 @@ Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est ge
 
 Les chiffres viennent de sites de statistiques externes qui se contredisent. Aucun de ces jeux n'a encore été testé par nous : jouer à Deceive fait partie du cadrage.
 
-## 5. Règles d'une partie [À confirmer]
+## 5. Règles d'une partie
 
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
@@ -67,7 +71,12 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 | 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'avatar exact du joueur remplacé, et le vote fonctionne sans chat |
 | 5 | **Progression** : expérience, niveau, quelques apparences à débloquer | La progression est retrouvée après déconnexion |
 
-**Contraintes pour toutes les fonctionnalités** : jouable au tactile, règles décidées par le serveur, 1 seule carte (le chalet).
+**Contraintes pour toutes les fonctionnalités** :
+
+- jouable au tactile ;
+- règles décidées par le serveur ;
+- textes en anglais et en français ;
+- 1 seule carte, le chalet, faite de formes simples et sans modélisation 3D avancée.
 
 ## 8. Hors périmètre du MVP
 
@@ -91,17 +100,19 @@ Ces idées iront dans la liste Backlog avec le label « plus tard ».
 | Règles trop compliquées pour les plus jeunes | Moyenne | Un seul objectif affiché à la fois, test avec de vrais joueurs |
 | Rester groupé devient la stratégie parfaite | Moyenne | Tâches simultanées et éloignées, le feu punit l'inaction |
 | Le concept est copié rapidement | Moyenne | Sortir vite un MVP soigné, puis mettre à jour souvent |
-| Accès aux moins de 16 ans refusé ou retardé | Moyenne | Vérifier l'éligibilité du compte avant de développer |
+| Accès aux moins de 16 ans refusé ou retardé, alors que c'est le cœur de la cible | Forte | Vérifier l'éligibilité du compte avant de développer. Il faut aussi un abonnement Roblox Plus ou Premium, ou des frais de publication **[À confirmer : budget]** |
 
 ## 10. Comment on saura si ça marche
 
 Avant d'ajouter du contenu, on fait 10 parties avec de vrais joueurs :
 
 - Les testeurs comprennent le but sans explication orale.
-- Au moins la moitié des testeurs relancent une partie d'eux-mêmes. **[À confirmer]**
-- Les humains gagnent entre 40 et 60 % des parties. **[À confirmer]**
+- Au moins la moitié des testeurs relancent une partie d'eux-mêmes.
+- Les humains gagnent entre 40 et 60 % des parties.
 
 Après la sortie, on suit les signaux que Roblox utilise pour recommander un jeu : clics menant à une partie, départs dès la première session, jours de jeu par joueur et jeu entre amis. Les objectifs chiffrés seront fixés avec les premières données réelles.
+
+Ces deux seuils sont des repères de départ, pas des statistiques Roblox. Dix parties donnent une tendance, pas une preuve.
 
 Si le test échoue, on change les règles avant d'écrire plus de code.
 
