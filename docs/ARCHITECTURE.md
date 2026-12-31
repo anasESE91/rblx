@@ -1,6 +1,6 @@
 # Architecture : Remplacé (nom provisoire)
 
-- **Version** : 1.1, validée le 31 décembre 2026
+- **Version** : 1.2, mise à jour après la carte 01
 - **Date** : 31 décembre 2026
 - **Phase** : 2, architecture, terminée
 - **Règles du jeu** : voir [PRD.md](PRD.md)
@@ -148,10 +148,11 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 |---|---|---|
 | `MatchState` | Tous | Phase, heure de fin, niveau du feu, liste des présents |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle et son objectif |
-| `BodyRevealed` | **Joueurs proches du corps seulement** | Victime et position |
 | `VoteState` | Tous | Nombre de votes, puis résultat, sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Qui a été remplacé et quand |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, apparence |
+
+**Les corps gelés ne passent pas par un message.** Le serveur copie le personnage de la victime, ce qui donne son apparence exacte sans requête web. Il place ensuite une copie dans le `PlayerGui` des joueurs proches, que Roblox n'envoie qu'à son propriétaire, et la retire quand ils s'éloignent.
 
 ## 7. Authentification
 
@@ -229,10 +230,9 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 **Testé le 31 décembre 2026 sur un prototype jetable** : génération d'une carte simple, tests des règles avec Lune, construction d'un `.rbxl` contenant scripts et carte.
 
-**À vérifier dans Studio, dans les premières cartes de la phase 5 :**
+**Confirmé dans Studio par l'utilisateur, avec la carte 01** : l'ouverture du fichier et le corps gelé.
 
-- l'ouverture du fichier et les `require("./...")` ;
-- l'affichage du corps gelé avec l'avatar exact du joueur, chez les joueurs proches seulement ;
-- le temps d'affichage de ce corps sur téléphone.
+**À vérifier :**
 
-Le corps gelé est l'idée centrale du jeu. Il sera donc prototypé en premier, avant de construire le reste.
+- les `require("./...")` dans Studio ;
+- le temps d'affichage du corps, avec le panneau de test, puis sur un vrai téléphone (carte 26).
