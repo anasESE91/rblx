@@ -62,6 +62,26 @@ return {
 		)
 	end,
 
+	["un nouveau joueur part de zéro"] = function()
+		assert(Progression.read(nil).xp == 0)
+		assert(Progression.read("abîmé").gamesPlayed == 0)
+	end,
+
+	["un profil enregistré est relu à l'identique"] = function()
+		local profile = play(Progression.newProfile(), "a")
+		local again = Progression.read(profile)
+		assert(again.xp == 50 and again.gamesPlayed == 1 and again.recentMatches[1] == "a")
+		assert(play(again, "a").xp == 50, "partie comptée deux fois")
+	end,
+
+	["un profil abîmé ne bloque pas le joueur"] = function()
+		local saved = { xp = "beaucoup", gamesPlayed = -3, recentMatches = { 1, "a" }, later = 1 }
+		local profile = Progression.read(saved)
+		assert(profile.xp == 0 and profile.gamesPlayed == 0 and profile.version == 1)
+		assert(#profile.recentMatches == 1)
+		assert((profile :: any).later == 1, "champ d'une version plus récente perdu")
+	end,
+
 	["le niveau se déduit de l'expérience"] = function()
 		for xp, level in { [0] = 1, [99] = 1, [100] = 2, [249] = 2, [250] = 3, [9999] = 3 } do
 			assert(Progression.getLevel(xp, LEVELS) == level, `{xp} points`)

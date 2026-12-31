@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local Outcome = require(ServerScriptService.Server.Domain.Outcome)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local SurvivalService = require(ServerScriptService.Server.Services.SurvivalService)
 
 local ResultService = {}
@@ -33,6 +34,7 @@ function ResultService.start()
 		elseif state.phase == "result" and result then
 			-- Les rôles deviennent publics ici, et seulement ici.
 			NetService.sendToAll("MatchResult", result)
+			ProgressionService.reward(result.winner)
 		end
 	end)
 end

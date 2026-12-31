@@ -4,12 +4,12 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage.Shared.Net)
+local ProfileController = require(script.Parent.Parent.Controllers.ProfileController)
 local ReadyController = require(script.Parent.Parent.Controllers.ReadyController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
 
 local TOP = Vector2.new(0.5, 0)
-local BOTTOM = Vector2.new(0.5, 1)
 
 local ResultScreen = {}
 
@@ -47,8 +47,19 @@ function ResultScreen.create(playerGui: Instance)
 	grid.Parent = list
 
 	local replayButton =
-		Theme.createButton(UDim2.fromOffset(200, 44), UDim2.new(0.5, 0, 1, -4), BOTTOM)
+		Theme.createButton(UDim2.new(0.5, -6, 0, 44), UDim2.new(1, -4, 1, -4), Vector2.one)
 	replayButton.Parent = panel
+	local progress =
+		Theme.createLabel(UDim2.new(0.5, -6, 0, 44), UDim2.new(0, 4, 1, -4), Vector2.new(0, 1))
+	progress.BackgroundTransparency = 1
+	progress.TextSize = 14
+	progress.Parent = panel
+	ProfileController.onChange(function(profile)
+		if profile.gainedXp then
+			local gained = string.format(texts.gained, profile.gainedXp)
+			progress.Text = `{gained}\n{ProfileController.describe(profile)}`
+		end
+	end)
 	replayButton.Activated:Connect(ReadyController.toggle)
 	ReadyController.onChange(function(isReady)
 		replayButton.Text = if isReady then texts.cancelReady else texts.replay
@@ -100,6 +111,8 @@ function ResultScreen.create(playerGui: Instance)
 	local result = {}
 
 	function result.show(outcome: Net.MatchResult)
+		-- Les points de cette partie arrivent juste après.
+		progress.Text = ""
 		local humansWin = outcome.winner == "humans"
 		title.Text = if humansWin then texts.humansWin else texts.clonesWin
 		title.TextColor3 = if humansWin then Theme.colors.fire else Theme.colors.danger

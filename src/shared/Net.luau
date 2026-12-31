@@ -50,6 +50,16 @@ export type MatchResult = {
 	stories: { Story },
 }
 
+-- Contenu de ProfileChanged, envoyé seulement au joueur concerné.
+export type ProfileView = {
+	level: number,
+	xp: number,
+	-- Absent au dernier niveau.
+	nextLevelXp: number?,
+	-- Présent seulement à la fin d'une partie.
+	gainedXp: number?,
+}
+
 -- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone
 -- l'heure du serveur à partir de laquelle il peut attaquer.
 export type Role = "human" | "clone" | "prowler"

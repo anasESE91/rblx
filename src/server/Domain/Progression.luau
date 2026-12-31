@@ -44,6 +44,34 @@ function Progression.newProfile(): Profile
 	}
 end
 
+local function readCount(value: unknown): number
+	return if type(value) == "number" and value >= 0 then math.floor(value) else 0
+end
+
+-- Contenu enregistré, ou nil pour un nouveau joueur. Un champ abîmé repart de zéro, et un champ
+-- inconnu, écrit par une version plus récente du jeu, est gardé tel quel.
+function Progression.read(saved: any): Profile
+	if type(saved) ~= "table" then
+		return Progression.newProfile()
+	end
+	local profile = table.clone(saved)
+	profile.version = math.max(1, readCount(saved.version))
+	profile.xp = readCount(saved.xp)
+	profile.gamesPlayed = readCount(saved.gamesPlayed)
+	profile.winsHuman = readCount(saved.winsHuman)
+	profile.winsClone = readCount(saved.winsClone)
+	local recentMatches: { string } = {}
+	if type(saved.recentMatches) == "table" then
+		for _, matchId in saved.recentMatches do
+			if type(matchId) == "string" then
+				table.insert(recentMatches, matchId)
+			end
+		end
+	end
+	profile.recentMatches = recentMatches
+	return profile
+end
+
 -- Gain d'une partie, ou nil si le joueur est parti avant la fin. Un rôdeur n'a pas de camp : il
 -- reçoit l'expérience de la partie, sans bonus.
 function Progression.getGain(
