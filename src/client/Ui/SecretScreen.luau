@@ -1,9 +1,10 @@
 --!strict
--- Écran secret du joueur remplacé : une annonce courte, puis un rappel de son objectif.
+-- Écran secret du joueur remplacé : une annonce courte, puis son objectif et son attaque.
 -- L'annonce ne bloque pas les commandes : un joueur qui s'arrête net se ferait repérer.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local AttackButton = require(script.Parent.AttackButton)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
@@ -38,29 +39,38 @@ function SecretScreen.create(playerGui: Instance)
 	goal.Visible = false
 	goal.Parent = screen
 
+	local attackButton = AttackButton.create(screen)
 	local current: Net.Role = "human"
+	local isNight = false
 
 	-- L'annonce et le rappel ne sont jamais affichés ensemble : ils se chevauchent sur un téléphone.
 	local function showNotice(visible: boolean)
 		title.Visible = visible
 		text.Visible = visible
 		goal.Visible = current == "clone" and not visible
+		attackButton.setVisible(goal.Visible and isNight)
 	end
 
 	local secret = {}
 
-	function secret.setRole(role: Net.Role)
+	function secret.setRole(role: Net.Role, readyAt: number?)
+		attackButton.setReadyAt(readyAt or 0)
+		if role == current then
+			return
+		end
 		current = role
 		showNotice(role == "clone")
 		task.delay(Config.roles.noticeSeconds, showNotice, false)
 	end
 
-	-- Une nouvelle partie commence : tout le monde est humain.
 	function secret.setPhase(phase: string)
+		isNight = phase == "night"
+		-- Une nouvelle partie commence : tout le monde est humain.
 		if phase == "lobby" or phase == "intro" then
 			current = "human"
 			showNotice(false)
 		end
+		attackButton.setVisible(goal.Visible and isNight)
 	end
 
 	return secret

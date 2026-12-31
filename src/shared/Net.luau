@@ -24,7 +24,8 @@ export type MatchState = {
 	neededCount: number,
 }
 
--- Contenu de PrivateRole, envoyé seulement au joueur concerné.
+-- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone
+-- l'heure du serveur à partir de laquelle il peut attaquer.
 export type Role = "human" | "clone" | "prowler"
 
 -- Contenu attendu de chaque demande, dans l'ordre. Types possibles : voir Domain/RequestShape.

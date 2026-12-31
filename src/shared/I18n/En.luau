@@ -25,6 +25,7 @@ return {
 
 	takenTitle = "The storm took you",
 	takenText = "Your body lies frozen in the snow. You are now a clone. Nobody knows.",
+	freeze = "Freeze",
 	goalClone = "Secret: replace the humans",
 
 	takeWood = "Take wood",
