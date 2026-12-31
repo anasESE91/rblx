@@ -1,0 +1,90 @@
+--!strict
+-- Panneau de test, présent seulement dans Studio. Les joueurs ne le voient jamais : ses textes
+-- ne passent donc pas par I18n.
+
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local StudioTestPanel = {}
+
+local frozenAt: Vector3? = nil
+local timing = "aucun corps affiché"
+
+local function getPosition(): Vector3?
+	local character = Players.LocalPlayer.Character
+	return if character then character:GetPivot().Position else nil
+end
+
+local function createRow(className: "TextButton" | "TextLabel", order: number): any
+	local row = Instance.new(className) :: any
+	row.LayoutOrder = order
+	row.Size = UDim2.fromOffset(300, 44)
+	row.BackgroundColor3 = Color3.fromRGB(20, 30, 45)
+	row.TextColor3 = Color3.new(1, 1, 1)
+	row.TextSize = 16
+	row.Font = Enum.Font.GothamMedium
+	return row
+end
+
+-- À appeler quand un corps vient d'être affiché. Les textures finissent parfois d'arriver après.
+function StudioTestPanel.reportShown(body: Model, seconds: number)
+	timing = string.format("corps %d ms, textures…", seconds * 1000)
+	local startedAt = os.clock()
+	ContentProvider:PreloadAsync({ body })
+	local total = seconds + os.clock() - startedAt
+	timing = string.format("corps %d ms, textures %d ms", seconds * 1000, total * 1000)
+	print(`[Test] {timing}`)
+end
+
+function StudioTestPanel.start()
+	if not RunService:IsStudio() then
+		return
+	end
+	local freezeMe = ReplicatedStorage:WaitForChild("StudioFreezeMe") :: RemoteEvent
+	local bodies = workspace:WaitForChild("NearbyBodies")
+
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "StudioTestPanel"
+	screen.ResetOnSpawn = false
+
+	-- En haut au centre : loin du joystick, du bouton de saut et du chat.
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.new(0.5, 0, 0, 8)
+	frame.Size = UDim2.fromOffset(300, 132)
+	frame.BackgroundTransparency = 1
+	frame.Parent = screen
+
+	local layout = Instance.new("UIListLayout")
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = frame
+
+	local button: TextButton = createRow("TextButton", 1)
+	button.BackgroundColor3 = Color3.fromRGB(40, 110, 190)
+	button.Text = "Me geler (test)"
+	button.Parent = frame
+	button.Activated:Connect(function()
+		frozenAt = getPosition()
+		freezeMe:FireServer()
+	end)
+
+	local distanceLabel: TextLabel = createRow("TextLabel", 2)
+	distanceLabel.Parent = frame
+	local timingLabel: TextLabel = createRow("TextLabel", 3)
+	timingLabel.Parent = frame
+
+	RunService.Heartbeat:Connect(function()
+		local position = getPosition()
+		local distance = if position and frozenAt
+			then string.format("%d studs", (position - frozenAt).Magnitude)
+			else "-"
+		distanceLabel.Text = `Corps visibles : {#bodies:GetChildren()} · Mon corps : {distance}`
+		timingLabel.Text = `Dernier affichage : {timing}`
+	end)
+
+	screen.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+return StudioTestPanel

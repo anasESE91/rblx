@@ -16,6 +16,18 @@ local Config = {
 		daySeconds = 60,
 		resultSeconds = 25,
 	},
+	-- Corps gelés. Distances en studs.
+	body = {
+		-- Deux seuils pour qu'un corps ne clignote pas quand un joueur reste à la limite.
+		showWithin = 33,
+		hideBeyond = 35,
+		checkSeconds = 0.25,
+		-- Attente maximale de toutes les pièces d'un corps, côté joueur.
+		receiveSeconds = 2,
+		iceMargin = 1.6,
+		iceTransparency = 0.5,
+		frostTransparency = 0.65,
+	},
 }
 
 return Config
