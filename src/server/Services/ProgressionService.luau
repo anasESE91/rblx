@@ -19,6 +19,8 @@ type Session = {
 	profile: Progression.Profile?,
 	-- Gains pas encore enregistrés.
 	pending: { Progression.Gain },
+	-- Apparence choisie, pas encore enregistrée.
+	choice: string?,
 	isBusy: boolean,
 }
 
@@ -27,47 +29,85 @@ local ProgressionService = {}
 local store = ProfileStore.create()
 local settings = Config.progression
 local sessions: { [number]: Session } = {}
+local listeners: { (player: Player) -> () } = {}
 
-local function addAll(profile: Progression.Profile, gains: { Progression.Gain })
+local function apply(
+	profile: Progression.Profile,
+	gains: { Progression.Gain },
+	choice: string?
+): Progression.Profile
 	for _, gain in gains do
 		profile = Progression.add(profile, gain, settings)
+	end
+	if choice then
+		profile = table.clone(profile)
+		profile.equipped = choice
 	end
 	return profile
 end
 
+-- Profil à jour, changements en attente compris. nil tant que Roblox n'a pas répondu.
+local function getCurrent(userId: number): Progression.Profile?
+	local session = sessions[userId]
+	if session and session.profile then
+		return apply(session.profile, session.pending, session.choice)
+	end
+	return nil
+end
+
+local function needsSaving(session: Session): boolean
+	return #session.pending > 0 or session.choice ~= nil
+end
+
+function ProgressionService.getEquipped(player: Player): string
+	return Progression.getEquipped(getCurrent(player.UserId), Config.cosmetics, settings.levelXp)
+end
+
+-- `listener` est appelé quand le profil d'un joueur arrive ou change.
+function ProgressionService.onProfile(listener: (player: Player) -> ())
+	table.insert(listeners, listener)
+end
+
 local function show(userId: number, gainedXp: number?)
 	local player = Players:GetPlayerByUserId(userId)
-	local session = sessions[userId]
-	if player and session and session.profile then
-		local profile = addAll(session.profile, session.pending)
+	local profile = getCurrent(userId)
+	if player and profile then
 		NetService.sendTo(player, "ProfileChanged", {
 			xp = profile.xp,
 			level = Progression.getLevel(profile.xp, settings.levelXp),
 			nextLevelXp = Progression.getNextLevelXp(profile.xp, settings.levelXp),
 			gainedXp = gainedXp,
+			equipped = ProgressionService.getEquipped(player),
 		})
+		for _, listener in listeners do
+			listener(player)
+		end
 	end
 end
 
--- Un seul échange avec Roblox : enregistre les gains en attente, ou charge le profil.
-local function exchange(userId: number, gains: { Progression.Gain }): Progression.Profile
+-- Un seul échange avec Roblox : enregistre ce qui est en attente, ou charge le profil.
+local function exchange(
+	userId: number,
+	gains: { Progression.Gain },
+	choice: string?
+): Progression.Profile
 	local key = `u_{userId}`
-	if #gains == 0 then
+	if #gains == 0 and not choice then
 		return Progression.read(store.get(key))
 	end
 	return Progression.read(store.update(key, userId, function(saved)
-		return addAll(Progression.read(saved), gains)
+		return apply(Progression.read(saved), gains, choice)
 	end))
 end
 
 local function synchronize(userId: number)
 	local session = sessions[userId]
-	if not session or session.isBusy or (session.profile and #session.pending == 0) then
+	if not session or session.isBusy or (session.profile and not needsSaving(session)) then
 		return
 	end
 	session.isBusy = true
-	local gains = table.clone(session.pending)
-	local ok, result = pcall(exchange, userId, gains)
+	local gains, choice = table.clone(session.pending), session.choice
+	local ok, result = pcall(exchange, userId, gains, choice)
 	session.isBusy = false
 	if not ok then
 		warn(`[Progression] Roblox ne répond pas, nouvel essai plus tard : {result}`)
@@ -76,9 +116,12 @@ local function synchronize(userId: number)
 
 	local isFirst = session.profile == nil
 	session.profile = result
-	-- Un gain arrivé pendant l'échange reste en attente.
+	-- Un gain ou un choix arrivé pendant l'échange reste en attente.
 	for _ = 1, #gains do
 		table.remove(session.pending, 1)
+	end
+	if session.choice == choice then
+		session.choice = nil
 	end
 	if isFirst then
 		show(userId)
@@ -105,14 +148,14 @@ local function onPlayerAdded(player: Player)
 		-- De retour : le joueur a pu jouer sur un autre serveur entre-temps.
 		session.profile = nil
 	else
-		sessions[player.UserId] = { profile = nil, pending = {}, isBusy = false }
+		sessions[player.UserId] = { profile = nil, pending = {}, choice = nil, isBusy = false }
 	end
 	synchronize(player.UserId)
 end
 
 local function retryAll()
 	for userId, session in table.clone(sessions) do
-		if #session.pending == 0 and not Players:GetPlayerByUserId(userId) then
+		if not needsSaving(session) and not Players:GetPlayerByUserId(userId) then
 			sessions[userId] = nil
 		else
 			task.spawn(synchronize, userId)
@@ -122,14 +165,27 @@ end
 
 local function hasPending(): boolean
 	for _, session in sessions do
-		if #session.pending > 0 then
+		if needsSaving(session) then
 			return true
 		end
 	end
 	return false
 end
 
+-- Le choix est enregistré au prochain passage, pour ne pas écrire à chaque touche.
+local function equip(player: Player, id: string)
+	local session, profile = sessions[player.UserId], getCurrent(player.UserId)
+	if profile and Progression.isUnlocked(id, profile.xp, Config.cosmetics, settings.levelXp) then
+		session.choice = id
+		show(player.UserId)
+	end
+end
+
 function ProgressionService.start()
+	NetService.onRequest("EquipCosmetic", equip)
+	Players.PlayerRemoving:Connect(function(player)
+		synchronize(player.UserId)
+	end)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)

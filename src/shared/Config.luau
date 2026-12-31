@@ -94,6 +94,19 @@ local Config = {
 		-- Temps laissé aux derniers enregistrements quand le serveur s'éteint.
 		closeSeconds = 25,
 	},
+	-- Lampe portée par chaque joueur, allumée la nuit. Lumière identique pour tous.
+	lamp = {
+		range = 14,
+		brightness = 1,
+	},
+	-- Couleurs de lampe, débloquées par niveau. La première est celle de départ.
+	cosmetics = {
+		{ id = "amber", level = 1, color = "ffaa46" },
+		{ id = "ice", level = 2, color = "5ac8ff" },
+		{ id = "aurora", level = 3, color = "50f0a0" },
+		{ id = "rose", level = 5, color = "ff6eaf" },
+		{ id = "violet", level = 8, color = "aa6eff" },
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

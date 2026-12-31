@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Client = script.Parent
 local BodyController = require(Client.Controllers.BodyController)
+local LampScreen = require(Client.Ui.LampScreen)
 local LobbyScreen = require(Client.Ui.LobbyScreen)
 local MatchHud = require(Client.Ui.MatchHud)
 local NetController = require(Client.Controllers.NetController)
@@ -26,6 +27,7 @@ BodyController.start(if RunService:IsStudio() then StudioTestPanel.reportShown e
 StudioTestPanel.start()
 
 local updateLobby = LobbyScreen.create(playerGui)
+local setLampPhase = LampScreen.create(playerGui)
 local updateHud = MatchHud.create(playerGui)
 NetController.onEvent("VoteState", VoteScreen.create(playerGui))
 local result = ResultScreen.create(playerGui)
@@ -37,6 +39,7 @@ NetController.onEvent("PrivateRole", PromptController.setRole)
 NetController.onEvent("MatchState", function(state)
 	updateLobby(state)
 	updateHud(state)
+	setLampPhase(state.phase)
 	PromptController.setPhase(state.phase)
 	secret.setPhase(state.phase)
 	ReadyController.setPhase(state.phase)

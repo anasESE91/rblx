@@ -7,8 +7,9 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 local ICE_COLOR = Color3.fromRGB(150, 205, 255)
 
--- Inutile sur un corps immobile, ou visible à tort : scripts, sons, bulle d'apparition, objets.
-local REMOVED_CLASSES = { "LuaSourceContainer", "Sound", "ForceField", "BackpackItem" }
+-- Inutile sur un corps immobile, ou visible à tort : scripts, sons, lumière, bulle
+-- d'apparition, objets.
+local REMOVED_CLASSES = { "LuaSourceContainer", "Sound", "ForceField", "BackpackItem", "Light" }
 
 local FrozenBodyModel = {}
 

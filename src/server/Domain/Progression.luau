@@ -13,6 +13,8 @@ export type Profile = {
 	winsClone: number,
 	-- Identifiants des dernières parties comptées.
 	recentMatches: { string },
+	-- Apparence choisie. Absente tant que le joueur n'a rien choisi.
+	equipped: string?,
 }
 
 export type Gain = {
@@ -29,7 +31,7 @@ export type Settings = {
 	recentMatches: number,
 }
 
-export type Unlock = { id: string, level: number }
+export type Unlock = { id: string, level: number, color: string }
 
 local Progression = {}
 
@@ -69,6 +71,7 @@ function Progression.read(saved: any): Profile
 		end
 	end
 	profile.recentMatches = recentMatches
+	profile.equipped = if type(saved.equipped) == "string" then saved.equipped else nil
 	return profile
 end
 
@@ -129,13 +132,31 @@ function Progression.getNextLevelXp(xp: number, levelXp: { number }): number?
 	return levelXp[Progression.getLevel(xp, levelXp) + 1]
 end
 
-function Progression.isUnlocked(id: string, xp: number, unlocks: { Unlock }, levelXp: { number })
+function Progression.isUnlocked(
+	id: string,
+	xp: number,
+	unlocks: { Unlock },
+	levelXp: { number }
+): boolean
 	for _, unlock in unlocks do
 		if unlock.id == id then
 			return Progression.getLevel(xp, levelXp) >= unlock.level
 		end
 	end
 	return false
+end
+
+-- Apparence portée : le choix enregistré s'il est permis, sinon la première.
+function Progression.getEquipped(
+	profile: Profile?,
+	unlocks: { Unlock },
+	levelXp: { number }
+): string
+	local equipped = if profile then profile.equipped else nil
+	if profile and equipped and Progression.isUnlocked(equipped, profile.xp, unlocks, levelXp) then
+		return equipped
+	end
+	return unlocks[1].id
 end
 
 return Progression

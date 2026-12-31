@@ -102,6 +102,17 @@ return {
 		assert(not Progression.isUnlocked("gold", 9999, unlocks, LEVELS))
 	end,
 
+	["sans choix permis, la première apparence est portée"] = function()
+		local cosmetics = Config.cosmetics
+		local first = cosmetics[1].id
+		assert(Progression.getEquipped(nil, cosmetics, settings.levelXp) == first)
+		local profile = Progression.read({ xp = 0, equipped = cosmetics[2].id })
+		assert(Progression.getEquipped(profile, cosmetics, settings.levelXp) == first)
+		profile.xp = settings.levelXp[cosmetics[2].level]
+		assert(Progression.getEquipped(profile, cosmetics, settings.levelXp) == cosmetics[2].id)
+		assert(Progression.read({ equipped = 3 }).equipped == nil)
+	end,
+
 	["les niveaux demandent de plus en plus d'expérience"] = function()
 		assert(settings.levelXp[1] == 0)
 		for level = 2, #settings.levelXp do
