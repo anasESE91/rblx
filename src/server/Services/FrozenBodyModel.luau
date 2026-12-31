@@ -6,9 +6,15 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local BodyPoser = require(ServerScriptService.Server.Services.BodyPoser)
 local Config = require(ReplicatedStorage.Shared.Config)
+local FrozenIces = require(ServerScriptService.Server.Domain.FrozenIces)
 local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
 
-local ICE_COLOR = Color3.fromRGB(150, 205, 255)
+-- Glace gratuite.
+local PLAIN_ICE: FrozenIces.Ice = {
+	name = "plain",
+	frost = Config.body.iceColor,
+	layers = { { color = Config.body.iceColor, height = 1 } },
+}
 
 -- Inutile sur un corps immobile, ou visible à tort : scripts, sons, lumière, bulle
 -- d'apparition, objets.
@@ -45,8 +51,9 @@ local function getReach(place: CFrame, size: Vector3): Vector3
 	) / 2
 end
 
--- Taille calculée sur les membres seulement, pour que des ailes ne donnent pas un bloc géant.
-local function createIce(body: Model): BasePart
+-- Un bloc par couche. Taille calculée sur les membres seulement, pour que des ailes ne donnent
+-- pas un bloc géant.
+local function addIce(body: Model, layers: { FrozenIces.Layer })
 	local origin = body:GetPivot()
 	local low, high = Vector3.zero, Vector3.zero
 	for _, limb in body:GetChildren() do
@@ -58,23 +65,29 @@ local function createIce(body: Model): BasePart
 		end
 	end
 
-	local ice = Instance.new("Part")
-	ice.Name = "Ice"
-	ice.Size = high - low + Vector3.one * Config.body.iceMargin
-	ice.CFrame = origin * CFrame.new((low + high) / 2)
-	ice.Material = Enum.Material.Ice
-	ice.Color = ICE_COLOR
-	ice.Transparency = Config.body.iceTransparency
-	ice.CastShadow = false
-	freezePart(ice)
-	return ice
+	local size = high - low + Vector3.one * Config.body.iceMargin
+	local bottom = origin * CFrame.new((low + high) / 2) * CFrame.new(0, -size.Y / 2, 0)
+	for _, layer in layers do
+		local height = size.Y * layer.height
+		local ice = Instance.new("Part")
+		ice.Name = "Ice"
+		ice.Size = Vector3.new(size.X, height, size.Z)
+		ice.CFrame = bottom * CFrame.new(0, height / 2, 0)
+		ice.Material = Enum.Material.Ice
+		ice.Color = Color3.fromHex(layer.color)
+		ice.Transparency = Config.body.iceTransparency
+		ice.CastShadow = false
+		freezePart(ice)
+		ice.Parent = body
+		bottom *= CFrame.new(0, height, 0)
+	end
 end
 
-local function createFrost(): Highlight
+local function createFrost(color: string): Highlight
 	local frost = Instance.new("Highlight")
 	frost.Name = "Frost"
 	frost.DepthMode = Enum.HighlightDepthMode.Occluded
-	frost.FillColor = ICE_COLOR
+	frost.FillColor = Color3.fromHex(color)
 	frost.FillTransparency = Config.body.frostTransparency
 	frost.OutlineTransparency = 1
 	return frost
@@ -82,8 +95,13 @@ end
 
 -- Hauteur des pieds, déduite du bloc de glace.
 function FrozenBodyModel.getBottom(body: Model): number
-	local ice = body:FindFirstChild("Ice") :: BasePart
-	return ice.Position.Y - ice.Size.Y / 2 + Config.body.iceMargin / 2
+	local bottom = math.huge
+	for _, ice in body:GetChildren() do
+		if ice.Name == "Ice" and ice:IsA("BasePart") then
+			bottom = math.min(bottom, ice.Position.Y - ice.Size.Y / 2)
+		end
+	end
+	return bottom + Config.body.iceMargin / 2
 end
 
 -- Roblox interdit par défaut de copier un personnage. L'autorisation est donnée à tous, dès leur
@@ -94,8 +112,13 @@ end
 
 -- Copie le personnage au lieu de recharger l'avatar depuis Roblox : c'est l'apparence exacte
 -- du moment, sans requête web, avec une pose en plus. Le modèle rendu n'est rangé nulle part.
--- `allowCopy` doit avoir été appelé avant.
-function FrozenBodyModel.create(character: Model, pose: FrozenPoses.Pose): Model
+-- `allowCopy` doit avoir été appelé avant. Sans `ice`, la glace est normale.
+function FrozenBodyModel.create(
+	character: Model,
+	pose: FrozenPoses.Pose,
+	ice: FrozenIces.Ice?
+): Model
+	local look = ice or PLAIN_ICE
 	local body = character:Clone() :: Model
 
 	body.Name = "FrozenBody"
@@ -116,8 +139,8 @@ function FrozenBodyModel.create(character: Model, pose: FrozenPoses.Pose): Model
 	end
 
 	BodyPoser.apply(body, pose)
-	createIce(body).Parent = body
-	createFrost().Parent = body
+	addIce(body, look.layers)
+	createFrost(look.frost).Parent = body
 	return body
 end
 

@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local BodyVisibility = require(ServerScriptService.Server.Domain.BodyVisibility)
 local Config = require(ReplicatedStorage.Shared.Config)
 local FrozenBodyModel = require(ServerScriptService.Server.Services.FrozenBodyModel)
+local FrozenIces = require(ServerScriptService.Server.Domain.FrozenIces)
 local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
@@ -101,9 +102,10 @@ end
 -- Laisse une copie gelée du personnage à l'endroit `at`.
 function InvestigationService.freeze(character: Model, at: CFrame, witnesses: { Player })
 	local victim = Players:GetPlayerFromCharacter(character)
-	local chosen = if victim then ProgressionService.getPose(victim) else nil
-	local pose = FrozenPoses.pick(chosen, random:NextNumber())
-	local model = FrozenBodyModel.create(character, pose)
+	local poseId = if victim then ProgressionService.getChoice(victim, "pose") else nil
+	local iceId = if victim then ProgressionService.getChoice(victim, "ice") else nil
+	local pose = FrozenPoses.pick(poseId, random:NextNumber())
+	local model = FrozenBodyModel.create(character, pose, FrozenIces.find(iceId))
 	model:PivotTo(at)
 	putOnGround(model)
 	local hiddenFrom: { [Player]: true } = {}

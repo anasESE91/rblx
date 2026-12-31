@@ -67,7 +67,7 @@ tests/               Tests des règles de Domain/
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
 | `SurvivalService` | 2. Survie | Feu, bois, générateur |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
-| `InvestigationService` | 4. Enquête | Corps gelés, dans une pose tirée au hasard ou choisie par la victime |
+| `InvestigationService` | 4. Enquête | Corps gelés, avec la pose et la glace choisies par la victime |
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
@@ -142,7 +142,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `xp` | nombre | Le niveau et les apparences débloquées en sont déduits |
 | `gamesPlayed`, `winsHuman`, `winsClone` | nombres | Statistiques |
 | `equipped` | texte | Lampe choisie |
-| `pose` | texte | Pose choisie pour le corps gelé |
+| `pose`, `ice` | textes | Pose et glace choisies pour le corps gelé |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
@@ -175,7 +175,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe et pose choisies, passes achetés, premier essai ou non |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose et glace choisies, passes achetés, premier essai ou non |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 
@@ -222,7 +222,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Lampe `BeltLamp` | Couleur choisie au salon | Non. Même lumière pour tous. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
-Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose achetée ne se voit que sur ce corps. Les achats d'un joueur ne sont envoyés qu'à lui.
+Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Les achats d'un joueur ne sont envoyés qu'à lui.
 
 Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
 

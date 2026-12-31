@@ -44,6 +44,34 @@ local function fade(body: Model, from: number, to: number)
 	end
 end
 
+-- Distance entre le joueur et un point. Très grande s'il n'a pas de personnage.
+local function getDistance(point: Vector3): number
+	local character = Players.LocalPlayer.Character
+	return if character then (character:GetPivot().Position - point).Magnitude else math.huge
+end
+
+-- De loin, toutes les glaces se ressemblent : une glace achetée ne montre sa couleur que de près.
+local function revealIce(body: Model)
+	local plain = Color3.fromHex(Config.body.iceColor)
+	local paints: { { item: any, property: string, color: Color3 } } = {}
+	for _, item in body:GetChildren() do
+		if item.Name == "Ice" and item:IsA("BasePart") then
+			table.insert(paints, { item = item, property = "Color", color = item.Color })
+		elseif item:IsA("Highlight") then
+			table.insert(paints, { item = item, property = "FillColor", color = item.FillColor })
+		end
+	end
+	local from, full = Config.body.iceRevealFrom, Config.body.iceRevealFull
+	local point = body:GetPivot().Position
+	while body.Parent do
+		local nearness = math.clamp((from - getDistance(point)) / (from - full), 0, 1)
+		for _, paint in paints do
+			paint.item[paint.property] = plain:Lerp(paint.color, nearness)
+		end
+		task.wait(0.1)
+	end
+end
+
 function BodyController.start(onShown: OnShown)
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local shown: { [Instance]: Model } = {}
@@ -68,6 +96,7 @@ function BodyController.start(onShown: OnShown)
 		body.Parent = container
 		shown[received] = body
 		task.spawn(fade, body, 0, 1)
+		task.spawn(revealIce, body)
 		if type(sentAt) == "number" then
 			onShown(body, workspace:GetServerTimeNow() - sentAt)
 		end

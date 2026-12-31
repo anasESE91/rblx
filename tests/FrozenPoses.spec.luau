@@ -55,7 +55,7 @@ return {
 			local pose = FrozenPoses.pick(nil, index / 100)
 			assert(table.find(FrozenPoses.poses, pose), `{pose.name} est à vendre`)
 		end
-		assert(FrozenPoses.pick(Config.shop.randomPose, 0) == FrozenPoses.poses[1])
+		assert(FrozenPoses.pick(Config.shop.free.pose, 0) == FrozenPoses.poses[1])
 		assert(FrozenPoses.pick("inconnue", 0.99) == FrozenPoses.poses[#FrozenPoses.poses])
 	end,
 }
