@@ -81,6 +81,15 @@ local Config = {
 	roles = {
 		noticeSeconds = 5,
 	},
+	-- Expérience. Une partie jouée jusqu'au bout rapporte `matchXp`, plus `winXp` en cas de victoire.
+	progression = {
+		matchXp = 50,
+		winXp = 50,
+		-- Expérience totale pour atteindre chaque niveau, à partir du niveau 1.
+		levelXp = { 0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200 },
+		-- Parties retenues pour ne pas en compter une deux fois.
+		recentMatches = 5,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,
