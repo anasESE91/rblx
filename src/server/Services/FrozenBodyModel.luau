@@ -71,13 +71,17 @@ function FrozenBodyModel.getBottom(body: Model): number
 	return ice.Position.Y - ice.Size.Y / 2 + Config.body.iceMargin / 2
 end
 
+-- Roblox interdit par défaut de copier un personnage. L'autorisation est donnée à tous, dès leur
+-- apparition : la changer au moment du gel pourrait désigner la victime à un tricheur.
+function FrozenBodyModel.allowCopy(character: Model)
+	character.Archivable = true
+end
+
 -- Copie le personnage au lieu de recharger l'avatar depuis Roblox : c'est l'apparence exacte
 -- du moment, sans requête web. Le modèle rendu n'est rangé nulle part.
+-- `allowCopy` doit avoir été appelé avant.
 function FrozenBodyModel.create(character: Model): Model
-	local wasArchivable = character.Archivable
-	character.Archivable = true
 	local body = character:Clone() :: Model
-	character.Archivable = wasArchivable
 
 	body.Name = "FrozenBody"
 	removeActiveParts(body)
