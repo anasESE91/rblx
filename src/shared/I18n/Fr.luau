@@ -17,7 +17,7 @@ return {
 	helpTitle = "Qui est encore humain ?",
 	helpDanger = "Seul dehors la nuit, tu gèles et tu deviens ton propre clone.",
 	helpVote = "Le jour, trouvez les clones et votez pour les exiler.",
-	helpWin = "Pour gagner : un feu allumé et plus d'humains que de clones à la fin.",
+	helpWin = "Pour gagner : feu allumé et plus d'humains que de clones à la fin.",
 	skipHelp = "Passer",
 
 	fire = "Feu",

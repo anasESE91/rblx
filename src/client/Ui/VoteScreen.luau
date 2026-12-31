@@ -13,19 +13,21 @@ local Theme = require(script.Parent.Theme)
 
 local TOP = Vector2.new(0.5, 0)
 local BOTTOM = Vector2.new(0.5, 1)
+-- Sept joueurs tiennent sur deux lignes, sans défilement, sur le plus petit téléphone.
+local CARD_SIZE = UDim2.fromOffset(98, 78)
 
 local VoteScreen = {}
 
 -- Portrait et pseudo d'un joueur, sur un seul grand bouton.
 local function createCard(candidate: Net.Candidate, order: number): TextButton
-	local card = Theme.createButton(UDim2.fromOffset(98, 82), UDim2.new(), Vector2.zero)
+	local card = Theme.createButton(CARD_SIZE, UDim2.new(), Vector2.zero)
 	card.Name = "Candidate"
 	card.Text = ""
 	card.LayoutOrder = order
 
 	local portrait = Instance.new("ImageLabel")
 	portrait.Name = "Portrait"
-	portrait.Size = UDim2.fromOffset(52, 52)
+	portrait.Size = UDim2.fromOffset(50, 50)
 	portrait.Position = UDim2.new(0.5, 0, 0, 4)
 	portrait.AnchorPoint = TOP
 	portrait.BackgroundTransparency = 1
@@ -52,7 +54,7 @@ function VoteScreen.create(playerGui: Instance): (state: Net.VoteState) -> ()
 	screen.DisplayOrder = 5
 
 	local openButton = Theme.createButton(
-		UDim2.fromOffset(220, Theme.buttonHeight),
+		UDim2.fromOffset(Theme.mainButtonWidth, Theme.buttonHeight),
 		UDim2.new(0.5, 0, 1, -16),
 		BOTTOM
 	)
@@ -66,7 +68,7 @@ function VoteScreen.create(playerGui: Instance): (state: Net.VoteState) -> ()
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "Candidates"
-	list.Size = UDim2.new(1, -8, 1, -48)
+	list.Size = UDim2.new(1, -8, 1, -56)
 	list.Position = UDim2.fromOffset(4, 4)
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
@@ -75,14 +77,14 @@ function VoteScreen.create(playerGui: Instance): (state: Net.VoteState) -> ()
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.Parent = panel
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.fromOffset(98, 82)
+	grid.CellSize = CARD_SIZE
 	grid.CellPadding = UDim2.fromOffset(8, 6)
 	grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = list
 
 	local skipButton =
-		Theme.createButton(UDim2.fromOffset(180, 36), UDim2.new(0.5, 0, 1, -4), BOTTOM)
+		Theme.createButton(UDim2.fromOffset(180, 44), UDim2.new(0.5, 0, 1, -4), BOTTOM)
 	skipButton.Text = texts.skipVote
 	skipButton.TextSize = 16
 	skipButton.Parent = panel

@@ -14,6 +14,8 @@ Theme.colors = {
 
 -- Hauteur minimale d'un bouton facile à toucher au pouce.
 Theme.buttonHeight = 56
+-- Bouton en bas au centre : plus large, il passerait sous le bouton de saut d'un téléphone tenu droit.
+Theme.mainButtonWidth = 170
 
 function Theme.createScreen(name: string, parent: Instance): ScreenGui
 	local screen = Instance.new("ScreenGui")

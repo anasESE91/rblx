@@ -18,7 +18,7 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	screen.Enabled = false
 	-- En bas au centre : entre le joystick et le bouton de saut d'un téléphone.
 	local button = Theme.createButton(
-		UDim2.fromOffset(200, Theme.buttonHeight),
+		UDim2.fromOffset(Theme.mainButtonWidth, Theme.buttonHeight),
 		UDim2.new(0.5, 0, 1, -16),
 		Vector2.new(0.5, 1)
 	)
