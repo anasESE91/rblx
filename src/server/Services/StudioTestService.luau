@@ -1,13 +1,30 @@
 --!strict
 -- Commandes de test. Hors de Studio, leurs messages n'existent pas.
 
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
+local PositionService = require(ServerScriptService.Server.Services.PositionService)
 
 local StudioTestService = {}
+
+-- Écrit dans Output chaque entrée et chaque sortie du chalet.
+local function reportDoors()
+	local wasInside: { [Player]: boolean } = {}
+	while true do
+		for _, player in Players:GetPlayers() do
+			local isInside = PositionService.isInChalet(player)
+			if isInside ~= nil and isInside ~= wasInside[player] then
+				wasInside[player] = isInside
+				print(`[Test] {player.Name} est {if isInside then "dedans" else "dehors"}`)
+			end
+		end
+		task.wait(0.25)
+	end
+end
 
 function StudioTestService.start()
 	if not RunService:IsStudio() then
@@ -20,6 +37,7 @@ function StudioTestService.start()
 			InvestigationService.freeze(character)
 		end
 	end)
+	task.spawn(reportDoors)
 end
 
 return StudioTestService
