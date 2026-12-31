@@ -1,0 +1,113 @@
+--!strict
+-- Expérience, niveau et apparences débloquées. Seule l'expérience est enregistrée : tout le reste
+-- s'en déduit, donc rien ne peut se contredire.
+
+local Outcome = require("./Outcome")
+local Roster = require("./Roster")
+
+export type Profile = {
+	version: number,
+	xp: number,
+	gamesPlayed: number,
+	winsHuman: number,
+	winsClone: number,
+	-- Identifiants des dernières parties comptées.
+	recentMatches: { string },
+}
+
+export type Gain = {
+	matchId: string,
+	xp: number,
+	winsHuman: number,
+	winsClone: number,
+}
+
+export type Settings = {
+	matchXp: number,
+	winXp: number,
+	levelXp: { number },
+	recentMatches: number,
+}
+
+export type Unlock = { id: string, level: number }
+
+local Progression = {}
+
+function Progression.newProfile(): Profile
+	return {
+		version = 1,
+		xp = 0,
+		gamesPlayed = 0,
+		winsHuman = 0,
+		winsClone = 0,
+		recentMatches = {},
+	}
+end
+
+-- Gain d'une partie, ou nil si le joueur est parti avant la fin. Un rôdeur n'a pas de camp : il
+-- reçoit l'expérience de la partie, sans bonus.
+function Progression.getGain(
+	matchId: string,
+	participant: Roster.Participant,
+	winner: Outcome.Winner,
+	settings: Settings
+): Gain?
+	if not participant.isPresent then
+		return nil
+	end
+	local winsHuman = if participant.role == "human" and winner == "humans" then 1 else 0
+	local winsClone = if participant.role == "clone" and winner == "clones" then 1 else 0
+	return {
+		matchId = matchId,
+		xp = settings.matchXp + (winsHuman + winsClone) * settings.winXp,
+		winsHuman = winsHuman,
+		winsClone = winsClone,
+	}
+end
+
+-- Renvoie un nouveau profil, ou le même si cette partie est déjà comptée.
+function Progression.add(profile: Profile, gain: Gain, settings: Settings): Profile
+	if table.find(profile.recentMatches, gain.matchId) then
+		return profile
+	end
+	local recentMatches = table.clone(profile.recentMatches)
+	table.insert(recentMatches, gain.matchId)
+	while #recentMatches > settings.recentMatches do
+		table.remove(recentMatches, 1)
+	end
+
+	local after = table.clone(profile)
+	after.xp += gain.xp
+	after.gamesPlayed += 1
+	after.winsHuman += gain.winsHuman
+	after.winsClone += gain.winsClone
+	after.recentMatches = recentMatches
+	return after
+end
+
+-- `levelXp[n]` est l'expérience totale qui donne le niveau n.
+function Progression.getLevel(xp: number, levelXp: { number }): number
+	local level = 1
+	for index, needed in levelXp do
+		if xp >= needed then
+			level = index
+		end
+	end
+	return level
+end
+
+-- Expérience totale du niveau suivant, ou nil au dernier niveau.
+function Progression.getNextLevelXp(xp: number, levelXp: { number }): number?
+	return levelXp[Progression.getLevel(xp, levelXp) + 1]
+end
+
+function Progression.isUnlocked(id: string, xp: number, unlocks: { Unlock }, levelXp: { number })
+	for _, unlock in unlocks do
+		if unlock.id == id then
+			return Progression.getLevel(xp, levelXp) >= unlock.level
+		end
+	end
+	return false
+end
+
+return Progression
