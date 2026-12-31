@@ -50,6 +50,19 @@ local Config = {
 		reach = 16,
 		holdSeconds = 0.8,
 	},
+	-- Isolé : exposé à la tempête sans témoin à cette distance, pendant ce temps.
+	isolation = {
+		witnessDistance = 35,
+		seconds = 8,
+	},
+	-- La tempête prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs.
+	storm = {
+		playersPerClone = 4,
+		strikesPerSecond = 0.1,
+		-- Nuit 1 : sans clone à ce moment-là, le joueur le plus exposé est pris.
+		forceBeforeEnd = 20,
+		checkSeconds = 0.5,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,
