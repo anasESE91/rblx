@@ -61,17 +61,8 @@ function VoteScreen.create(playerGui: Instance): (state: Net.VoteState) -> ()
 	openButton.Visible = false
 	openButton.Parent = screen
 
-	local panel = Theme.createLabel(UDim2.new(1, -16, 1, -42), UDim2.new(0.5, 0, 0, 38), TOP)
-	panel.Name = "VotePanel"
-	panel.Text = ""
-	panel.BackgroundTransparency = 0
-	-- Une touche entre deux portraits ne doit pas traverser le panneau.
-	panel.Active = true
-	panel.Visible = false
+	local panel = Theme.createPanel("VotePanel")
 	panel.Parent = screen
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(440, 330)
-	limit.Parent = panel
 
 	local list = Instance.new("ScrollingFrame")
 	list.Name = "Candidates"

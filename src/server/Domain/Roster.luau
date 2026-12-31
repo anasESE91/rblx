@@ -92,6 +92,15 @@ function Roster.new()
 		return found
 	end
 
+	-- Tous ceux qui ont joué, même partis. Sert à l'écran de fin.
+	function roster.listAll(): { Participant }
+		local everyone: { Participant } = {}
+		for _, participant in participants do
+			table.insert(everyone, participant)
+		end
+		return everyone
+	end
+
 	-- Humains et clones présents : le groupe du chalet, sans les rôdeurs.
 	function roster.listGroup(): { Participant }
 		local group: { Participant } = {}

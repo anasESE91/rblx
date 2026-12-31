@@ -3,8 +3,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local NetController = require(script.Parent.Parent.Controllers.NetController)
 local Net = require(ReplicatedStorage.Shared.Net)
+local ReadyController = require(script.Parent.Parent.Controllers.ReadyController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
 
@@ -12,7 +12,6 @@ local LobbyScreen = {}
 
 function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	local texts = TextController.get()
-	local isReady = false
 
 	local screen = Theme.createScreen("LobbyScreen", playerGui)
 	screen.Enabled = false
@@ -35,23 +34,14 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	notice.Visible = false
 	notice.Parent = screen
 
-	local function showReady()
+	button.Activated:Connect(ReadyController.toggle)
+	ReadyController.onChange(function(isReady)
 		button.Text = if isReady then texts.cancelReady else texts.ready
 		button.BackgroundColor3 = if isReady then Theme.colors.active else Theme.colors.action
-	end
-	button.Activated:Connect(function()
-		isReady = not isReady
-		showReady()
-		NetController.request("SetReady", isReady)
 	end)
-	showReady()
 
 	return function(state)
 		screen.Enabled = state.phase == "lobby"
-		if state.phase ~= "lobby" then
-			isReady = false
-			showReady()
-		end
 		notice.Visible = state.aborted
 		counter.Text = string.format(texts.readyCount, state.readyCount, state.neededCount)
 	end

@@ -34,6 +34,22 @@ export type VoteState = {
 	exiledName: string?,
 }
 
+-- Contenu de MatchResult, envoyé à tous une fois la partie finie.
+export type Story = {
+	name: string,
+	replacedNight: number?,
+	exiledDay: number?,
+	isProwler: boolean,
+	hasLeft: boolean,
+}
+export type MatchResult = {
+	winner: string,
+	isFireBurning: boolean,
+	humanCount: number,
+	cloneCount: number,
+	stories: { Story },
+}
+
 -- Contenu de PrivateRole, envoyé seulement au joueur concerné : son rôle, puis pour un clone
 -- l'heure du serveur à partir de laquelle il peut attaquer.
 export type Role = "human" | "clone" | "prowler"
