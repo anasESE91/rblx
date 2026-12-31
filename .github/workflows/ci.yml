@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite:
+    name: qualite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer Rokit
+        env:
+          ROKIT_VERSION: 1.2.0
+          ROKIT_SHA256: 951a7f3ec3d2a5e021fd1867d32f69f010ee4c2927f644b759578afc59c65fc0
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/rokit.zip" \
+            "https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-x86_64.zip"
+          echo "${ROKIT_SHA256}  $RUNNER_TEMP/rokit.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/rokit.zip" -d "$RUNNER_TEMP/rokit"
+          chmod +x "$RUNNER_TEMP/rokit/rokit"
+          "$RUNNER_TEMP/rokit/rokit" self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+
+      - name: Installer les outils de rokit.toml
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          rokit authenticate github --token "$GITHUB_TOKEN" --skip-parse --skip-verify
+          rokit install --no-trust-check
+
+      - name: Mise en forme (StyLua)
+        run: stylua --check src tests scripts
+
+      - name: Erreurs courantes (selene)
+        run: selene src
+
+      - name: Types (luau-lsp)
+        env:
+          # À changer en même temps que la version de luau-lsp dans rokit.toml.
+          LUAU_LSP_VERSION: 1.71.0
+          TYPES_SHA256: e722cb7e0c4f50402f29c1d60d45fa9be107a5166627b0d3fa503c307df4069f
+        run: |
+          curl -sSfL --retry 3 -o globalTypes.d.luau \
+            "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/${LUAU_LSP_VERSION}/scripts/globalTypes.d.luau"
+          echo "${TYPES_SHA256}  globalTypes.d.luau" | sha256sum --check
+          rojo sourcemap -o sourcemap.json
+          luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json \
+            --definitions:@roblox=globalTypes.d.luau --base-luaurc=.luaurc src
+
+      - name: Tests (Lune)
+        run: lune run scripts/test
+
+      - name: Carte à jour
+        run: |
+          lune run scripts/build-map
+          git diff --exit-code -- assets
+
+      - name: Construction du jeu (Rojo)
+        run: |
+          mkdir -p build
+          rojo build -o build/Remplace.rbxl
+
+      - name: Joindre le fichier Roblox
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Remplace
+          path: build/Remplace.rbxl
+          if-no-files-found: error
+          retention-days: 14
+
+  securite:
+    name: securite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Récupérer le code et tout l'historique
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan des secrets (gitleaks 8.30.1)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact --no-banner --verbose
+
+      - name: Scan des dépendances
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1

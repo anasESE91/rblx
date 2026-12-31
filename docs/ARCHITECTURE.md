@@ -1,8 +1,8 @@
 # Architecture : Remplacé (nom provisoire)
 
-- **Version** : 1, en attente de validation
+- **Version** : 1.1, validée le 31 décembre 2026
 - **Date** : 31 décembre 2026
-- **Phase** : 2, architecture
+- **Phase** : 2, architecture, terminée
 - **Règles du jeu** : voir [PRD.md](PRD.md)
 
 ## 1. Vue d'ensemble
@@ -190,9 +190,16 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 
 Les tests automatiques ne couvrent pas l'affichage, la carte ni les sensations de jeu.
 
-## 10. Intégration continue (phase 3)
+## 10. Intégration continue
 
-À chaque PR : StyLua, selene, luau-lsp, tests Lune, construction du `.rbxl`, scan des secrets et mises à jour des dépendances. Le fichier `.rbxl` est joint au résultat. Le merge est bloqué si une étape échoue.
+Le fichier `.github/workflows/ci.yml` lance deux contrôles à chaque PR :
+
+- `qualite` : StyLua, selene, luau-lsp, tests Lune, carte à jour, puis construction du `.rbxl`, joint au résultat.
+- `securite` : scan des secrets dans tout l'historique avec gitleaks, et scan des dépendances ajoutées par la PR.
+
+Les actions et les téléchargements directs sont fixés par empreinte, pour qu'une version modifiée en douce soit refusée. Dependabot propose les mises à jour des actions une fois par mois.
+
+Le merge est bloqué en cas d'échec seulement si la protection de `main` est activée dans les réglages GitHub.
 
 ## 11. Comment tu testes une carte
 
@@ -211,9 +218,9 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 - Boutons assez grands pour le pouce, aucune action réservée au clavier.
 - Textes dans `src/shared/I18n/`, en anglais et en français. L'anglais sert de secours.
 
-## 13. Décisions à valider
+## 13. Décisions validées
 
-| # | Question | Proposition |
+| # | Question | Décision |
 |---|---|---|
 | D1 | Que fait un joueur qui arrive en pleine partie ? Attendre jusqu'à 10 minutes le ferait partir. | Il joue tout de suite comme **rôdeur**, dehors. Ce rôle existe déjà et ne compte pas à l'aube |
 | D2 | Les clones se connaissent-ils entre eux ? | **Non.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente. La paranoïa touche aussi les clones |

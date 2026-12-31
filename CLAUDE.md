@@ -16,8 +16,8 @@ Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 
 | Phase | État |
 |---|---|
 | 1. Cadrage | Validée |
-| 2. Architecture | En attente de validation |
-| 3. GitHub | À faire |
+| 2. Architecture | Validée |
+| 3. GitHub | En cours |
 | 4. Trello | À faire |
 | 5. Développement | À faire |
 
@@ -43,17 +43,22 @@ Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 
 
 ## Commandes
 
-Disponibles à partir de la phase 3, une fois le squelette du projet créé.
+Les versions des outils sont dans `rokit.toml`. La CI (`.github/workflows/ci.yml`) lance les mêmes contrôles à chaque PR.
 
 ```bash
 lune run scripts/test                  # tests des règles
 stylua --check src tests scripts       # mise en forme
 selene src                             # erreurs courantes
 lune run scripts/build-map             # génère la carte
-rojo build -o build/Remplace.rbxl      # fichier à ouvrir dans Studio
+mkdir -p build && rojo build -o build/Remplace.rbxl   # fichier à ouvrir dans Studio
 ```
 
-Dans la session cloud du 31 décembre 2026, `selene` n'a pas pu télécharger la définition Roblox, sans doute à cause du proxy. La CI fera foi pour `selene` et `luau-lsp`.
+Après une modification de `scripts/build-map.luau`, relancer la commande et commiter `assets/Map.rbxmx` : la CI vérifie que les deux correspondent.
+
+Dans une session cloud :
+
+- `rokit install` échoue. Télécharger les outils un par un depuis leur page GitHub Releases, aux versions de `rokit.toml`.
+- `selene` refuse le certificat du proxy. La CI fait foi pour ce contrôle.
 
 ## Structure
 
