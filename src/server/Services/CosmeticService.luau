@@ -1,14 +1,16 @@
 --!strict
--- Lampe portée par chaque joueur, allumée la nuit. Seule la couleur change d'un joueur à l'autre :
--- même taille et même lumière pour tous, humains et clones.
+-- Lampe portée par chaque joueur, allumée la nuit. Seuls la couleur et le décor changent d'un
+-- joueur à l'autre : même lumière pour tous, humains et clones.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local LampModel = require(ServerScriptService.Server.Services.LampModel)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local RareLamps = require(ServerScriptService.Server.Domain.RareLamps)
 
 local LAMP_NAME = "BeltLamp"
 
@@ -16,10 +18,13 @@ local CosmeticService = {}
 
 local isNight = false
 
-local function getColor(player: Player): Color3
-	local equipped = ProgressionService.getEquipped(player)
+local function getColor(name: string): Color3
+	local rare = RareLamps.find(name)
+	if rare then
+		return Color3.fromHex(rare.color)
+	end
 	for _, cosmetic in Config.cosmetics do
-		if cosmetic.id == equipped then
+		if cosmetic.id == name then
 			return Color3.fromHex(cosmetic.color)
 		end
 	end
@@ -72,9 +77,11 @@ local function update(player: Player)
 	end
 	local lamp = (character:FindFirstChild(LAMP_NAME) or createLamp(character, root)) :: BasePart
 	local light = lamp:FindFirstChildOfClass("PointLight") :: PointLight
-	lamp.Color = getColor(player)
+	local equipped = ProgressionService.getEquipped(player)
+	lamp.Color = getColor(equipped)
 	light.Color = lamp.Color
-	light.Enabled = isNight
+	LampModel.dress(lamp, equipped)
+	LampModel.setLit(lamp, isNight)
 end
 
 local function onPlayerAdded(player: Player)
