@@ -1,5 +1,6 @@
 --!strict
 -- Affiche les corps gelés que le serveur a placés dans le PlayerGui, et les retire avec eux.
+-- Ils apparaissent et disparaissent en fondu, comme s'ils sortaient de la tempête.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +19,26 @@ local function waitForPieces(received: Model, pieceCount: number)
 			local count = #received:GetDescendants()
 			warn(`[Remplacé] Corps incomplet : {count} pièces sur {pieceCount}`)
 			return
+		end
+		task.wait()
+	end
+end
+
+-- `from` et `to` : 0 invisible, 1 normal.
+local function fade(body: Model, from: number, to: number)
+	local frost = body:FindFirstChild("Frost") :: Highlight?
+	local startedAt = os.clock()
+	local progress = 0
+	while progress < 1 and body.Parent do
+		progress = math.min(1, (os.clock() - startedAt) / Config.body.fadeSeconds)
+		local visible = from + (to - from) * progress
+		for _, item in body:GetDescendants() do
+			if item:IsA("BasePart") or item:IsA("Decal") then
+				item.LocalTransparencyModifier = 1 - visible
+			end
+		end
+		if frost then
+			frost.FillTransparency = 1 - (1 - Config.body.frostTransparency) * visible
 		end
 		task.wait()
 	end
@@ -46,6 +67,7 @@ function BodyController.start(onShown: OnShown?)
 		local body = received:Clone() :: Model
 		body.Parent = container
 		shown[received] = body
+		task.spawn(fade, body, 0, 1)
 		if onShown and type(sentAt) == "number" then
 			onShown(body, workspace:GetServerTimeNow() - sentAt)
 		end
@@ -54,8 +76,9 @@ function BodyController.start(onShown: OnShown?)
 	local function hide(received: Instance)
 		local body = shown[received]
 		if body then
-			body:Destroy()
 			shown[received] = nil
+			fade(body, 1, 0)
+			body:Destroy()
 		end
 	end
 

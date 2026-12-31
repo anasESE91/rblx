@@ -65,6 +65,12 @@ local function createFrost(): Highlight
 	return frost
 end
 
+-- Hauteur des pieds, déduite du bloc de glace.
+function FrozenBodyModel.getBottom(body: Model): number
+	local ice = body:FindFirstChild("Ice") :: BasePart
+	return ice.Position.Y - ice.Size.Y / 2 + Config.body.iceMargin / 2
+end
+
 -- Copie le personnage au lieu de recharger l'avatar depuis Roblox : c'est l'apparence exacte
 -- du moment, sans requête web. Le modèle rendu n'est rangé nulle part.
 function FrozenBodyModel.create(character: Model): Model

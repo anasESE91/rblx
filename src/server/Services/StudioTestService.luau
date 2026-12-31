@@ -36,7 +36,7 @@ function StudioTestService.start()
 	NetService.onRequest("StudioFreezeMe", function(player)
 		local character = player.Character
 		if character and character:FindFirstChild("HumanoidRootPart") then
-			InvestigationService.freeze(character)
+			InvestigationService.freeze(character, character:GetPivot(), {})
 		end
 	end)
 	NetService.onRequest("StudioChangeWeather", function()

@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Attack = require(ServerScriptService.Server.Domain.Attack)
 local Config = require(ReplicatedStorage.Shared.Config)
+local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local Isolation = require(ServerScriptService.Server.Domain.Isolation)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
@@ -22,6 +23,8 @@ local random = Random.new()
 local aloneSeconds: { [number]: number } = {}
 -- Heure à partir de laquelle un joueur peut attaquer.
 local readyAt: { [number]: number } = {}
+-- Dernier endroit où chaque joueur était dehors.
+local lastOutside: { [number]: CFrame } = {}
 
 -- Un joueur sans personnage, en train de réapparaître, n'est ni une cible ni un témoin.
 local function getPeople(): { Isolation.Person }
@@ -38,6 +41,9 @@ local function getPeople(): { Isolation.Person }
 					or not SurvivalService.isFireBurning(),
 				isWitness = participant.role ~= "prowler",
 			})
+			if player.Character and not PositionService.isInChalet(player) then
+				lastOutside[participant.userId] = player.Character:GetPivot()
+			end
 		end
 	end
 	return people
@@ -52,10 +58,41 @@ local function setCooldown(player: Player, seconds: number)
 	end
 end
 
-local function replace(userId: number)
+-- Joueurs assez proches pour voir un corps apparaître à côté de la victime.
+local function getWitnesses(victim: Isolation.Person, people: { Isolation.Person }): { Player }
+	local witnesses = {}
+	for _, other in people do
+		local player = Players:GetPlayerByUserId(other.userId)
+		if
+			player
+			and other.userId ~= victim.userId
+			and Isolation.distance(victim, other) <= Config.isolation.witnessDistance
+		then
+			table.insert(witnesses, player)
+		end
+	end
+	return witnesses
+end
+
+-- Le corps reste à l'endroit exact. Seule exception : une victime prise au chalet devant les
+-- autres. Son corps est alors dehors, là où elle est passée en dernier.
+local function leaveBody(player: Player, witnesses: { Player })
+	local character = player.Character
+	if not character or not character:FindFirstChild("HumanoidRootPart") then
+		return
+	end
+	local at = character:GetPivot()
+	if #witnesses > 0 and PositionService.isInChalet(player) then
+		at = lastOutside[player.UserId] or PositionService.getDoorstep()
+	end
+	InvestigationService.freeze(character, at, witnesses)
+end
+
+local function replace(userId: number, witnesses: { Player })
 	local player = Players:GetPlayerByUserId(userId)
 	if player and roster.replace(userId, MatchService.getState().night) then
 		aloneSeconds[userId] = nil
+		leaveBody(player, witnesses)
 		setCooldown(player, Config.attack.firstSeconds)
 	end
 end
@@ -90,8 +127,8 @@ local function tryFreeze(player: Player, targetUserId: number)
 	}
 	if Attack.isAllowed(attempt, Config.attack.reach, Config.isolation.witnessDistance) then
 		setCooldown(player, Config.attack.cooldownSeconds)
-		-- Sans effet sur un clone.
-		replace(targetUserId)
+		-- Sans effet sur un clone. L'attaquant voit le corps apparaître : il sait déjà.
+		replace(targetUserId, {})
 	end
 end
 
@@ -126,8 +163,9 @@ local function updateStorm(elapsed: number)
 		secondsLeft = state.endsAt - workspace:GetServerTimeNow(),
 		elapsed = elapsed,
 	}, random:NextNumber(), Config.storm, Config.isolation)
-	if victim then
-		replace(victim)
+	local victimPerson = if victim then findPerson(people, victim) else nil
+	if victimPerson then
+		replace(victimPerson.userId, getWitnesses(victimPerson, people))
 	end
 end
 
@@ -137,6 +175,7 @@ function ReplacementService.start()
 		table.clear(aloneSeconds)
 		if state.phase == "lobby" then
 			table.clear(readyAt)
+			table.clear(lastOutside)
 		end
 	end)
 
