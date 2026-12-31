@@ -63,16 +63,18 @@ local function needsSaving(session: Session): boolean
 	return #session.pending > 0 or next(session.choices) ~= nil
 end
 
-function ProgressionService.getEquipped(player: Player): string
-	return Progression.getEquipped(getCurrent(player.UserId), Config.cosmetics, settings.levelXp)
-end
-
 -- Objet de la boutique choisi pour cette sorte, ou nil pour le choix gratuit.
-function ProgressionService.getChoice(player: Player, kind: "pose" | "ice"): string?
+function ProgressionService.getChoice(player: Player, kind: "equipped" | "pose" | "ice"): string?
 	local profile = getCurrent(player.UserId)
 	local owned = ShopService.getOwned(player)
 	local choice = if profile then (profile :: any)[kind] else nil
 	return Shop.getChoice(choice, Config.shop.passes, owned)
+end
+
+-- Lampe portée : achetée, ou débloquée par le niveau.
+function ProgressionService.getEquipped(player: Player): string
+	return ProgressionService.getChoice(player, "equipped")
+		or Progression.getEquipped(getCurrent(player.UserId), Config.cosmetics, settings.levelXp)
 end
 
 -- `listener` est appelé quand le profil d'un joueur arrive ou change.

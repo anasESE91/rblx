@@ -16,9 +16,17 @@ local PLAIN_ICE: FrozenIces.Ice = {
 	layers = { { color = Config.body.iceColor, height = 1 } },
 }
 
--- Inutile sur un corps immobile, ou visible à tort : scripts, sons, lumière, bulle
--- d'apparition, objets.
-local REMOVED_CLASSES = { "LuaSourceContainer", "Sound", "ForceField", "BackpackItem", "Light" }
+-- Inutile sur un corps immobile, ou visible à tort : scripts, sons, lumière, flammes, étoiles,
+-- bulle d'apparition, objets.
+local REMOVED_CLASSES = {
+	"LuaSourceContainer",
+	"Sound",
+	"ForceField",
+	"BackpackItem",
+	"Light",
+	"Fire",
+	"ParticleEmitter",
+}
 
 local FrozenBodyModel = {}
 

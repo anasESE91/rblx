@@ -11,13 +11,13 @@ local Shop = require(ServerScriptService.Server.Domain.Shop)
 
 type Session = {
 	owned: Shop.Owned,
-	-- Vérifications en cours, par nom de pass. `true` : un achat vient d'être annoncé.
+	-- Vérifications en cours, par nom de produit. `true` : un achat vient d'être annoncé.
 	checks: { [string]: boolean },
 }
 
 local ShopService = {}
 
-local passes: Shop.Passes = Config.shop.passes
+local products = Shop.listProducts(Config.shop.passes, Config.shop.packs)
 local sessions: { [Player]: Session } = {}
 local listeners: { (player: Player) -> () } = {}
 
@@ -26,15 +26,18 @@ function ShopService.getOwned(player: Player): Shop.Owned
 	return if session then session.owned else {}
 end
 
--- `listener` est appelé quand un joueur reçoit un pass.
+-- `listener` est appelé quand un joueur reçoit un pass ou un pack.
 function ShopService.onChange(listener: (player: Player) -> ())
 	table.insert(listeners, listener)
 end
 
 local function give(player: Player, name: string)
 	local session = sessions[player]
-	if session and not session.owned[name] then
-		session.owned[name] = true
+	local gives = products[name].gives
+	if session and not Shop.hasAll(session.owned, gives) then
+		for _, passName in gives do
+			session.owned[passName] = true
+		end
 		for _, listener in listeners do
 			listener(player)
 		end
@@ -45,7 +48,8 @@ end
 -- dizaine de secondes : avec `isAnnounced`, on redemande au lieu de s'arrêter au premier « non ».
 local function check(player: Player, name: string, isAnnounced: boolean)
 	local session = sessions[player]
-	if not session or session.owned[name] then
+	local product = products[name]
+	if not session or Shop.hasAll(session.owned, product.gives) then
 		return
 	end
 	local checks = session.checks
@@ -57,13 +61,13 @@ local function check(player: Player, name: string, isAnnounced: boolean)
 	local hasAnswer = false
 	for _ = 1, Config.shop.maxTries do
 		local ok, isOwned = pcall(function()
-			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passes[name].passId)
+			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, product.passId)
 		end)
 		hasAnswer = ok
 		if ok and isOwned then
 			give(player, name)
 		end
-		if session.owned[name] or (ok and not checks[name]) then
+		if Shop.hasAll(session.owned, product.gives) or (ok and not checks[name]) then
 			break
 		end
 		task.wait(Config.shop.retrySeconds)
@@ -79,8 +83,8 @@ end
 
 local function onPlayerAdded(player: Player)
 	sessions[player] = { owned = {}, checks = {} }
-	for name, pass in passes do
-		if pass.passId ~= 0 then
+	for name, product in products do
+		if product.passId ~= 0 then
 			task.spawn(check, player, name, false)
 		end
 	end
@@ -88,7 +92,7 @@ end
 
 -- Pour tester dans Studio sans acheter.
 function ShopService.giveAll(player: Player)
-	for name in passes do
+	for name in products do
 		give(player, name)
 	end
 end
@@ -104,7 +108,7 @@ function ShopService.start()
 	-- C'est l'appareil du joueur qui annonce la fin d'un achat : un tricheur peut l'inventer.
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(
 		function(player: any, passId, wasPurchased)
-			local name = Shop.findPass(passes, passId)
+			local name = Shop.findProduct(products, passId)
 			if wasPurchased and name then
 				check(player, name, true)
 			end

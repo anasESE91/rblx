@@ -10,19 +10,42 @@ export type Pass = {
 	items: { string },
 }
 export type Passes = { [string]: Pass }
--- Noms des passes d'un joueur.
+export type Packs = { [string]: { passId: number, passes: { string } } }
+export type Products = { [string]: { passId: number, gives: { string } } }
+-- Noms des passes d'un joueur. Un pack n'y est pas : seulement les passes qu'il donne.
 export type Owned = { [string]: boolean }
 
 local Shop = {}
 
--- Nom du pass qui a ce numéro sur Roblox.
-function Shop.findPass(passes: Passes, passId: number): string?
+-- Tout ce qui s'achète : chaque pass, et chaque pack avec les passes qu'il donne.
+function Shop.listProducts(passes: Passes, packs: Packs): Products
+	local products: Products = {}
 	for name, pass in passes do
-		if pass.passId ~= 0 and pass.passId == passId then
+		products[name] = { passId = pass.passId, gives = { name } }
+	end
+	for name, pack in packs do
+		products[name] = { passId = pack.passId, gives = pack.passes }
+	end
+	return products
+end
+
+-- Nom du produit qui a ce numéro sur Roblox.
+function Shop.findProduct(products: Products, passId: number): string?
+	for name, product in products do
+		if product.passId ~= 0 and product.passId == passId then
 			return name
 		end
 	end
 	return nil
+end
+
+function Shop.hasAll(owned: Owned, passNames: { string }): boolean
+	for _, name in passNames do
+		if not owned[name] then
+			return false
+		end
+	end
+	return true
 end
 
 -- Sorte d'un objet payant si le joueur a son pass, sinon nil.

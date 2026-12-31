@@ -1,5 +1,5 @@
 --!strict
--- Boutique, au salon seulement : la pose et la glace du corps gelé du joueur. Un onglet par pass.
+-- Boutique, au salon seulement : pose et glace du corps gelé, lampe, et le pack qui donne tout.
 -- Le prix s'affiche dans la fenêtre d'achat de Roblox, car il change selon les pays.
 
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -27,8 +27,53 @@ type Shelf = {
 
 local ShopScreen = {}
 
--- Trois objets, puis le choix gratuit, « Acheter » et « Fermer » : deux lignes de trois.
-local function createShelf(area: Frame, shelf: Shelf, onClose: () -> ())
+local function hasPass(profile: Net.ProfileView, name: string): boolean
+	return table.find(profile.passes, name) ~= nil
+end
+
+local function addButton(area: Frame, order: number): TextButton
+	local button = Theme.createButton(UDim2.new(), UDim2.new(), Vector2.zero)
+	button.LayoutOrder = order
+	button.TextSize = 16
+	button.Parent = area
+	return button
+end
+
+local function addBuyButton(
+	area: Frame,
+	order: number,
+	passId: number,
+	label: string,
+	checkOwned: (profile: Net.ProfileView) -> boolean
+)
+	local texts = TextController.get()
+	local button = addButton(area, order)
+	local isOwned = false
+	button.Activated:Connect(function()
+		if not isOwned and passId ~= 0 then
+			MarketplaceService:PromptGamePassPurchase(Players.LocalPlayer, passId)
+		end
+	end)
+	-- Le serveur vérifie l'achat auprès de Roblox, ce qui peut prendre une dizaine de secondes.
+	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(_, boughtId, wasPurchased)
+		if wasPurchased and boughtId == passId and not isOwned then
+			button.Text = texts.shopChecking
+		end
+	end)
+	ProfileController.onChange(function(profile)
+		isOwned = checkOwned(profile)
+		button.Text = if isOwned
+			then texts.shopOwned
+			elseif passId ~= 0 then label
+			else texts.shopSoon
+		button.BackgroundColor3 = if not isOwned and passId ~= 0
+			then Theme.colors.fire
+			else Theme.colors.panel
+	end)
+end
+
+-- Trois objets, puis un choix gratuit, « Acheter » et la place de « Fermer ».
+local function fillShelf(area: Frame, shelf: Shelf)
 	local texts = TextController.get()
 	local names: { [string]: string } = {
 		statue = texts.poseStatue,
@@ -39,82 +84,74 @@ local function createShelf(area: Frame, shelf: Shelf, onClose: () -> ())
 		rainbow = texts.iceRainbow,
 		watermelon = texts.iceWatermelon,
 		plain = texts.icePlain,
+		flame = texts.lampFlame,
+		stars = texts.lampStars,
+		pumpkin = texts.lampPumpkin,
+		amber = texts.lampAmber,
 	}
 	local pass = Config.shop.passes[shelf.passName]
-	local isOwned = false
-
-	local function addButton(order: number): TextButton
-		local button = Theme.createButton(UDim2.new(), UDim2.new(), Vector2.zero)
-		button.LayoutOrder = order
-		button.TextSize = 16
-		button.Parent = area
-		return button
-	end
-
-	local updaters: { (chosen: string) -> () } = {}
 	local choices = table.clone(pass.items)
 	table.insert(choices, shelf.freeId)
 	for index, id in choices do
-		local button = addButton(index)
+		local button = addButton(area, index)
 		button.Name = id
-		local function isAllowed(): boolean
-			return isOwned or id == shelf.freeId
-		end
+		local isAllowed = false
 		button.Activated:Connect(function()
-			if isAllowed() then
+			if isAllowed then
 				NetController.request("EquipCosmetic", id)
 			end
 		end)
-		table.insert(updaters, function(chosen)
-			local isChosen = chosen == id
+		ProfileController.onChange(function(profile)
+			isAllowed = id == shelf.freeId or hasPass(profile, shelf.passName)
+			local isChosen = id == (shelf.getChoice(profile) or shelf.freeId)
 			local status = if isChosen
 				then texts.lampChosen
-				elseif isAllowed() then texts.lampChoose
+				elseif isAllowed then texts.lampChoose
 				else texts.shopLocked
 			button.Text = `{names[id] or id}\n{status}`
 			button.BackgroundColor3 = if isChosen
 				then Theme.colors.active
-				elseif isAllowed() then Theme.colors.action
+				elseif isAllowed then Theme.colors.action
 				else Theme.colors.panel
 		end)
 	end
+	addBuyButton(area, #choices + 1, pass.passId, texts.shopBuy, function(profile)
+		return hasPass(profile, shelf.passName)
+	end)
+end
 
-	local buyButton = addButton(#choices + 1)
-	buyButton.Activated:Connect(function()
-		if not isOwned and pass.passId ~= 0 then
-			MarketplaceService:PromptGamePassPurchase(Players.LocalPlayer, pass.passId)
+-- Ce que contient le pack. Toucher une case ouvre son onglet.
+local function fillPack(area: Frame, showShelf: (index: number) -> ())
+	local texts = TextController.get()
+	local names: { [string]: string } =
+		{ poses = texts.packPoses, ices = texts.packIces, lamps = texts.packLamps }
+	local pack = Config.shop.packs.winter
+	for index, passName in pack.passes do
+		local button = addButton(area, index)
+		button.Activated:Connect(function()
+			showShelf(index)
+		end)
+		ProfileController.onChange(function(profile)
+			local status = if hasPass(profile, passName)
+				then texts.packOwned
+				else texts.packIncluded
+			button.Text = `{names[passName] or passName}\n{status}`
+		end)
+	end
+	addBuyButton(area, #pack.passes + 1, pack.passId, texts.shopBuyPack, function(profile)
+		for _, passName in pack.passes do
+			if not hasPass(profile, passName) then
+				return false
+			end
 		end
-	end)
-	local closeButton = addButton(#choices + 2)
-	closeButton.Text = texts.close
-	closeButton.Activated:Connect(function()
-		onClose()
-	end)
-
-	-- Le serveur vérifie l'achat auprès de Roblox, ce qui peut prendre une dizaine de secondes.
-	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(_, passId, wasPurchased)
-		if wasPurchased and passId == pass.passId and not isOwned then
-			buyButton.Text = texts.shopChecking
-		end
-	end)
-	ProfileController.onChange(function(profile)
-		isOwned = table.find(profile.passes, shelf.passName) ~= nil
-		buyButton.Text = if isOwned
-			then texts.shopOwned
-			elseif pass.passId ~= 0 then texts.shopBuy
-			else texts.shopSoon
-		buyButton.BackgroundColor3 = if not isOwned and pass.passId ~= 0
-			then Theme.colors.fire
-			else Theme.colors.panel
-		for _, refresh in updaters do
-			refresh(shelf.getChoice(profile) or shelf.freeId)
-		end
+		return true
 	end)
 end
 
 -- Renvoie la fonction à appeler à chaque changement de phase.
 function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 	local texts = TextController.get()
+	-- Dans l'ordre des passes du pack.
 	local shelves: { Shelf } = {
 		{
 			passName = "poses",
@@ -130,6 +167,14 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 			freeId = Config.shop.free.ice,
 			getChoice = function(profile)
 				return profile.ice
+			end,
+		},
+		{
+			passName = "lamps",
+			title = texts.shopLamps,
+			freeId = Config.cosmetics[1].id,
+			getChoice = function(profile)
+				return profile.equipped
 			end,
 		},
 	}
@@ -149,12 +194,10 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 	openButton.Parent = screen
 	local panel = Theme.createPanel("ShopPanel")
 	panel.Parent = screen
-	local function close()
-		panel.Visible = false
-	end
 
 	local areas: { Frame } = {}
 	local tabs: { TextButton } = {}
+	local tabCount = #shelves + 1
 	local function showShelf(chosen: number)
 		for index, area in areas do
 			area.Visible = index == chosen
@@ -163,22 +206,33 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 				else Theme.colors.panel
 		end
 	end
-	for index, shelf in shelves do
+	local function addTab(index: number, title: string): Frame
 		local tab = Theme.createButton(
-			UDim2.new(1 / #shelves, -GAP * 2, 0, TAB_HEIGHT),
-			UDim2.new((index - 1) / #shelves, GAP, 0, GAP),
+			UDim2.new(1 / tabCount, -GAP * 2, 0, TAB_HEIGHT),
+			UDim2.new((index - 1) / tabCount, GAP, 0, GAP),
 			Vector2.zero
 		)
-		tab.TextSize = 16
-		tab.Text = shelf.title
+		tab.TextSize = 15
+		tab.Text = title
 		tab.Parent = panel
 		tab.Activated:Connect(function()
 			showShelf(index)
 		end)
 		tabs[index] = tab
-		areas[index] = Theme.createGrid(panel, TAB_HEIGHT + GAP * 2, CELL_HEIGHT)
-		createShelf(areas[index], shelf, close)
+		local area = Theme.createGrid(panel, TAB_HEIGHT + GAP * 2, CELL_HEIGHT)
+		areas[index] = area
+		-- « Fermer » vient toujours en dernier.
+		local closeButton = addButton(area, 100)
+		closeButton.Text = texts.close
+		closeButton.Activated:Connect(function()
+			panel.Visible = false
+		end)
+		return area
 	end
+	for index, shelf in shelves do
+		fillShelf(addTab(index, shelf.title), shelf)
+	end
+	fillPack(addTab(tabCount, texts.shopPack), showShelf)
 	showShelf(1)
 
 	openButton.Activated:Connect(function()
@@ -191,7 +245,7 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 	return function(phase)
 		screen.Enabled = phase == "lobby"
 		if phase ~= "lobby" then
-			close()
+			panel.Visible = false
 		end
 	end
 end

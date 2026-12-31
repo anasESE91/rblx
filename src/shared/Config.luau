@@ -6,8 +6,14 @@
 local passes: { [string]: { passId: number, kind: string, items: { string } } } = {
 	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
 	ices = { passId = 0, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
+	lamps = { passId = 0, kind = "equipped", items = { "flame", "stars", "pumpkin" } },
 }
--- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, et la glace normale.
+-- Un pack est un pass de plus, qui donne tous ceux de sa liste.
+local packs: { [string]: { passId: number, passes: { string } } } = {
+	winter = { passId = 0, passes = { "poses", "ices", "lamps" } },
+}
+-- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, et la glace normale. Pour les
+-- lampes, ce sont celles de `cosmetics`.
 local free: { [string]: string } = { pose = "random", ice = "plain" }
 
 local Config = {
@@ -118,6 +124,7 @@ local Config = {
 	},
 	shop = {
 		passes = passes,
+		packs = packs,
 		free = free,
 		-- Vérification d'un pass : essais quand Roblox ne répond pas ou n'a pas encore enregistré
 		-- l'achat, et temps entre deux.
