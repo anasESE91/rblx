@@ -16,6 +16,12 @@ local Config = {
 		daySeconds = 60,
 		resultSeconds = 25,
 	},
+	-- Demandes des joueurs, comptées par joueur et par type de message.
+	requests = {
+		maxPerWindow = 10,
+		windowSeconds = 5,
+		maxTextLength = 32,
+	},
 	-- Corps gelés. Distances en studs.
 	body = {
 		-- Deux seuils pour qu'un corps ne clignote pas quand un joueur reste à la limite.

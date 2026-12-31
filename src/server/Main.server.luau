@@ -6,8 +6,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
+local NetService = require(ServerScriptService.Server.Services.NetService)
 local StudioTestService = require(ServerScriptService.Server.Services.StudioTestService)
 
+NetService.start()
 InvestigationService.start()
 StudioTestService.start()
 
