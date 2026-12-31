@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local WeatherService = require(ServerScriptService.Server.Services.WeatherService)
 
 local StudioTestService = {}
 
@@ -36,6 +37,9 @@ function StudioTestService.start()
 		if character and character:FindFirstChild("HumanoidRootPart") then
 			InvestigationService.freeze(character)
 		end
+	end)
+	NetService.onRequest("StudioChangeWeather", function()
+		WeatherService.set(if WeatherService.get() == "night" then "day" else "night")
 	end)
 	task.spawn(reportDoors)
 end

@@ -16,6 +16,14 @@ local Config = {
 		daySeconds = 60,
 		resultSeconds = 25,
 	},
+	-- Distances en studs. La nuit, le brouillard cache l'apparition des corps gelés.
+	weather = {
+		transitionSeconds = 8,
+		nightViewDistance = 35,
+		dayViewDistance = 140,
+		-- La lumière du chalet s'affiche au-delà de cette distance.
+		beaconFrom = 30,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

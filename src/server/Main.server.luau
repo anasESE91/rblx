@@ -8,8 +8,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local StudioTestService = require(ServerScriptService.Server.Services.StudioTestService)
+local WeatherService = require(ServerScriptService.Server.Services.WeatherService)
 
 NetService.start()
+WeatherService.set("day")
 InvestigationService.start()
 StudioTestService.start()
 

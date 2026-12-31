@@ -8,6 +8,7 @@ export type RequestName =
 	| "CastVote"
 	| "EquipCosmetic"
 	| "StudioFreezeMe"
+	| "StudioChangeWeather"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged"
@@ -26,6 +27,7 @@ local requests: { [string]: { string } } = {
 -- Créées seulement dans Studio.
 local studioRequests: { [string]: { string } } = {
 	StudioFreezeMe = {},
+	StudioChangeWeather = {},
 }
 
 return {

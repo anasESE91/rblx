@@ -15,4 +15,11 @@ return {
 			+ match.resultSeconds
 		assert(total >= 540 and total <= 660, `durée totale : {total} s`)
 	end,
+
+	["la nuit cache l'apparition des corps gelés"] = function()
+		local weather = Config.weather
+		assert(weather.nightViewDistance <= 35, "on voit trop loin la nuit")
+		assert(Config.body.showWithin >= weather.nightViewDistance * 0.9, "un corps surgirait")
+		assert(weather.dayViewDistance > weather.nightViewDistance)
+	end,
 }
