@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1, choix de jeu validés, en attente de validation finale
+- **Version** : 1.1, budget ajouté, en attente de validation finale
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage
 
@@ -23,6 +23,7 @@ Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est ge
 
 - **Principale** : groupes de 2 à 5 amis, 9 à 17 ans, qui aiment l'horreur légère et les jeux d'imposteur.
 - **Secondaire** : joueurs seuls qui rejoignent un serveur public.
+- **Au lancement** : surtout des joueurs de 16 ans et plus. Roblox n'ouvre un jeu aux 9-15 ans qu'après une évaluation avec de vrais joueurs. Le jeu doit donc plaire aussi aux plus âgés.
 - **Appareils** : téléphone d'abord, puis PC et console.
 - **Classification visée** : accessible dès 9 ans. Pas de sang : les victimes sont prises dans la glace.
 - **Langues** : anglais et français dès le MVP. Aucun texte n'est écrit en dur dans le code.
@@ -100,7 +101,7 @@ Ces idées iront dans la liste Backlog avec le label « plus tard ».
 | Règles trop compliquées pour les plus jeunes | Moyenne | Un seul objectif affiché à la fois, test avec de vrais joueurs |
 | Rester groupé devient la stratégie parfaite | Moyenne | Tâches simultanées et éloignées, le feu punit l'inaction |
 | Le concept est copié rapidement | Moyenne | Sortir vite un MVP soigné, puis mettre à jour souvent |
-| Accès aux moins de 16 ans refusé ou retardé, alors que c'est le cœur de la cible | Forte | Vérifier l'éligibilité du compte avant de développer. Il faut aussi un abonnement Roblox Plus ou Premium, ou des frais de publication **[À confirmer : budget]** |
+| Accès aux moins de 16 ans refusé ou retardé, alors que c'est le cœur de la cible | Forte | Vérifier l'éligibilité du compte avant de développer, prévoir les frais de publication (section 11) et réussir d'abord le lancement auprès des 16 ans et plus |
 
 ## 10. Comment on saura si ça marche
 
@@ -116,12 +117,31 @@ Ces deux seuils sont des repères de départ, pas des statistiques Roblox. Dix p
 
 Si le test échoue, on change les règles avant d'écrire plus de code.
 
-## 11. Sources
+## 11. Budget
+
+| Poste | Quand | Coût estimé |
+|---|---|---|
+| Roblox Studio, dépôt GitHub public, CI, Trello | Pendant le développement | 0 € |
+| Frais de publication pour les moins de 16 ans : 1 000 Robux par jeu | À la sortie | Environ 12 à 15 € |
+| Publicité Roblox, facultative | Après des tests réussis | Environ 35 €, soit 5 $ par jour pendant 7 jours |
+
+**Minimum : environ 15 €. Confortable : environ 50 €.** **[À confirmer]**
+
+- Les frais de 1 000 Robux sont annoncés comme remboursables, en Robux, environ 3 mois plus tard, sauf si le jeu est sanctionné par la modération.
+- L'autre option est l'abonnement Roblox Plus (4,99 $ par mois), à garder au moins 2 mois de suite avant de publier. Les frais uniques sont plus simples.
+- Publier seulement pour les 16 ans et plus est gratuit.
+- Les prix en euros viennent de sites externes : vérifier le montant affiché par Roblox avant de payer.
+
+## 12. Sources
 
 - [Deceive sur Roblox](https://www.roblox.com/games/107432910600267/Deceive)
 - Statistiques de Deceive : [Rival Ducks](https://rivalducks.com/apps/radar/games/10765739841-deceive), [Routility](https://routility.io/games/10765739841), [Bloxarchive](https://bloxarchive.com/deceive-codes)
 - [Vérification d'âge pour le chat](https://about.roblox.com/newsroom/2025/11/roblox-requires-age-checks-limits-minor-and-adult-chat)
 - [Publication pour les moins de 16 ans](https://create.roblox.com/docs/production/publishing/kids-and-select)
+- [Frais de publication, annonce Roblox](https://devforum.roblox.com/t/alternate-publishing-requirements-for-roblox-kids-and-select/4630944)
+- [Prix de Roblox Plus](https://about.roblox.com/newsroom/2026/04/introducing-roblox-plus-subscription)
+- [Budget minimum des publicités](https://create.roblox.com/docs/cloud/guides/advertising)
+- Prix des Robux en euros : [CoinGate](https://coingate.com/fr/gift-cards/articles/article/robux-prices-how-much-is-robux-in-dollars-euros-and-more), [Rewardly](https://rewardly.gg/blog/roblox-plus-worth-it)
 - [Signaux de recommandation Roblox](https://create.roblox.com/docs/discovery)
 
 Ces pages ont été consultées à travers des résultats de recherche, pas lues en entier.
