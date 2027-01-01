@@ -244,6 +244,8 @@ Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà
 
 Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
+Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur qui les voit, et rien n'est envoyé. Un humain et un clone en voient autant. Elles ne montrent que des membres noirs : ni nom, ni couleur, ni tenue, donc aucune fausse preuve contre quelqu'un. Le contour rouge imite un rôdeur, dont le rôle est déjà public.
+
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 
 **Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Une clé par joueur permet de tout effacer sur demande.
@@ -307,6 +309,7 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 **À vérifier :**
 
+- les silhouettes de la carte 53 : leur contour (`Highlight`) doit se voir à travers le brouillard, d'après [un message du forum de Roblox](https://devforum.roblox.com/t/outline-effect-through-fog/1811462) et non la documentation ;
 - les `require("./...")` dans Studio ;
 - les poses des corps gelés, sur les personnages récents de Roblox (`AnimationConstraint`) comme sur les anciens (`Motor6D`) ;
 - le temps d'affichage du corps, avec le panneau de test, puis sur un vrai téléphone (carte 26).

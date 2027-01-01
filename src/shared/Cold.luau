@@ -21,12 +21,14 @@ export type Situation = {
 
 local Cold = {}
 
+-- Dehors la nuit, sans personne à portée de vue.
+function Cold.isAlone(situation: Situation): boolean
+	return situation.phase == "night" and not situation.isSheltered and situation.witnessCount == 0
+end
+
 -- La tempête ne prend que les humains : un clone et un rôdeur n'ont pas froid.
 function Cold.isFelt(situation: Situation): boolean
-	return situation.phase == "night"
-		and situation.role == "human"
-		and not situation.isSheltered
-		and situation.witnessCount == 0
+	return situation.role == "human" and Cold.isAlone(situation)
 end
 
 -- Nouveau temps passé seul, entre 0 et `fullSeconds`.

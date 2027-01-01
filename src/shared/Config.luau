@@ -220,9 +220,45 @@ local Config = {
 		-- Marge autour du corps visé, en studs : on voit mal dans la tempête.
 		clickRadius = 3.5,
 	},
-	-- Temps entre deux contrôles de la porte du chalet, interdite aux rôdeurs.
 	prowlers = {
+		-- Temps entre deux contrôles de la porte du chalet, interdite aux rôdeurs.
 		checkSeconds = 0.2,
+		skinColor = "10121a",
+		skinTransparency = 0.2,
+		-- Contour rouge.
+		look = { outline = "ff3c32", outlineTransparency = 0 },
+	},
+	-- Silhouettes qu'un joueur seul croit voir la nuit, sur son écran seulement. Distances en studs.
+	silhouettes = {
+		-- Temps passé seul avant la suivante, tiré au sort entre les deux.
+		waitShortest = 12,
+		waitLongest = 28,
+		stayShortest = 3,
+		stayLongest = 6,
+		fadeInSeconds = 1.2,
+		fadeOutSeconds = 0.5,
+		-- Distance à la caméra : au bord du brouillard, qui finit à `weather.nightViewDistance`.
+		nearest = 28,
+		farthest = 32,
+		-- Jamais plus près du joueur, même quand la caméra est loin derrière lui.
+		keepAway = 14,
+		-- Elle a disparu quand le joueur s'en est approché d'autant.
+		approachStuds = 6,
+		-- Écart avec le centre de la vue : 0 au milieu, 1 au bord de l'écran.
+		sideFrom = 0.2,
+		sideTo = 0.7,
+		-- Largeur et hauteur libres autour d'elle.
+		clearWidth = 4,
+		clearHeight = 6,
+		-- Places essayées à la suite, puis attente si un arbre les cachait toutes.
+		tries = 10,
+		retrySeconds = 1,
+		checkSeconds = 0.25,
+		-- Contour pâle. S'il y a un vrai rôdeur dehors, elle lui ressemble une fois sur deux.
+		look = { outline = "8ca5d2", outlineTransparency = 0.55 },
+		prowlerShare = 0.5,
+		-- Tête un peu penchée, en degrés.
+		headTilt = 10,
 	},
 	-- Durée d'affichage du résultat du vote.
 	vote = {

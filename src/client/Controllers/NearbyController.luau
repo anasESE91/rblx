@@ -24,6 +24,16 @@ local function isProwler(player: Player): boolean
 	return character ~= nil and character:FindFirstChild("ProwlerLook") ~= nil
 end
 
+-- Un autre joueur est rôdeur. Tout le monde le sait : son apparence est publique.
+function NearbyController.hasProwler(): boolean
+	for _, player in Players:GetPlayers() do
+		if player ~= Players.LocalPlayer and isProwler(player) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Joueurs qui protègent celui de cet appareil. nil s'il n'a pas de personnage.
 function NearbyController.listWitnesses(): { Neighbor }?
 	local here = NearbyController.getPosition(Players.LocalPlayer)

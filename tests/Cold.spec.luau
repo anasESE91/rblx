@@ -26,6 +26,16 @@ return {
 		assert(not felt({ role = "prowler" }))
 	end,
 
+	["un clone et un rôdeur peuvent être seuls, sans avoir froid"] = function()
+		for _, role in { "human", "clone", "prowler" } do
+			local situation: any =
+				{ phase = "night", role = role, isSheltered = false, witnessCount = 0 }
+			assert(Cold.isAlone(situation), role)
+			situation.witnessCount = 1
+			assert(not Cold.isAlone(situation), role)
+		end
+	end,
+
 	["le froid est au plus fort quand la tempête peut frapper, pas avant"] = function()
 		local function levelAfter(seconds: number)
 			local alone = 0
