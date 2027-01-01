@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
@@ -29,18 +30,30 @@ local function getShirt(player: Player): Color3
 	return Color3.fromHex(Config.outfit.shirts[shirts[player]])
 end
 
+-- Un rôdeur n'a pas de tenue : ils se ressemblent tous.
+local function isProwler(player: Player): boolean
+	local participant = MatchService.roster.get(player.UserId)
+	return participant ~= nil and participant.role == "prowler"
+end
+
 local function dress(player: Player, character: Model)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if not humanoid then
+	if not humanoid or isProwler(player) then
 		return
 	end
 	OutfitModel.simplifyBody(humanoid)
-	-- Pendant l'attente, le joueur a pu partir, réapparaître ou être exilé. Un rôdeur n'a pas de
-	-- tenue : ils se ressemblent tous.
-	local participant = MatchService.roster.get(player.UserId)
-	if player.Character == character and not (participant and participant.role == "prowler") then
-		OutfitModel.dress(character, Outfits.lumberjack, getShirt(player))
+	-- Pendant l'attente, le joueur a pu partir ou réapparaître.
+	if player.Character ~= character then
+		return
 	end
+	if isProwler(player) then
+		-- Exilé pendant l'attente : Roblox vient de lui rendre les vêtements de son avatar. Un
+		-- nouveau personnage reprend l'apparence de rôdeur.
+		player:LoadCharacterAsync()
+		return
+	end
+	OutfitModel.dress(character, Outfits.lumberjack, getShirt(player))
+	CosmeticService.replaceLamp(player)
 end
 
 local function onPlayerAdded(player: Player)

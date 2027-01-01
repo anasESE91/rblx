@@ -84,6 +84,14 @@ local function update(player: Player)
 	LampModel.setLit(lamp, isNight)
 end
 
+-- À appeler quand la taille du corps a changé : la lampe revient contre la hanche.
+function CosmeticService.replaceLamp(player: Player)
+	if player.Character then
+		CosmeticService.removeLamp(player.Character)
+		update(player)
+	end
+end
+
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character)
 		character:WaitForChild("HumanoidRootPart", 5)
