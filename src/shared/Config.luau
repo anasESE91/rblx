@@ -71,6 +71,47 @@ local Config = {
 		min = 4,
 		max = 8,
 	},
+	-- Robots qui complètent une partie à moins de `players.min` joueurs.
+	bots = {
+		-- Nombre de participants, joueurs compris.
+		fillTo = 6,
+		-- Points de fin de partie par rapport à une partie entre joueurs.
+		xpFactor = 0.5,
+		-- Niveau du feu au-dessus duquel ils se reposent, et en dessous duquel ils repartent.
+		restAbove = 65,
+		workBelow = 45,
+		-- Ils choisissent un tas de bois parmi les plus proches.
+		pileChoices = 4,
+		-- Distance à laquelle ils voient les gens, à peu près comme un joueur dans la tempête.
+		sightDistance = 60,
+		-- Part des prudents, qui rentrent après ce temps passé seuls dehors. Ils restent au chaud
+		-- pendant `calmSeconds`.
+		carefulShare = 0.5,
+		nervousSeconds = 6,
+		calmSeconds = 10,
+		-- Chances de reconnaître un corps gelé, et de s'abstenir sans soupçon.
+		noticeShare = 0.6,
+		abstainShare = 0.75,
+		-- Pause après une bûche rapportée, entre les deux.
+		pauseShortest = 2,
+		pauseLongest = 9,
+		-- Temps avant d'aller réparer, pour laisser faire les joueurs.
+		repairAfter = 8,
+		-- Hésitation avant de geler quelqu'un, entre les deux.
+		hesitateShortest = 0.6,
+		hesitateLongest = 2.5,
+		-- Moment du vote, en secondes après le début du jour.
+		voteEarliest = 12,
+		voteLatest = 48,
+		-- Distance à laquelle ils peuvent agir sur un objet.
+		reach = 7,
+		-- Temps entre deux décisions, et entre deux pas.
+		thinkSeconds = 0.5,
+		walkSeconds = 0.15,
+		-- Chemins : côté d'un carré, et largeur laissée autour d'un obstacle.
+		cellSize = 2,
+		margin = 1.6,
+	},
 	-- Durées en secondes.
 	match = {
 		nights = 3,

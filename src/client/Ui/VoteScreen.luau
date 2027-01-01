@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bots = require(ReplicatedStorage.Shared.Bots)
 local ChaletController = require(script.Parent.Parent.Controllers.ChaletController)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -25,14 +26,25 @@ local function createCard(candidate: Net.Candidate, order: number): TextButton
 	card.Text = ""
 	card.LayoutOrder = order
 
-	local portrait = Instance.new("ImageLabel")
-	portrait.Name = "Portrait"
-	portrait.Size = UDim2.fromOffset(50, 50)
-	portrait.Position = UDim2.new(0.5, 0, 0, 4)
-	portrait.AnchorPoint = TOP
-	portrait.BackgroundTransparency = 1
-	portrait.Image = `rbxthumb://type=AvatarHeadShot&id={candidate.userId}&w=150&h=150`
-	portrait.Parent = card
+	local size, position = UDim2.fromOffset(50, 50), UDim2.new(0.5, 0, 0, 4)
+	if Bots.isBotId(candidate.userId) then
+		-- Un robot n'a pas de compte Roblox, donc pas de photo.
+		local face = Theme.createLabel(size, position, TOP)
+		face.Name = "Portrait"
+		face.BackgroundTransparency = 1
+		face.Text = "🤖"
+		face.TextSize = 36
+		face.Parent = card
+	else
+		local portrait = Instance.new("ImageLabel")
+		portrait.Name = "Portrait"
+		portrait.Size = size
+		portrait.Position = position
+		portrait.AnchorPoint = TOP
+		portrait.BackgroundTransparency = 1
+		portrait.Image = `rbxthumb://type=AvatarHeadShot&id={candidate.userId}&w=150&h=150`
+		portrait.Parent = card
+	end
 
 	local name = Theme.createLabel(UDim2.new(1, -6, 0, 20), UDim2.new(0.5, 0, 1, -4), BOTTOM)
 	name.BackgroundTransparency = 1

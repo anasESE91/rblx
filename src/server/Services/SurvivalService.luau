@@ -10,10 +10,13 @@ local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 local WoodService = require(ServerScriptService.Server.Services.WoodService)
+
+type Person = PeopleService.Person
 
 local LOG_THICKNESS = 1.1
 -- Bûches sur le dos, par rapport à son milieu : deux l'une sur l'autre, puis une dans leur creux.
@@ -44,8 +47,8 @@ local isBroken = false
 local nightStart: number? = nil
 local breakdownAt = 0
 local isRepaired = false
--- Joueurs au générateur pendant une panne, et depuis quand.
-local arrivals: { [Player]: number } = {}
+-- Ceux qui sont au générateur pendant une panne, et depuis quand.
+local arrivals: { [Person]: number } = {}
 
 local function setFire(level: number)
 	fireLevel = level
@@ -89,7 +92,7 @@ local function updateGenerator()
 end
 
 -- Les bûches portées sont visibles par tous, sur le dos du joueur.
-local function getCarriedLogs(player: Player): { Instance }
+local function getCarriedLogs(player: Person): { Instance }
 	local logs: { Instance } = {}
 	if player.Character then
 		for _, item in player.Character:GetChildren() do
@@ -101,7 +104,7 @@ local function getCarriedLogs(player: Player): { Instance }
 	return logs
 end
 
-local function carryLog(player: Player, place: Vector3)
+local function carryLog(player: Person, place: Vector3)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not character or not root or not root:IsA("BasePart") then
@@ -125,70 +128,81 @@ local function carryLog(player: Player, place: Vector3)
 	log.Parent = character
 end
 
-local function dropLogs(player: Player)
+local function dropLogs(player: Person)
 	for _, log in getCarriedLogs(player) do
 		log:Destroy()
 	end
 end
 
 -- Un rôdeur ne s'occupe pas du chalet.
-local function canWork(player: Player, target: BasePart): boolean
+local function canWork(player: Person, target: BasePart): boolean
 	local participant = MatchService.roster.get(player.UserId)
 	return participant ~= nil
 		and participant.role ~= "prowler"
 		and PositionService.isNear(player, target.Position, Config.tasks.reach)
 end
 
-local function takeWood(player: Player, pile: BasePart): boolean
-	local count = #getCarriedLogs(player)
-	local limit = OutfitPerks.getLogLimit(player, ShopService.hasPerk(player, "strongArms"))
-	if MatchService.getPhase() ~= "night" or not canWork(player, pile) or count >= limit then
+-- Un robot n'a ni bonus ni avantage de tenue.
+local function takeWood(person: Person, pile: BasePart): boolean
+	local count = #getCarriedLogs(person)
+	local player = PeopleService.asPlayer(person)
+	local limit = if player
+		then OutfitPerks.getLogLimit(player, ShopService.hasPerk(player, "strongArms"))
+		else Config.wood.carried
+	if MatchService.getPhase() ~= "night" or not canWork(person, pile) or count >= limit then
 		return false
 	end
-	carryLog(player, LOG_PLACES[math.min(count + 1, #LOG_PLACES)])
+	carryLog(person, LOG_PLACES[math.min(count + 1, #LOG_PLACES)])
 	return true
 end
 
-local function connectFire()
-	local prompt = firePoint:WaitForChild("FeedFire") :: ProximityPrompt
-	prompt.Triggered:Connect(function(player)
-		-- Le jour aussi : une bûche rapportée juste après l'aube n'est pas perdue.
-		local phase = MatchService.getPhase()
-		local count = #getCarriedLogs(player)
-		if (phase == "night" or phase == "day") and canWork(player, firePoint) and count > 0 then
-			dropLogs(player)
-			local factor = OutfitPerks.get(player).logFactor or 1
-			setFire(Fire.addLogs(fireLevel, count, factor, Config.fire))
-		end
-	end)
+function SurvivalService.isCarrying(person: Person): boolean
+	return #getCarriedLogs(person) > 0
+end
+
+function SurvivalService.feedFire(person: Person)
+	-- Le jour aussi : une bûche rapportée juste après l'aube n'est pas perdue.
+	local phase = MatchService.getPhase()
+	local count = #getCarriedLogs(person)
+	if (phase == "night" or phase == "day") and canWork(person, firePoint) and count > 0 then
+		dropLogs(person)
+		local player = PeopleService.asPlayer(person)
+		local factor = if player then OutfitPerks.get(player).logFactor or 1 else 1
+		setFire(Fire.addLogs(fireLevel, count, factor, Config.fire))
+	end
 end
 
 local function updateArrivals()
 	local now = os.clock()
-	local present: { [Player]: number } = {}
+	local present: { [Person]: number } = {}
 	if isBroken then
-		for _, player in Players:GetPlayers() do
-			if canWork(player, engine) then
-				present[player] = arrivals[player] or now
+		for _, person in PeopleService.list() do
+			if canWork(person, engine) then
+				present[person] = arrivals[person] or now
 			end
 		end
 	end
 	arrivals = present
 end
 
-local function connectGenerator()
-	local prompt = engine:WaitForChild("RepairGenerator") :: ProximityPrompt
-	prompt.Triggered:Connect(function(player)
-		local arrival = arrivals[player]
-		if not isBroken or not arrival or not canWork(player, engine) then
-			return
-		end
-		local hasPerk = ShopService.hasPerk(player, "toolbox")
-		if Generator.canRepair(os.clock() - arrival, hasPerk, Config.generator) then
-			isRepaired = true
-			updateGenerator()
-		end
-	end)
+function SurvivalService.repair(person: Person)
+	local arrival = arrivals[person]
+	if not isBroken or not arrival or not canWork(person, engine) then
+		return
+	end
+	local player = PeopleService.asPlayer(person)
+	local hasPerk = player ~= nil and ShopService.hasPerk(player, "toolbox")
+	if Generator.canRepair(os.clock() - arrival, hasPerk, Config.generator) then
+		isRepaired = true
+		updateGenerator()
+	end
+end
+
+local function connectTasks()
+	local feed = firePoint:WaitForChild("FeedFire") :: ProximityPrompt
+	feed.Triggered:Connect(SurvivalService.feedFire)
+	local repair = engine:WaitForChild("RepairGenerator") :: ProximityPrompt
+	repair.Triggered:Connect(SurvivalService.repair)
 	task.spawn(function()
 		while true do
 			updateArrivals()
@@ -201,6 +215,23 @@ function SurvivalService.isFireBurning(): boolean
 	return fireLevel > 0
 end
 
+function SurvivalService.getFireLevel(): number
+	return fireLevel
+end
+
+function SurvivalService.isGeneratorBroken(): boolean
+	return isBroken
+end
+
+-- Où se trouvent le feu et le générateur.
+function SurvivalService.getFirePlace(): Vector3
+	return firePoint.Position
+end
+
+function SurvivalService.getGeneratorPlace(): Vector3
+	return engine.Position
+end
+
 -- Vrai si une surprise peut encore faire faiblir le feu.
 function SurvivalService.canFireDip(): boolean
 	return fireLevel > Config.surprise.fireFloor
@@ -208,8 +239,7 @@ end
 
 function SurvivalService.start()
 	WoodService.start(takeWood)
-	connectFire()
-	connectGenerator()
+	connectTasks()
 
 	MatchService.onPhase(function(state)
 		-- Au matin, le générateur repart tout seul : chaque nuit a sa propre panne.

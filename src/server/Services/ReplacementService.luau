@@ -2,7 +2,6 @@
 -- Remplacement d'un humain par un clone, par la tempête ou par un autre clone. Le rôle reste dans la mémoire du serveur :
 -- seul le joueur concerné reçoit un message.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -12,9 +11,12 @@ local InvestigationService = require(ServerScriptService.Server.Services.Investi
 local Isolation = require(ServerScriptService.Server.Domain.Isolation)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local Storm = require(ServerScriptService.Server.Domain.Storm)
 local SurvivalService = require(ServerScriptService.Server.Services.SurvivalService)
+
+type Person = PeopleService.Person
 
 local ReplacementService = {}
 
@@ -27,10 +29,10 @@ local readyAt: { [number]: number } = {}
 local lastOutside: { [number]: CFrame } = {}
 
 -- Un joueur sans personnage, en train de réapparaître, n'est ni une cible ni un témoin.
-local function getPeople(): { Isolation.Person }
+function ReplacementService.listPeople(): { Isolation.Person }
 	local people: { Isolation.Person } = {}
 	for _, participant in roster.list() do
-		local player = Players:GetPlayerByUserId(participant.userId)
+		local player = PeopleService.get(participant.userId)
 		local position = if player then PositionService.getPosition(player) else nil
 		if player and position then
 			table.insert(people, {
@@ -50,19 +52,27 @@ local function getPeople(): { Isolation.Person }
 end
 
 -- Informe le joueur, et lui seul, de son rôle et de sa prochaine attaque possible.
-function ReplacementService.setCooldown(player: Player, seconds: number)
-	local participant = roster.get(player.UserId)
+function ReplacementService.setCooldown(person: Person, seconds: number)
+	local participant = roster.get(person.UserId)
 	if participant then
-		readyAt[player.UserId] = workspace:GetServerTimeNow() + seconds
-		NetService.sendTo(player, "PrivateRole", participant.role, readyAt[player.UserId])
+		readyAt[person.UserId] = workspace:GetServerTimeNow() + seconds
+		local player = PeopleService.asPlayer(person)
+		if player then
+			NetService.sendTo(player, "PrivateRole", participant.role, readyAt[person.UserId])
+		end
 	end
+end
+
+function ReplacementService.isReadyToAttack(userId: number): boolean
+	return workspace:GetServerTimeNow() >= (readyAt[userId] or 0)
 end
 
 -- Joueurs assez proches pour voir un corps apparaître à côté de la victime.
 local function getWitnesses(victim: Isolation.Person, people: { Isolation.Person }): { Player }
 	local witnesses = {}
 	for _, other in people do
-		local player = Players:GetPlayerByUserId(other.userId)
+		local person = PeopleService.get(other.userId)
+		local player = if person then PeopleService.asPlayer(person) else nil
 		if
 			player
 			and other.userId ~= victim.userId
@@ -76,7 +86,7 @@ end
 
 -- Le corps reste à l'endroit exact. Seule exception : une victime prise au chalet devant les
 -- autres. Son corps est alors dehors, là où elle est passée en dernier.
-local function leaveBody(player: Player, witnesses: { Player })
+local function leaveBody(player: Person, witnesses: { Player })
 	local character = player.Character
 	if not character or not character:FindFirstChild("HumanoidRootPart") then
 		return
@@ -89,7 +99,7 @@ local function leaveBody(player: Player, witnesses: { Player })
 end
 
 local function replace(userId: number, witnesses: { Player })
-	local player = Players:GetPlayerByUserId(userId)
+	local player = PeopleService.get(userId)
 	if player and roster.replace(userId, MatchService.getState().night) then
 		aloneSeconds[userId] = nil
 		leaveBody(player, witnesses)
@@ -107,9 +117,9 @@ local function findPerson(people: { Isolation.Person }, userId: number): Isolati
 end
 
 -- Une demande refusée ne reçoit pas de réponse : elle ne doit rien apprendre à un tricheur.
-local function tryFreeze(player: Player, targetUserId: number)
+function ReplacementService.attack(player: Person, targetUserId: number)
 	local attacker, target = roster.get(player.UserId), roster.get(targetUserId)
-	local people = getPeople()
+	local people = ReplacementService.listPeople()
 	local attackerPerson = findPerson(people, player.UserId)
 	local targetPerson = findPerson(people, targetUserId)
 	if not attacker or not target or not attackerPerson or not targetPerson then
@@ -137,7 +147,7 @@ local function updateStorm(elapsed: number)
 	if state.phase ~= "night" or not state.endsAt then
 		return
 	end
-	local people = getPeople()
+	local people = ReplacementService.listPeople()
 	local candidates: { Storm.Candidate } = {}
 	for _, person in people do
 		local participant = roster.get(person.userId)
@@ -170,7 +180,7 @@ local function updateStorm(elapsed: number)
 end
 
 function ReplacementService.start()
-	NetService.onRequest("RequestFreeze", tryFreeze)
+	NetService.onRequest("RequestFreeze", ReplacementService.attack)
 	MatchService.onPhase(function(state)
 		table.clear(aloneSeconds)
 		if state.phase == "lobby" then

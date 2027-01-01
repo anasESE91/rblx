@@ -163,9 +163,9 @@ function ProgressionService.reward(winner: Outcome.Winner)
 	for _, participant in MatchService.roster.list() do
 		local session = sessions[participant.userId]
 		local player = Players:GetPlayerByUserId(participant.userId)
-		local factor = 1
+		local factor = if MatchService.hasBots() then Config.bots.xpFactor else 1
 		if player then
-			factor = OutfitPerks.get(player).xpFactor or 1
+			factor *= OutfitPerks.get(player).xpFactor or 1
 			if ShopService.hasPerk(player, "doublePoints") then
 				factor *= settings.perkFactor
 			end

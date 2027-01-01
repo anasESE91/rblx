@@ -84,6 +84,8 @@ tests/               Tests des règles de Domain/
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
+| `PeopleService` | Toutes | Joueurs et robots réunis, pour les règles communes |
+| `BotService` | 1. Boucle de partie | Robots : ce qu'ils voient et ce qu'ils font. `BotBody` crée leur personnage, `BotWalker` les fait marcher |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
 
 ## 4. Déroulement d'une partie
@@ -91,7 +93,7 @@ tests/               Tests des règles de Domain/
 ```mermaid
 stateDiagram-v2
     [*] --> Salon
-    Salon --> Intro : 4 joueurs prêts
+    Salon --> Intro : 4 joueurs prêts, ou tous les présents
     Intro --> Nuit
     Nuit --> Jour : nuits 1 et 2
     Jour --> Nuit : fin du vote
@@ -127,7 +129,14 @@ stateDiagram-v2
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
 - Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
-- Dans Studio seulement, la partie démarre dès que tous les présents sont prêts, même à moins de 4.
+- **À moins de 4**, la partie démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 6. Elle s'arrête quand le dernier vrai joueur part.
+
+### Robots
+
+- Un robot est une `Person`, comme un joueur : un numéro, un nom et un personnage. Son numéro est négatif, à partir de -1001. Il n'a ni message, ni sauvegarde, ni achat.
+- **Ses actions passent par les mêmes fonctions que celles des joueurs** (`WoodService.take`, `SurvivalService.feedFire` et `repair`, `ReplacementService.attack`, `VoteService.cast`), avec les mêmes contrôles de phase, de distance et de témoins.
+- **Ses décisions** sont dans `Domain/BotBrain`, sans Roblox. Il ne sait que ce qu'un joueur saurait à sa place : les gens à moins de 60 studs, son propre rôle, et les corps gelés près desquels il est passé. Il reconnaît une victime 6 fois sur 10.
+- **Son chemin** est calculé par `Domain/PathGrid` : la carte est découpée en carrés de 2 studs, et il contourne les arbres et les murs. Un second découpage ferme le chalet, pour les rôdeurs. On n'utilise pas le `PathfindingService` de Roblox, impossible à tester hors de Studio.
 
 ## 5. Modèle de données
 
@@ -185,7 +194,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 
 | Message | Destinataire | Contenu |
 |---|---|---|
-| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts |
+| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, robots à venir |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
@@ -227,7 +236,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 | Élément visible par tous | Contenu | Trahit un rôle ? |
 |---|---|---|
-| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts | Non. Il ne part pas au moment d'un remplacement |
+| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, robots à venir | Non. Il ne part pas au moment d'un remplacement |
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
@@ -240,6 +249,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Lumière du bâton du Roi des glaces | La nuit, elle porte 2 fois plus loin qu'une lampe | Non. La même pour un humain et un clone. Un corps gelé et un rôdeur n'en ont pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
+| Dossier `Bots` et attribut `BotId` | Personnages des robots et leur numéro | Non. Leur nom dit déjà que ce sont des robots. Leur rôle reste dans la mémoire du serveur, et rien ne change sur eux au moment d'un remplacement. Un robot devenu clone ne se trahit que par sa conduite, comme un joueur |
 
 Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Pour la même raison, un corps gelé perd la lumière et les particules de sa tenue, et ses cristaux ne brillent plus. Les achats d'un joueur ne sont envoyés qu'à lui.
 

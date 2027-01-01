@@ -13,18 +13,21 @@ local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 
+type Person = PeopleService.Person
+
 local OutfitService = {}
 
--- Gardée tant que le joueur est là, puis rendue aux suivants.
-local colors: { [Player]: number } = {}
+-- Gardée tant que le joueur ou le robot est là, puis rendue aux suivants.
+local colors: { [Person]: number } = {}
 -- Tenue de la partie en cours. Le choix du joueur peut déjà être différent pour la suivante.
 local worn: { [Player]: Outfits.Outfit } = {}
 local isNight = false
 
-local function getColor(player: Player): Color3
+local function getColor(player: Person): Color3
 	if not colors[player] then
 		local taken: { [number]: boolean } = {}
 		for _, index in colors do
@@ -70,6 +73,12 @@ local function dress(player: Player, character: Model)
 	OutfitModel.dress(character, worn[player] or Outfits.lumberjack, getColor(player))
 	OutfitModel.hold(character)
 	updateLight(player)
+end
+
+-- Un robot porte la tenue de bûcheron, avec une couleur à lui.
+function OutfitService.dressBot(bot: PeopleService.Bot, character: Model)
+	OutfitModel.dress(character, Outfits.lumberjack, getColor(bot))
+	CosmeticService.replaceLamp(bot)
 end
 
 local function onCharacter(player: Player, character: Model)
@@ -137,6 +146,11 @@ function OutfitService.start()
 		isNight = state.phase == "night"
 		updateLights()
 		if state.phase == "lobby" then
+			for person in colors do
+				if not PeopleService.asPlayer(person) then
+					colors[person] = nil
+				end
+			end
 			for _, player in Players:GetPlayers() do
 				applyChoice(player)
 			end

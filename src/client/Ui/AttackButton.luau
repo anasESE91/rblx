@@ -19,19 +19,19 @@ local KEY = Enum.KeyCode.F
 local AttackButton = {}
 
 -- Renvoie la cible la plus proche si personne d'autre n'est en vue.
-local function findTarget(): Player?
+local function findTarget(): NearbyController.Neighbor?
 	local witnesses = NearbyController.listWitnesses()
 	if not witnesses or #witnesses ~= 1 then
 		return nil
 	end
 	local only = witnesses[1]
-	return if only.distance <= Config.attack.reach then only.player else nil
+	return if only.distance <= Config.attack.reach then only else nil
 end
 
 function AttackButton.create(screen: ScreenGui)
 	local texts = TextController.get()
 	local readyAt = 0
-	local target: Player? = nil
+	local target: NearbyController.Neighbor? = nil
 
 	-- Avec un clavier, le bouton rappelle aussi comment attaquer sans lui.
 	local hasKeyboard = UserInputService.KeyboardEnabled
@@ -63,13 +63,12 @@ function AttackButton.create(screen: ScreenGui)
 			return
 		end
 		refresh()
-		local position = if target then NearbyController.getPosition(target) else nil
-		if not target or not position then
+		if not target then
 			return
 		end
 		local radius = Config.attack.clickRadius
-		if not ray or Aim.isOnTarget(ray.Origin, ray.Direction, position, radius) then
-			NetController.request("RequestFreeze", target.UserId)
+		if not ray or Aim.isOnTarget(ray.Origin, ray.Direction, target.position, radius) then
+			NetController.request("RequestFreeze", target.userId)
 		end
 	end
 

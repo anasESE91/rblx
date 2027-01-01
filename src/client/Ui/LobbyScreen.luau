@@ -1,5 +1,5 @@
 --!strict
--- Salon : bouton « Prêt » et nombre de joueurs prêts.
+-- Salon : bouton « Prêt », nombre de joueurs prêts et robots à venir.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,7 +24,7 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	)
 	button.Parent = screen
 	local counter = Theme.createLabel(
-		UDim2.fromOffset(200, 32),
+		UDim2.fromOffset(260, 32),
 		UDim2.new(0.5, 0, 1, -16 - Theme.buttonHeight - 8),
 		Vector2.new(0.5, 1)
 	)
@@ -57,7 +57,10 @@ function LobbyScreen.create(playerGui: Instance): (state: Net.MatchState) -> ()
 		screen.Enabled = state.phase == "lobby"
 		notice.Visible = state.aborted
 		level.Visible = level.Text ~= "" and not state.aborted
-		counter.Text = string.format(texts.readyCount, state.readyCount, state.neededCount)
+		local count = string.format(texts.readyCount, state.readyCount, state.neededCount)
+		counter.Text = if state.botCount > 0
+			then `{count} · {string.format(texts.withBots, state.botCount)}`
+			else count
 	end
 end
 

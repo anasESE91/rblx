@@ -24,6 +24,7 @@ export type MatchState = {
 	aborted: boolean,
 	readyCount: number,
 	neededCount: number,
+	botCount: number,
 }
 
 -- Contenu de VoteState, public aussi. On sait qui a voté, mais pas pour qui.

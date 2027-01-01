@@ -6,8 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local WoodPiles = require(ServerScriptService.Server.Domain.WoodPiles)
+
+type Person = PeopleService.Person
 
 local WoodService = {}
 
@@ -17,6 +20,7 @@ local props = workspace:WaitForChild("Map"):WaitForChild("Props")
 local piles: { Pile } = {}
 local places: { WoodPiles.Point } = {}
 local random = Random.new()
+local canTake: (person: Person, pile: BasePart) -> boolean
 
 local function roll(): number
 	return random:NextNumber()
@@ -65,8 +69,29 @@ function WoodService.reset()
 	end
 end
 
--- `canTake` décide si ce joueur peut prendre une bûche ici. S'il renvoie vrai, le tas en perd une.
-function WoodService.start(canTake: (player: Player, pile: BasePart) -> boolean)
+-- Places des tas qui ont du bois, par numéro.
+function WoodService.listPiles(): { [number]: WoodPiles.Point }
+	local left: { [number]: WoodPiles.Point } = {}
+	for index, pile in piles do
+		if pile.left > 0 then
+			left[index] = places[index]
+		end
+	end
+	return left
+end
+
+-- Deux personnes peuvent demander la dernière bûche en même temps.
+function WoodService.take(person: Person, index: number)
+	local pile = piles[index]
+	if pile.left > 0 and canTake(person, pile.lantern) then
+		takeLog(pile)
+	end
+end
+
+-- `mayTake` décide si cette personne peut prendre une bûche ici. Si elle renvoie vrai, le tas en perd
+-- une.
+function WoodService.start(mayTake: (person: Person, pile: BasePart) -> boolean)
+	canTake = mayTake
 	for index = 1, Config.wood.places do
 		local model = props:WaitForChild(`Wood{index}`) :: Model
 		local lantern = model:WaitForChild("Lantern") :: BasePart
@@ -80,10 +105,7 @@ function WoodService.start(canTake: (player: Player, pile: BasePart) -> boolean)
 
 		local prompt = lantern:WaitForChild("TakeWood") :: ProximityPrompt
 		prompt.Triggered:Connect(function(player)
-			-- Deux joueurs peuvent demander la dernière bûche en même temps.
-			if pile.left > 0 and canTake(player, lantern) then
-				takeLog(pile)
-			end
+			WoodService.take(player, index)
 		end)
 	end
 	WoodService.reset()
