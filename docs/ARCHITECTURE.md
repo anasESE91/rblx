@@ -284,7 +284,7 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 - Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`). `scripts/build-map.luau` la génère, et un test vérifie que le bois est réparti tout autour du chalet, que les chemins serpentent et qu'il n'y a pas de coin fermé.
 - Boutons assez grands pour le pouce, aucune action réservée au clavier.
 - La caméra est celle de Roblox, avec un dézoom limité à 16 studs. `CameraController` rend transparentes les branches qui cachent le joueur, sur son écran seulement, et tourne la vue devant lui après un trajet décidé par le serveur.
-- Zoomer à fond passe à la première personne. Roblox cache alors le personnage et sa tenue, et bloque la souris au centre : un panneau ouvert (`Theme.createPanel`) et le bouton de vote la libèrent. Les autres boutons demandent de dézoomer.
+- Zoomer à fond, la touche V ou le bouton « Vue » passent à la première personne. Roblox cache alors le personnage et sa tenue, et bloque la souris au centre : un panneau ouvert (`Theme.createPanel`) et le bouton de vote la libèrent. Pour les autres boutons, il faut revenir à la vue de dos.
 - Textes dans `src/shared/I18n/`, en anglais et en français, un fichier par langue. La langue vient de `Player.LocaleId`, celle du compte Roblox. L'anglais sert de secours. Un test échoue si un texte manque dans une langue.
 
 ## 13. Décisions validées

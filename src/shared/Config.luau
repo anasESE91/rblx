@@ -61,6 +61,11 @@ local Config = {
 		clearWidth = 3,
 		branchTransparency = 0.85,
 		fadeSeconds = 0.2,
+		-- Recul en quittant la première personne. Moins que `CameraMaxZoomDistance`, réglé dans
+		-- `default.project.json`.
+		behindDistance = 12,
+		-- Temps laissé à Roblox pour déplacer la caméra quand le joueur change de vue.
+		switchSeconds = 0.1,
 	},
 	-- Le feu baisse la nuit : `burnPerSecond` + `burnPerPlayer` fois le nombre de joueurs.
 	fire = {

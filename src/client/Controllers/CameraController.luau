@@ -13,6 +13,7 @@ local EYE_HEIGHT = Vector3.yAxis * 1.5
 
 local CameraController = {}
 
+local isSwitching = false
 -- Transparence de chaque branche en train de changer, entre 0 et `branchTransparency`.
 local faded: { [BasePart]: number } = {}
 
@@ -57,6 +58,27 @@ local function fadeBranches(hiding: { [BasePart]: boolean }, elapsed: number)
 		branch.LocalTransparencyModifier = after
 		faded[branch] = if after > 0 then after else nil
 	end
+end
+
+-- Passe de la vue de dos à la première personne, ou l'inverse. Roblox garde toujours la caméra entre
+-- les deux limites de zoom : on les rapproche un instant, puis le joueur peut de nouveau zoomer.
+function CameraController.switchView()
+	local camera = workspace.CurrentCamera
+	if isSwitching or not camera then
+		return
+	end
+	isSwitching = true
+	local player = Players.LocalPlayer
+	local nearest, farthest = player.CameraMinZoomDistance, player.CameraMaxZoomDistance
+	if isFirstPerson(camera) then
+		player.CameraMinZoomDistance = Config.camera.behindDistance
+	else
+		player.CameraMaxZoomDistance = nearest
+	end
+	task.wait(Config.camera.switchSeconds)
+	player.CameraMinZoomDistance = nearest
+	player.CameraMaxZoomDistance = farthest
+	isSwitching = false
 end
 
 function CameraController.start()

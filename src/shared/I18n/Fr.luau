@@ -72,6 +72,8 @@ return {
 	lastLevel = "Niveau %d · %d points",
 	gained = "+%d points",
 
+	cameraView = "Vue",
+
 	lamp = "Lampe",
 	lampTitle = "Ta lampe pour la nuit",
 	lampChosen = "Choisie",
