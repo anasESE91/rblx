@@ -5,6 +5,7 @@
 -- les joueurs proches. Un remplacement ne déclenche aucun son chez les autres.
 
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -13,29 +14,62 @@ local TweenService = game:GetService("TweenService")
 local ChaletController = require(script.Parent.ChaletController)
 local Config = require(ReplicatedStorage.Shared.Config)
 
+type Choice = { id: number, stock: string, speed: number, volume: number }
+
 local SoundController = {}
 
 local FADE = TweenInfo.new(1)
+-- Sons que Roblox donne à chaque personnage, sous ces noms.
+local STOCK: { [string]: string } = {
+	FreeFalling = "rbxasset://sounds/action_falling.ogg",
+	Landing = "rbxasset://sounds/action_jump_land.mp3",
+}
 
 -- Volume visé par les sons continus, pour ne pas relancer un fondu déjà en cours.
 local targets: { [Sound]: number } = {}
 local foundBodies: { [string]: boolean } = {}
 local discovery: Sound? = nil
-local heartbeat: Sound? = nil
+-- Un ou deux coups par battement.
+local heartbeats: { Sound } = {}
+-- Sons de Roblox en service, et leur nom dans le personnage.
+local stocks: { [Sound]: string } = {}
 
--- nil tant que le son n'est pas choisi dans Config : le jeu marche sans.
+-- Un choc trop net devient un coup sourd, avec ou sans écho.
+local function muffle(sound: Sound, hasEcho: boolean)
+	local filter = Instance.new("EqualizerSoundEffect")
+	filter.HighGain = -50
+	filter.MidGain = -10
+	filter.LowGain = 6
+	filter.Parent = sound
+	if hasEcho then
+		local echo = Instance.new("ReverbSoundEffect")
+		echo.DecayTime = 4
+		echo.WetLevel = 2
+		echo.Parent = sound
+	end
+end
+
+-- nil sans numéro ni son de Roblox dans Config : le jeu marche sans.
 local function createSound(
 	name: string,
-	choice: { id: number, volume: number },
+	choice: Choice,
 	parent: Instance,
 	isLooped: boolean
 ): Sound?
-	if choice.id == 0 then
+	local stock = if choice.id == 0 then STOCK[choice.stock] else nil
+	if choice.id == 0 and not stock then
 		return nil
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = name
-	sound.SoundId = `rbxassetid://{choice.id}`
+	sound.SoundId = stock or `rbxassetid://{choice.id}`
+	if stock then
+		stocks[sound] = choice.stock
+		sound.PlaybackSpeed = choice.speed
+		if choice.stock == "Landing" then
+			muffle(sound, name ~= "heartbeat")
+		end
+	end
 	sound.Volume = if isLooped then 0 else choice.volume
 	sound.Looped = isLooped
 	sound.Parent = parent
@@ -43,6 +77,25 @@ local function createSound(
 		sound:Play()
 	end
 	return sound
+end
+
+-- Roblox peut renommer ses fichiers : ceux du personnage font foi. Renvoie vrai une fois vérifiés.
+local function matchStocks(): boolean
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:FindFirstChild("Landing") then
+		return false
+	end
+	for sound, name in stocks do
+		local original = root:FindFirstChild(name)
+		if original and original:IsA("Sound") and original.SoundId ~= sound.SoundId then
+			sound.SoundId = original.SoundId
+			if sound.Looped then
+				sound:Play()
+			end
+		end
+	end
+	return true
 end
 
 local function fadeTo(sound: Sound?, volume: number)
@@ -63,9 +116,15 @@ end
 
 -- Un battement de cœur, plus fort quand `strength` approche de 1.
 function SoundController.beat(strength: number)
-	if heartbeat then
-		heartbeat.Volume = Config.sounds.heartbeat.volume * strength
-		heartbeat:Play()
+	local volume = Config.sounds.heartbeat.volume * strength
+	for index, sound in heartbeats do
+		if index == 1 then
+			sound.Volume = volume
+			sound:Play()
+		else
+			sound.Volume = volume * Config.sounds.secondBeatShare
+			task.delay(Config.sounds.secondBeatSeconds, sound.Play, sound)
+		end
 	end
 end
 
@@ -77,8 +136,10 @@ end
 
 local function reportMissing()
 	for _, name in { "storm", "fire", "breakdown", "discovery", "heartbeat" } do
-		if (Config.sounds :: any)[name].id == 0 then
-			print(`[Remplacé] Son « {name} » pas encore choisi`)
+		local choice: Choice = (Config.sounds :: any)[name]
+		if choice.id == 0 then
+			local now = if STOCK[choice.stock] then "celui de Roblox en attendant" else "muet"
+			print(`[Remplacé] Son « {name} » pas encore envoyé : {now}`)
 		end
 	end
 end
@@ -94,7 +155,13 @@ function SoundController.start()
 		reportMissing()
 	end
 	discovery = createSound("discovery", Config.sounds.discovery, SoundService, false)
-	heartbeat = createSound("heartbeat", Config.sounds.heartbeat, SoundService, false)
+	-- Un son envoyé sur Roblox contient déjà les deux coups.
+	for _ = 1, if Config.sounds.heartbeat.id == 0 then 2 else 1 do
+		local beat = createSound("heartbeat", Config.sounds.heartbeat, SoundService, false)
+		if beat then
+			table.insert(heartbeats, beat)
+		end
+	end
 	local storm = createSound("storm", Config.sounds.storm, SoundService, true)
 	local breakdown = createSound("breakdown", Config.sounds.breakdown, SoundService, false)
 	if breakdown then
@@ -107,7 +174,9 @@ function SoundController.start()
 
 	task.spawn(function()
 		local fire: Sound? = nil
+		local areMatched = false
 		while true do
+			areMatched = areMatched or matchStocks()
 			local isNight = Lighting:GetAttribute("Weather") == "night"
 			local share = if not isNight
 				then Config.sounds.storm.dayShare

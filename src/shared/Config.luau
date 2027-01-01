@@ -326,14 +326,27 @@ local Config = {
 		maxTries = 12,
 		retrySeconds = 5,
 	},
-	-- Sons à choisir dans la boutique de créations Roblox. Un son dont `id` vaut 0 reste muet.
+	-- Sons. `id` est le numéro d'un son envoyé sur Roblox. Tant qu'il vaut 0, on entend `stock`, un son
+	-- que Roblox donne à chaque personnage, joué `speed` fois plus vite. Sans l'un ni l'autre : muet.
 	sounds = {
-		-- Pendant une rafale, la tempête est plus forte de `gustFactor`.
-		storm = { id = 0, volume = 0.6, insideShare = 0.35, dayShare = 0.2, gustFactor = 1.5 },
-		fire = { id = 0, volume = 0.5 },
-		breakdown = { id = 0, volume = 0.6 },
-		discovery = { id = 0, volume = 0.7 },
-		heartbeat = { id = 0, volume = 0.8 },
+		-- Le vent d'une chute. Pendant une rafale, la tempête est plus forte de `gustFactor`.
+		storm = {
+			id = 0,
+			stock = "FreeFalling",
+			speed = 0.6,
+			volume = 0.6,
+			insideShare = 0.35,
+			dayShare = 0.2,
+			gustFactor = 1.5,
+		},
+		fire = { id = 0, stock = "", speed = 1, volume = 0.5 },
+		-- Le choc d'un atterrissage, ralenti : un coup sourd.
+		breakdown = { id = 0, stock = "Landing", speed = 0.3, volume = 0.8 },
+		discovery = { id = 0, stock = "Landing", speed = 0.22, volume = 1 },
+		heartbeat = { id = 0, stock = "Landing", speed = 0.5, volume = 0.8 },
+		-- Le son de Roblox n'a qu'un coup : le second vient après ce temps, plus faible.
+		secondBeatSeconds = 0.17,
+		secondBeatShare = 0.7,
 		checkSeconds = 0.5,
 	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
