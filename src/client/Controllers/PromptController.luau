@@ -5,7 +5,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local ProfileController = require(script.Parent.ProfileController)
 local TextController = require(script.Parent.TextController)
 
 local PromptController = {}
@@ -13,18 +15,28 @@ local PromptController = {}
 local currentPhase = "lobby"
 local isProwler = false
 
-local function isCarryingLog(): boolean
+local logLimit = Config.wood.carried
+
+local function countLogs(): number
+	local count = 0
 	local character = Players.LocalPlayer.Character
-	return character ~= nil and character:FindFirstChild("CarriedLog") ~= nil
+	if character then
+		for _, item in character:GetChildren() do
+			if item.Name == "CarriedLog" then
+				count += 1
+			end
+		end
+	end
+	return count
 end
 
 -- Le nom de l'invite dans la carte sert de clé.
 local canUse: { [string]: () -> boolean } = {
 	TakeWood = function()
-		return currentPhase == "night" and not isCarryingLog()
+		return currentPhase == "night" and countLogs() < logLimit
 	end,
 	FeedFire = function()
-		return (currentPhase == "night" or currentPhase == "day") and isCarryingLog()
+		return (currentPhase == "night" or currentPhase == "day") and countLogs() > 0
 	end,
 	RepairGenerator = function()
 		return workspace:GetAttribute("GeneratorBroken") == true
@@ -44,6 +56,11 @@ function PromptController.setRole(role: Net.Role)
 end
 
 function PromptController.start()
+	ProfileController.onChange(function(profile)
+		logLimit = if table.find(profile.passes, "strongArms")
+			then Config.wood.carriedWithPerk
+			else Config.wood.carried
+	end)
 	local texts = TextController.get()
 	local labels: { [string]: string } = {
 		TakeWood = texts.takeWood,

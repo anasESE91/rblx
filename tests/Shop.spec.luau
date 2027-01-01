@@ -46,10 +46,10 @@ return {
 		assert(Shop.getKind(PASSES, FREE, { winter = true }, "poses") == nil)
 	end,
 
-	["le Pack Hiver contient tous les passes, sauf les tenues"] = function()
+	["le Pack Hiver contient tous les passes, sauf les tenues et les bonus"] = function()
 		local count = 0
 		for name, pass in Config.shop.passes do
-			if pass.kind ~= "outfit" then
+			if pass.kind ~= "outfit" and pass.kind ~= "perk" then
 				assert(table.find(Config.shop.packs.winter.passes, name), `{name} n'y est pas`)
 				count += 1
 			end
@@ -96,9 +96,13 @@ return {
 			passIds[passId] = true
 		end
 		for name, pass in Config.shop.passes do
-			-- Les lampes gratuites sont dans `cosmetics`.
-			local isFree = pass.kind == "equipped" or Config.shop.free[pass.kind]
-			assert(isFree, `{name} : pas de choix gratuit`)
+			if pass.kind == "perk" then
+				assert(#pass.items == 0, `{name} : un bonus ne se choisit pas`)
+			else
+				-- Les lampes gratuites sont dans `cosmetics`.
+				local isFree = pass.kind == "equipped" or Config.shop.free[pass.kind]
+				assert(isFree, `{name} : pas de choix gratuit`)
+			end
 		end
 	end,
 }

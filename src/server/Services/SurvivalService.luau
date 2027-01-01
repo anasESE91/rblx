@@ -10,7 +10,10 @@ local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local WoodService = require(ServerScriptService.Server.Services.WoodService)
+
+local LOG_THICKNESS = 1.1
 
 local SurvivalService = {}
 
@@ -72,13 +75,21 @@ local function updateGenerator()
 	end
 end
 
--- La bûche portée est visible par tous, sur le dos du joueur.
-local function findCarriedLog(player: Player): Instance?
-	local character = player.Character
-	return if character then character:FindFirstChild("CarriedLog") else nil
+-- Les bûches portées sont visibles par tous, sur le dos du joueur.
+local function getCarriedLogs(player: Player): { Instance }
+	local logs: { Instance } = {}
+	if player.Character then
+		for _, item in player.Character:GetChildren() do
+			if item.Name == "CarriedLog" then
+				table.insert(logs, item)
+			end
+		end
+	end
+	return logs
 end
 
-local function carryLog(player: Player)
+-- `height` : au-dessus du milieu du dos.
+local function carryLog(player: Player, height: number)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not character or not root or not root:IsA("BasePart") then
@@ -87,14 +98,14 @@ local function carryLog(player: Player)
 	local log = Instance.new("Part")
 	log.Name = "CarriedLog"
 	log.Shape = Enum.PartType.Cylinder
-	log.Size = Vector3.new(3.4, 1.1, 1.1)
+	log.Size = Vector3.new(3.4, LOG_THICKNESS, LOG_THICKNESS)
 	log.Color = Color3.fromRGB(78, 52, 33)
 	log.Material = Enum.Material.Wood
 	log.CanCollide = false
 	log.CanTouch = false
 	log.CanQuery = false
 	log.Massless = true
-	log.CFrame = root.CFrame * CFrame.new(0, 0.6, 1.1)
+	log.CFrame = root.CFrame * CFrame.new(0, height, 1.1)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = root
 	weld.Part1 = log
@@ -102,9 +113,8 @@ local function carryLog(player: Player)
 	log.Parent = character
 end
 
-local function dropLog(player: Player)
-	local log = findCarriedLog(player)
-	if log then
+local function dropLogs(player: Player)
+	for _, log in getCarriedLogs(player) do
 		log:Destroy()
 	end
 end
@@ -118,15 +128,16 @@ local function canWork(player: Player, target: BasePart): boolean
 end
 
 local function takeWood(player: Player, pile: BasePart): boolean
-	if
-		MatchService.getPhase() == "night"
-		and canWork(player, pile)
-		and not findCarriedLog(player)
-	then
-		carryLog(player)
-		return true
+	local count = #getCarriedLogs(player)
+	local limit = if ShopService.hasPerk(player, "strongArms")
+		then Config.wood.carriedWithPerk
+		else Config.wood.carried
+	if MatchService.getPhase() ~= "night" or not canWork(player, pile) or count >= limit then
+		return false
 	end
-	return false
+	-- La deuxième se place juste en dessous de la première.
+	carryLog(player, 0.6 - count * LOG_THICKNESS)
+	return true
 end
 
 local function connectFire()
@@ -134,13 +145,10 @@ local function connectFire()
 	prompt.Triggered:Connect(function(player)
 		-- Le jour aussi : une bûche rapportée juste après l'aube n'est pas perdue.
 		local phase = MatchService.getPhase()
-		if
-			(phase == "night" or phase == "day")
-			and canWork(player, firePoint)
-			and findCarriedLog(player)
-		then
-			dropLog(player)
-			setFire(Fire.addLog(fireLevel, Config.fire))
+		local count = #getCarriedLogs(player)
+		if (phase == "night" or phase == "day") and canWork(player, firePoint) and count > 0 then
+			dropLogs(player)
+			setFire(Fire.addLogs(fireLevel, count, Config.fire))
 		end
 	end)
 end
@@ -174,7 +182,7 @@ function SurvivalService.start()
 			setFire(Config.fire.max)
 			WoodService.reset()
 			for _, player in Players:GetPlayers() do
-				dropLog(player)
+				dropLogs(player)
 			end
 		end
 	end)

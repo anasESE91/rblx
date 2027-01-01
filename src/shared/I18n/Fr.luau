@@ -85,8 +85,10 @@ return {
 	shop = "Boutique",
 	shopOutfits = "Tenues",
 	shopPoses = "Poses\ngelées",
-	shopIces = "Glaces\nspéciales",
+	shopIces = "Glaces",
 	shopLamps = "Lampes\nrares",
+	shopPerks = "Bonus",
+	perkStrongArms = "💪 Gros bras\nPorte 2 bûches\nà la fois",
 	shopPack = "Pack\nHiver",
 	-- Contenu du pack, puis s'il est déjà acheté ou non.
 	packPoses = "🗿 3 poses",

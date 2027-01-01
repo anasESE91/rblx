@@ -109,7 +109,7 @@ stateDiagram-v2
 | **Total** | **Environ 10 min** |
 
 - Il y a deux journées, donc **deux votes d'exil** par partie. On vote depuis le chalet. Une égalité n'exile personne, et l'abstention compte comme un choix.
-- Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois.
+- Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois, ou deux avec le bonus « Gros bras ».
 - **Le bois** a 24 places dans la forêt, tout autour du chalet, et 12 tas de 2 bûches à la fois. Un tas vide disparaît et un autre apparaît à plus de 45 studs de tous les joueurs. Ainsi les joueurs ne passent pas tous au même endroit, et un corps gelé n'est pas découvert tout de suite.
 - Le générateur tombe en panne une fois par nuit, à un moment imprévisible. Jusqu'à la réparation, les lampes du chalet sont éteintes et le feu brûle plus vite. Au matin, il repart tout seul.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
@@ -225,7 +225,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
-| Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
+| Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Deux bûches : il a le bonus | Non. Humains et clones peuvent en porter, avec ou sans bonus |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
 | Tenue `Outfit`, attributs `PlayerColor` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |

@@ -84,7 +84,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 
 ### Boutique
 
-Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la partie.
+La boutique vend des apparences, et un bonus en partie. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : il aide surtout le groupe, et marche pareil pour un humain et un clone.
 
 | Objet | Contenu | Prix de départ |
 |---|---|---|
@@ -96,6 +96,7 @@ Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la
 | Tenues Pingouin et Bonhomme de neige | Chacune s'achète à part | 149 Robux |
 | Tenue Yéti | | 199 Robux |
 | Tenue Roi des glaces | | 249 Robux |
+| Bonus Gros bras | Porter 2 bûches à la fois au lieu d'une | 149 Robux, à confirmer |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
 
 Avant d'acheter, le joueur voit la tenue, la pose ou la glace sur son propre avatar. Cet aperçu n'est visible que par lui.

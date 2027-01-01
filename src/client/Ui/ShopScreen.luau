@@ -1,5 +1,5 @@
 --!strict
--- Boutique, au salon seulement : tenue, pose et glace du corps gelé, lampe, et le Pack Hiver.
+-- Boutique, au salon seulement : tenue, pose et glace du corps gelé, lampe, bonus et Pack Hiver.
 -- Toucher une tenue, une pose ou une glace la montre sur l'avatar du joueur, achetée ou non.
 -- Le prix s'affiche dans la fenêtre d'achat de Roblox, car il change selon les pays.
 
@@ -131,6 +131,7 @@ local function addBuyButton(
 	order: number,
 	passId: number,
 	label: string,
+	ownedLabel: string,
 	checkOwned: (profile: Net.ProfileView) -> boolean
 )
 	local button = addButton(area, order)
@@ -143,7 +144,7 @@ local function addBuyButton(
 	onUpdate(function(profile)
 		isOwned = checkOwned(profile)
 		if isOwned then
-			button.Text = TextController.get().shopOwned
+			button.Text = ownedLabel
 			button.BackgroundColor3 = Theme.colors.panel
 		else
 			paintBuyButton(button, passId, label)
@@ -186,10 +187,25 @@ local function fillShelf(area: Frame, shelf: Shelf, openPreview: OpenPreview)
 	local passName = shelf.passName
 	if passName then
 		local passId = Config.shop.passes[passName].passId
-		addBuyButton(area, #choices + 1, passId, texts.shopBuy, function(profile)
+		local order = #choices + 1
+		addBuyButton(area, order, passId, texts.shopBuy, texts.shopOwned, function(profile)
 			return hasPass(profile, passName)
 		end)
 	end
+end
+
+-- Ce que fait le bonus, puis son bouton d'achat.
+local function fillPerks(area: Frame)
+	local texts = TextController.get()
+	local card = Theme.createLabel(UDim2.new(), UDim2.new(), Vector2.zero)
+	card.LayoutOrder = 1
+	card.TextSize = 14
+	card.Text = texts.perkStrongArms
+	card.Parent = area
+	local passId = Config.shop.passes.strongArms.passId
+	addBuyButton(area, 2, passId, texts.shopBuyOne, texts.packOwned, function(profile)
+		return hasPass(profile, "strongArms")
+	end)
 end
 
 -- Ce que contient le pack. Toucher une case ouvre son onglet.
@@ -210,7 +226,8 @@ local function fillPack(area: Frame, showPass: (passName: string) -> ())
 			button.Text = `{names[passName] or passName}\n{status}`
 		end)
 	end
-	addBuyButton(area, #pack.passes + 1, pack.passId, texts.shopBuyPack, function(profile)
+	local order = #pack.passes + 1
+	addBuyButton(area, order, pack.passId, texts.shopBuyPack, texts.shopOwned, function(profile)
 		for _, passName in pack.passes do
 			if not hasPass(profile, passName) then
 				return false
@@ -386,7 +403,7 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 
 	local areas: { Frame } = {}
 	local tabs: { TextButton } = {}
-	local tabCount = #shelves + 1
+	local tabCount = #shelves + 2
 	local shownIndex = 1
 	local openPreview: OpenPreview, closePreview: () -> ()
 
@@ -436,6 +453,7 @@ function ShopScreen.create(playerGui: Instance): (phase: string) -> ()
 		local cellHeight = if #shelf.items > 3 then SMALL_CELL_HEIGHT else CELL_HEIGHT
 		fillShelf(addTab(index, shelf.title, cellHeight), shelf, replaceByPreview)
 	end
+	fillPerks(addTab(tabCount - 1, texts.shopPerks, CELL_HEIGHT))
 	fillPack(addTab(tabCount, texts.shopPack, CELL_HEIGHT), function(passName)
 		for index, shelf in shelves do
 			if shelf.passName == passName then

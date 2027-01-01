@@ -1,7 +1,7 @@
 --!strict
 -- Réglages du jeu. Ce fichier est visible par les joueurs : ne rien y mettre de secret.
 
--- Boutique : que des apparences, jamais un avantage. `passId` est le numéro du pass sur Roblox,
+-- Boutique : des apparences, et des bonus en partie (`kind = "perk"`). `passId` est le numéro du pass sur Roblox,
 -- 0 tant qu'il n'est pas en vente. `kind` est le champ du profil où ranger le choix.
 local passes: { [string]: { passId: number, kind: string, items: { string } } } = {
 	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
@@ -14,6 +14,8 @@ local passes: { [string]: { passId: number, kind: string, items: { string } } } 
 	snowman = { passId = 0, kind = "outfit", items = { "snowman" } },
 	yeti = { passId = 0, kind = "outfit", items = { "yeti" } },
 	iceKing = { passId = 0, kind = "outfit", items = { "iceKing" } },
+	-- Un bonus sert dès l'achat : il n'y a rien à choisir.
+	strongArms = { passId = 0, kind = "perk", items = {} },
 }
 -- Un pack est un pass de plus, qui donne tous ceux de sa liste.
 local packs: { [string]: { passId: number, passes: { string } } } = {
@@ -90,6 +92,9 @@ local Config = {
 		piles = 12,
 		logsPerPile = 2,
 		appearBeyond = 45,
+		-- Bûches portées en même temps, sans puis avec le bonus de la boutique.
+		carried = 1,
+		carriedWithPerk = 2,
 	},
 	-- Panne du générateur : une par nuit, entre ces deux moments en secondes.
 	generator = {

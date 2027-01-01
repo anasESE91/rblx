@@ -27,8 +27,8 @@ function Fire.burn(
 end
 
 -- Rallume aussi un feu éteint.
-function Fire.addLog(level: number, settings: Settings): number
-	return math.min(settings.max, level + settings.perLog)
+function Fire.addLogs(level: number, count: number, settings: Settings): number
+	return math.min(settings.max, level + count * settings.perLog)
 end
 
 return Fire

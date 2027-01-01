@@ -20,11 +20,12 @@ return {
 	end,
 
 	["une bûche rallume un feu éteint"] = function()
-		assert(Fire.addLog(0, FIRE) == FIRE.perLog)
+		assert(Fire.addLogs(0, 1, FIRE) == FIRE.perLog)
+		assert(Fire.addLogs(0, 2, FIRE) == 2 * FIRE.perLog)
 	end,
 
 	["une bûche ne dépasse pas le maximum"] = function()
-		assert(Fire.addLog(FIRE.max - 1, FIRE) == FIRE.max)
+		assert(Fire.addLogs(FIRE.max - 1, 1, FIRE) == FIRE.max)
 	end,
 
 	["sans bois, le feu ne tient pas une nuit"] = function()
