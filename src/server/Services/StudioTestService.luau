@@ -10,6 +10,7 @@ local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
+local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 local WeatherService = require(ServerScriptService.Server.Services.WeatherService)
 
 local StudioTestService = {}
@@ -47,6 +48,7 @@ function StudioTestService.start()
 		MatchService.endPhase()
 	end)
 	NetService.onRequest("StudioGiveShop", ShopService.giveAll)
+	NetService.onRequest("StudioSurprise", SurpriseService.showNext)
 	task.spawn(reportDoors)
 end
 

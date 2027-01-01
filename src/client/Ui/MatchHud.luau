@@ -33,6 +33,8 @@ function MatchHud.create(playerGui: Instance): (state: Net.MatchState) -> ()
 	local phase = "lobby"
 	local title = ""
 	local endsAt: number? = nil
+	local surprise: string? = nil
+	local noticeUntil = 0
 
 	local screen = Theme.createScreen("MatchHud", playerGui)
 	local phaseLabel = Theme.createLabel(UDim2.fromOffset(WIDTH, 30), UDim2.new(0.5, 0, 0, 4), TOP)
@@ -76,8 +78,18 @@ function MatchHud.create(playerGui: Instance): (state: Net.MatchState) -> ()
 			then Theme.colors.danger
 			else Theme.colors.fire
 
+		-- Une surprise prend la place de l'objectif pendant quelques secondes.
+		local nextSurprise = workspace:GetAttribute("Surprise") :: string?
+		if nextSurprise ~= surprise then
+			surprise = nextSurprise
+			noticeUntil = os.clock() + Config.surprise.noticeSeconds
+		end
+		local notice = if surprise and os.clock() < noticeUntil
+			then Objective.announce(surprise)
+			else nil
 		local isBroken = workspace:GetAttribute("GeneratorBroken") == true
-		local key = Objective.pick(phase, level, isBroken, Config.fire.low)
+		local key = notice or Objective.pick(phase, level, isBroken, Config.fire.low)
+		objectiveLabel.BackgroundColor3 = if notice then Theme.colors.danger else Theme.colors.panel
 		objectiveLabel.Visible = key ~= nil
 		objectiveLabel.Text = if key then (texts :: any)[key] else ""
 		-- Sans barre de feu, l'objectif remonte.

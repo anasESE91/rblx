@@ -26,6 +26,11 @@ function Fire.burn(
 	return math.max(0, level - speed * seconds)
 end
 
+-- Une surprise souffle une part du feu, sans jamais l'éteindre à elle seule.
+function Fire.dip(level: number, loss: number, floor: number): number
+	return math.min(level, math.max(floor, level - loss))
+end
+
 -- Rallume aussi un feu éteint. `factor` : avantage de la tenue de celui qui apporte le bois.
 function Fire.addLogs(level: number, count: number, factor: number, settings: Settings): number
 	return math.min(settings.max, level + count * settings.perLog * factor)

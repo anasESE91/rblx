@@ -113,6 +113,9 @@ function SoundController.start()
 				then Config.sounds.storm.dayShare
 				elseif ChaletController.isInside() then Config.sounds.storm.insideShare
 				else 1
+			if workspace:GetAttribute("Surprise") == "gust" then
+				share *= Config.sounds.storm.gustFactor
+			end
 			fadeTo(storm, Config.sounds.storm.volume * share)
 
 			-- Loin du chalet, Roblox peut retirer le feu, et le son avec lui.

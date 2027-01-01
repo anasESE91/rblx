@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.7, du 1er janvier 2027 : ajout des silhouettes dans la tempête
+- **Version** : 1.8, du 1er janvier 2027 : ajout d'une surprise par nuit
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -48,6 +48,10 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
 - **Le froid** : un joueur seul dehors la nuit voit du givre avancer sur son écran et entend son cœur accélérer, pendant 8 secondes. Ensuite, la tempête peut le prendre. Revenir près de quelqu'un ou au chaud arrête tout.
 - **Les silhouettes** : la nuit, un joueur seul dehors croit parfois voir quelqu'un au bord du brouillard. La forme est noire, sans nom ni couleur, et s'efface quand il s'approche. Lui seul la voit. S'il y a un vrai rôdeur dehors, elle lui ressemble une fois sur deux.
+- **Une surprise par nuit**, la même pour tous, à un moment imprévisible. Jamais la même deux nuits de suite :
+  - **Rafale** : pendant 15 secondes, on ne voit presque plus rien dehors, même pas la lumière du chalet.
+  - **Lampes éteintes** : pendant 15 secondes, seul le feu éclaire.
+  - **Feu qui faiblit** : il perd d'un coup l'équivalent de deux à trois bûches, sans jamais s'éteindre à cause de cela.
 - **La tenue** : chacun garde le visage de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.

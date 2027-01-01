@@ -1,23 +1,46 @@
 --!strict
--- Tempête, jour et nuit : le serveur choisit, l'appareil du joueur fait la transition.
+-- Tempête, jour, nuit et surprises : le serveur choisit, l'appareil du joueur fait la transition.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local ChaletController = require(script.Parent.ChaletController)
 local Config = require(ReplicatedStorage.Shared.Config)
 
-local LOOKS: { [string]: { [string]: any } } = {
-	night = {
-		ClockTime = 0,
-		Brightness = 0.6,
-		Ambient = Color3.fromRGB(62, 68, 92),
-		OutdoorAmbient = Color3.fromRGB(56, 64, 92),
-		FogColor = Color3.fromRGB(24, 30, 46),
-		FogStart = 6,
-		FogEnd = Config.weather.nightViewDistance,
-	},
+type Look = { [string]: any }
+
+local NIGHT: Look = {
+	ClockTime = 0,
+	Brightness = 0.6,
+	Ambient = Color3.fromRGB(62, 68, 92),
+	OutdoorAmbient = Color3.fromRGB(56, 64, 92),
+	FogColor = Color3.fromRGB(24, 30, 46),
+	FogStart = 6,
+	FogEnd = Config.weather.nightViewDistance,
+}
+
+local function changeNight(changes: Look): Look
+	local look = table.clone(NIGHT)
+	for name, value in changes do
+		look[name] = value
+	end
+	return look
+end
+
+local LOOKS: { [string]: Look } = {
+	night = NIGHT,
+	gust = changeNight({
+		FogColor = Color3.fromRGB(44, 52, 72),
+		FogStart = 2,
+		FogEnd = Config.surprise.gustViewDistance,
+	}),
+	lampsOut = changeNight({
+		Brightness = NIGHT.Brightness * Config.surprise.darkShare,
+		Ambient = Color3.new():Lerp(NIGHT.Ambient, Config.surprise.darkShare),
+		OutdoorAmbient = Color3.new():Lerp(NIGHT.OutdoorAmbient, Config.surprise.darkShare),
+	}),
 	day = {
 		ClockTime = 9,
 		Brightness = 1.8,
@@ -33,12 +56,34 @@ local LAMP_COLOR = Color3.fromRGB(255, 190, 100)
 
 local WeatherController = {}
 
-local function applyLook(seconds: number)
-	local look = LOOKS[Lighting:GetAttribute("Weather") :: string]
-	if look then
-		local info = TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
-		TweenService:Create(Lighting, info, look):Play()
+local currentWeather: string? = nil
+local currentLook: string? = nil
+
+-- Ambiance à montrer. Une rafale ne se sent que dehors.
+local function pickLook(weather: string): string
+	local surprise = workspace:GetAttribute("Surprise")
+	if weather == "night" and surprise == "gust" and not ChaletController.isInside() then
+		return "gust"
+	elseif weather == "night" and surprise == "lampsOut" then
+		return "lampsOut"
 	end
+	return weather
+end
+
+local function updateLook()
+	local weather = Lighting:GetAttribute("Weather") :: string?
+	local look = if weather then pickLook(weather) else nil
+	if not look or look == currentLook or not LOOKS[look] then
+		return
+	end
+	-- À l'arrivée du joueur, rien à faire évoluer.
+	local seconds = if not currentWeather
+		then 0
+		elseif weather ~= currentWeather then Config.weather.transitionSeconds
+		else Config.surprise.transitionSeconds
+	currentWeather, currentLook = weather, look
+	local info = TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	TweenService:Create(Lighting, info, LOOKS[look]):Play()
 end
 
 local function createLocalPart(size: Vector3, position: Vector3): Part
@@ -69,6 +114,13 @@ local function buildStormWalls(parent: Instance)
 	end
 end
 
+-- Pendant une rafale, la neige tombe plus dru et part de côté.
+local function setGust(flakes: ParticleEmitter, isGust: boolean)
+	flakes.Rate = if isGust then 260 else 140
+	flakes.Speed = if isGust then NumberRange.new(18, 24) else NumberRange.new(9, 13)
+	flakes.Acceleration = if isGust then Vector3.new(24, 0, 12) else Vector3.new(6, 0, 3)
+end
+
 local function buildSnow(parent: Instance): (Part, ParticleEmitter)
 	local cloud = createLocalPart(Vector3.new(70, 1, 70), Vector3.zero)
 	cloud.Transparency = 1
@@ -76,13 +128,11 @@ local function buildSnow(parent: Instance): (Part, ParticleEmitter)
 
 	local flakes = Instance.new("ParticleEmitter")
 	flakes.EmissionDirection = Enum.NormalId.Bottom
-	flakes.Rate = 140
 	flakes.Lifetime = NumberRange.new(2.5, 3.5)
-	flakes.Speed = NumberRange.new(9, 13)
-	flakes.Acceleration = Vector3.new(6, 0, 3)
 	flakes.Size = NumberSequence.new(0.25)
 	flakes.Color = ColorSequence.new(Color3.new(1, 1, 1))
 	flakes.LightEmission = 0.2
+	setGust(flakes, false)
 	flakes.Parent = cloud
 	return cloud, flakes
 end
@@ -128,7 +178,15 @@ function WeatherController.start()
 	roofsOnly.FilterType = Enum.RaycastFilterType.Include
 	roofsOnly.FilterDescendantsInstances = { map:WaitForChild("Chalet"), map:WaitForChild("Salon") }
 
+	updateLook()
+	local wasGust = false
 	RunService.Heartbeat:Connect(function()
+		updateLook()
+		local isGust = currentLook == "gust"
+		if isGust ~= wasGust then
+			wasGust = isGust
+			setGust(flakes, isGust)
+		end
 		local camera = workspace.CurrentCamera
 		if not camera then
 			return
@@ -137,12 +195,9 @@ function WeatherController.start()
 		cloud.Position = eye + Vector3.yAxis * 18
 		-- Pas de neige sous le toit.
 		flakes.Enabled = workspace:Raycast(eye, Vector3.yAxis * 60, roofsOnly) == nil
-		beacon.Enabled = (eye * Vector3.new(1, 0, 1)).Magnitude > Config.weather.beaconFrom
-	end)
-
-	applyLook(0)
-	Lighting:GetAttributeChangedSignal("Weather"):Connect(function()
-		applyLook(Config.weather.transitionSeconds)
+		-- Une rafale cache aussi la lumière du chalet.
+		beacon.Enabled = not isGust
+			and (eye * Vector3.new(1, 0, 1)).Magnitude > Config.weather.beaconFrom
 	end)
 end
 

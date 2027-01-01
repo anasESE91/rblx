@@ -14,6 +14,7 @@ local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 
 local OutfitService = {}
 
@@ -42,7 +43,8 @@ local function isProwler(player: Player): boolean
 	return participant ~= nil and participant.role == "prowler"
 end
 
--- La nuit, un bâton éclaire plus loin qu'une lampe. Le jour, il ne fait que luire.
+-- La nuit, un bâton éclaire plus loin qu'une lampe, et s'éteint avec elles. Le jour, il ne fait que
+-- luire.
 local function updateLight(player: Player)
 	local factor = OutfitPerks.get(player).lightFactor
 	if player.Character and factor then
@@ -50,8 +52,17 @@ local function updateLight(player: Player)
 		OutfitModel.setLight(
 			player.Character,
 			if isNight then Config.lamp.range * factor else magic.lightRange,
-			if isNight then Config.lamp.brightness else magic.lightBrightness
+			if SurpriseService.areLampsOut()
+				then 0
+				elseif isNight then Config.lamp.brightness
+				else magic.lightBrightness
 		)
+	end
+end
+
+local function updateLights()
+	for _, player in Players:GetPlayers() do
+		updateLight(player)
 	end
 end
 
@@ -121,11 +132,10 @@ function OutfitService.start()
 		worn[player] = nil
 	end)
 	ProgressionService.onProfile(applyChoice)
+	SurpriseService.onChange(updateLights)
 	MatchService.onPhase(function(state)
 		isNight = state.phase == "night"
-		for _, player in Players:GetPlayers() do
-			updateLight(player)
-		end
+		updateLights()
 		if state.phase == "lobby" then
 			for _, player in Players:GetPlayers() do
 				applyChoice(player)

@@ -81,6 +81,7 @@ tests/               Tests des règles de Domain/
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
+| `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
@@ -114,6 +115,7 @@ stateDiagram-v2
 - Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois, ou deux avec le bonus « Gros bras ».
 - **Le bois** a 24 places dans la forêt, tout autour du chalet, et 12 tas de 2 bûches à la fois. Un tas vide disparaît et un autre apparaît à plus de 45 studs de tous les joueurs. Ainsi les joueurs ne passent pas tous au même endroit, et un corps gelé n'est pas découvert tout de suite.
 - Le générateur tombe en panne une fois par nuit, à un moment imprévisible. Jusqu'à la réparation, les lampes du chalet sont éteintes et le feu brûle plus vite. Au matin, il repart tout seul.
+- **Une surprise** arrive chaque nuit, entre 20 et 95 secondes après son début : rafale, lampes éteintes ou feu qui faiblit. Elle ne change ni les distances de témoin et d'attaque, ni les durées. Une rafale ne se voit que dehors.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
 - **La tempête** prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs. Vingt secondes avant la fin de la nuit 1, s'il n'y a aucun clone, elle prend le joueur le plus exposé, même au chalet.
@@ -189,7 +191,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose, glace et tenue choisies, passes achetés, premier essai ou non |
 
-Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
+Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken` et la surprise en cours dans `Surprise`, que Roblox copie chez tous les joueurs.
 
 `PrivateRole` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
 
@@ -229,6 +231,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
+| Attribut `Surprise` | Surprise en cours | Non. Elle est tirée au sort sans regarder les rôles. Il reste vide jusqu'à ce qu'elle commence : on ne peut pas la lire à l'avance |
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Plus d'une bûche : il a le bonus ou la tenue Yéti | Non. Humains et clones peuvent en porter autant |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
@@ -309,6 +312,7 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 **À vérifier :**
 
+- les surprises de la carte 54 : pendant une rafale, on doit encore se voir soi-même, et la nuit sans lampes doit rester jouable sur un téléphone ;
 - les silhouettes de la carte 53 : leur contour (`Highlight`) doit se voir à travers le brouillard, d'après [un message du forum de Roblox](https://devforum.roblox.com/t/outline-effect-through-fog/1811462) et non la documentation ;
 - les `require("./...")` dans Studio ;
 - les poses des corps gelés, sur les personnages récents de Roblox (`AnimationConstraint`) comme sur les anciens (`Motor6D`) ;

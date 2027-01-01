@@ -39,6 +39,10 @@ return {
 	goalWood = "Le feu faiblit : rapportez du bois",
 	goalRelight = "Le feu est éteint ! Rapportez du bois",
 	goalRepair = "Panne : réparez le générateur",
+	-- Surprises de la nuit, à la place de l'objectif.
+	surpriseGust = "Rafale ! On n'y voit plus rien",
+	surpriseLampsOut = "Toutes les lampes s'éteignent !",
+	surpriseFireDip = "Le feu faiblit d'un coup !",
 	goalDay = "Qui n'est plus humain ? Discutez",
 
 	takenTitle = "La tempête t'a pris",

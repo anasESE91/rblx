@@ -19,6 +19,15 @@ return {
 		assert(Fire.burn(1, 1000, 4, false, FIRE) == 0)
 	end,
 
+	["une surprise affaiblit le feu sans jamais l'éteindre"] = function()
+		local loss, floor = Config.surprise.fireLoss, Config.surprise.fireFloor
+		assert(Fire.dip(FIRE.max, loss, floor) == FIRE.max - loss)
+		assert(floor > 0 and Fire.dip(floor + 1, loss, floor) == floor)
+		-- Un feu déjà plus bas, ou éteint, ne change pas.
+		assert(Fire.dip(floor - 1, loss, floor) == floor - 1)
+		assert(Fire.dip(0, loss, floor) == 0)
+	end,
+
 	["une bûche rallume un feu éteint"] = function()
 		assert(Fire.addLogs(0, 1, 1, FIRE) == FIRE.perLog)
 		assert(Fire.addLogs(0, 2, 1, FIRE) == 2 * FIRE.perLog)
