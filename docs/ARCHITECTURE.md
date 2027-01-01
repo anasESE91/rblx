@@ -85,6 +85,7 @@ tests/               Tests des règles de Domain/
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
+| `MovementService` | Toutes | Refuse les déplacements impossibles d'un tricheur |
 | `PeopleService` | Toutes | Joueurs et robots réunis, pour les règles communes |
 | `BotService` | 1. Boucle de partie | Robots : ce qu'ils voient et ce qu'ils font. `BotBody` crée leur personnage, `BotWalker` les fait marcher |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
@@ -231,7 +232,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 | Inonder le serveur de messages | Limite par joueur et par type de message |
 | Modifier sa progression | Aucun message ne permet d'envoyer de l'expérience |
 | Annoncer un faux achat | L'annonce vient de l'appareil du joueur : elle ne donne rien. Le serveur demande la réponse à Roblox, 12 fois au plus |
-| Se téléporter ou aller trop vite | Contrôle simple des distances au moment des actions. Anti-triche avancé hors MVP |
+| Se téléporter ou aller trop vite | `MovementService` suit chaque joueur 4 fois par seconde, et juste avant chaque action. Au-delà de 22 studs par seconde en moyenne, avec 2,5 secondes de blocage du réseau pardonnées, le joueur est ramené à sa dernière bonne place et ses actions sont refusées pendant 4 secondes. Les trajets décidés par le serveur passent tous par `PositionService`, qui le prévient |
 | Fuite de secret, le dépôt étant public | Aucun secret nécessaire au MVP. Scan automatique dans la CI, secrets GitHub si besoin plus tard |
 
 ### Ce qu'un tricheur peut lire pendant la partie

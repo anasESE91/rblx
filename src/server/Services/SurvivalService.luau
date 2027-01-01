@@ -10,6 +10,7 @@ local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
+local MovementService = require(ServerScriptService.Server.Services.MovementService)
 local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
@@ -140,6 +141,7 @@ local function canWork(player: Person, target: BasePart): boolean
 	return participant ~= nil
 		and participant.role ~= "prowler"
 		and PositionService.isNear(player, target.Position, Config.tasks.reach)
+		and MovementService.isTrusted(player)
 end
 
 -- Un robot n'a ni bonus ni avantage de tenue.
