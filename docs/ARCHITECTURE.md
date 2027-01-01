@@ -47,6 +47,7 @@ docs/                PRD, architecture
 scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
+    FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience

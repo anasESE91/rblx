@@ -1,13 +1,11 @@
 --!strict
--- Fabrique le modèle d'un corps gelé à partir du personnage d'un joueur.
+-- Fabrique le modèle d'un corps gelé à partir du personnage d'un joueur. Le serveur s'en sert en
+-- partie, et la boutique pour l'aperçu.
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
-
-local BodyPoser = require(ServerScriptService.Server.Services.BodyPoser)
-local Config = require(ReplicatedStorage.Shared.Config)
-local FrozenIces = require(ServerScriptService.Server.Domain.FrozenIces)
-local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
+local BodyPoser = require(script.Parent.BodyPoser)
+local Config = require(script.Parent.Parent.Config)
+local FrozenIces = require(script.Parent.FrozenIces)
+local FrozenPoses = require(script.Parent.FrozenPoses)
 
 -- Glace gratuite.
 local PLAIN_ICE: FrozenIces.Ice = {
@@ -101,15 +99,24 @@ local function createFrost(color: string): Highlight
 	return frost
 end
 
--- Hauteur des pieds, déduite du bloc de glace.
-function FrozenBodyModel.getBottom(body: Model): number
-	local bottom = math.huge
+-- Centre et taille du bloc entier, toutes couches réunies.
+function FrozenBodyModel.getIce(body: Model): (CFrame, Vector3)
+	local rotation, size = CFrame.identity, Vector3.zero
+	local height, sum = 0, Vector3.zero
 	for _, ice in body:GetChildren() do
 		if ice.Name == "Ice" and ice:IsA("BasePart") then
-			bottom = math.min(bottom, ice.Position.Y - ice.Size.Y / 2)
+			rotation, size = ice.CFrame.Rotation, ice.Size
+			height += ice.Size.Y
+			sum += ice.Position * ice.Size.Y
 		end
 	end
-	return bottom + Config.body.iceMargin / 2
+	return rotation + sum / height, Vector3.new(size.X, height, size.Z)
+end
+
+-- Hauteur des pieds, déduite du bloc de glace.
+function FrozenBodyModel.getBottom(body: Model): number
+	local center, size = FrozenBodyModel.getIce(body)
+	return center.Position.Y - size.Y / 2 + Config.body.iceMargin / 2
 end
 
 -- Roblox interdit par défaut de copier un personnage. L'autorisation est donnée à tous, dès leur

@@ -94,6 +94,8 @@ Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la
 | Pack Hiver | Les trois ensemble | 179 Robux |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
 
+Avant d'acheter, le joueur voit la pose ou la glace sur son propre avatar gelé. Cet aperçu n'est visible que par lui.
+
 Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs/production/monetization/passes) : on paie une fois et on garde.
 
 ## 8. Hors périmètre du MVP

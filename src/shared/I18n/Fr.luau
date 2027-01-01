@@ -94,6 +94,8 @@ return {
 	packIncluded = "Dans le pack",
 	packOwned = "Déjà à toi",
 	shopLocked = "À débloquer",
+	shopView = "Voir",
+	shopBack = "Retour",
 	shopBuy = "Acheter\nles 3",
 	shopBuyPack = "Acheter\nle pack",
 	shopOwned = "Merci !\nTout est à toi",

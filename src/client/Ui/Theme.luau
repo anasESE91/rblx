@@ -54,7 +54,6 @@ function Theme.createButton(size: UDim2, position: UDim2, anchor: Vector2): Text
 	return button
 end
 
--- Grand panneau opaque sous la barre de phase, qui passe devant les autres écrans.
 -- Zone de boutons dans un panneau, trois par ligne, sous les `top` premiers pixels.
 function Theme.createGrid(panel: GuiObject, top: number, cellHeight: number): Frame
 	local area = Instance.new("Frame")
@@ -70,6 +69,7 @@ function Theme.createGrid(panel: GuiObject, top: number, cellHeight: number): Fr
 	return area
 end
 
+-- Grand panneau opaque sous la barre de phase, qui passe devant les autres écrans.
 function Theme.createPanel(name: string): TextLabel
 	local panel =
 		Theme.createLabel(UDim2.new(1, -16, 1, -42), UDim2.new(0.5, 0, 0, 38), Vector2.new(0.5, 0))

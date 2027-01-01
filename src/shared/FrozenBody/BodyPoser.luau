@@ -5,9 +5,7 @@
 -- On les replace donc une par une, du bassin vers les mains, avec tout ce qui y est attaché.
 -- Les articulations reçoivent le même angle : Roblox n'a aucune raison de redresser un membre.
 
-local ServerScriptService = game:GetService("ServerScriptService")
-
-local FrozenPoses = require(ServerScriptService.Server.Domain.FrozenPoses)
+local FrozenPoses = require(script.Parent.FrozenPoses)
 
 type Save = (firstOffset: CFrame, secondOffset: CFrame) -> ()
 type Link = {
