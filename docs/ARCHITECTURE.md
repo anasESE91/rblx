@@ -211,7 +211,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 |---|---|
 | Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas et ne changent pas avec le nombre d'humains |
 | Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et la nuit le brouillard de la tempête cache son apparition |
-| Deviner un remplacement par un détail | Même vitesse, mêmes sons, mêmes animations et même affichage pour un clone et un humain |
+| Deviner un remplacement par un détail | Même vitesse, mêmes animations et même apparence pour un clone et un humain. Ce qui change est sur l'écran et dans les oreilles du joueur concerné : son objectif secret, et le froid, qu'un clone ne ressent plus |
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
 | Inonder le serveur de messages | Limite par joueur et par type de message |
 | Modifier sa progression | Aucun message ne permet d'envoyer de l'expérience |
@@ -238,7 +238,9 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Pour la même raison, un corps gelé perd la lumière et les particules de sa tenue, et ses cristaux ne brillent plus. Les achats d'un joueur ne sont envoyés qu'à lui.
 
-Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne, corps et joueurs proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+
+Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 

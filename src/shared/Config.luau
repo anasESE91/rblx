@@ -163,6 +163,18 @@ local Config = {
 		witnessDistance = 35,
 		seconds = 8,
 	},
+	-- Froid ressenti par un joueur seul, sur son écran seulement. Il est au plus fort au bout de
+	-- `isolation.seconds`.
+	cold = {
+		graceSeconds = 1.5,
+		recoverSeconds = 1.5,
+		-- Temps entre deux battements de cœur, au début puis au plus fort.
+		slowBeatSeconds = 1.1,
+		fastBeatSeconds = 0.55,
+		-- Durée d'un battement à l'écran.
+		pulseSeconds = 0.4,
+		checkSeconds = 0.25,
+	},
 	-- La tempête prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs.
 	storm = {
 		playersPerClone = 4,
@@ -237,6 +249,7 @@ local Config = {
 		fire = { id = 0, volume = 0.5 },
 		breakdown = { id = 0, volume = 0.6 },
 		discovery = { id = 0, volume = 0.7 },
+		heartbeat = { id = 0, volume = 0.8 },
 		checkSeconds = 0.5,
 	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.

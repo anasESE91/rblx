@@ -1,8 +1,8 @@
 --!strict
 -- Sons du jeu, joués seulement sur l'appareil du joueur.
 --
--- Ils ne dépendent que de ce que le joueur voit déjà : la météo, le feu, la panne et les corps
--- proches. Un remplacement ne déclenche aucun son chez les autres.
+-- Ils ne dépendent que de ce que le joueur voit déjà : la météo, le feu, la panne, les corps et
+-- les joueurs proches. Un remplacement ne déclenche aucun son chez les autres.
 
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +21,7 @@ local FADE = TweenInfo.new(1)
 local targets: { [Sound]: number } = {}
 local foundBodies: { [string]: boolean } = {}
 local discovery: Sound? = nil
+local heartbeat: Sound? = nil
 
 -- nil tant que le son n'est pas choisi dans Config : le jeu marche sans.
 local function createSound(
@@ -60,6 +61,14 @@ function SoundController.onBodyShown(body: Model)
 	end
 end
 
+-- Un battement de cœur, plus fort quand `strength` approche de 1.
+function SoundController.beat(strength: number)
+	if heartbeat then
+		heartbeat.Volume = Config.sounds.heartbeat.volume * strength
+		heartbeat:Play()
+	end
+end
+
 function SoundController.setPhase(phase: string)
 	if phase == "lobby" then
 		table.clear(foundBodies)
@@ -67,7 +76,7 @@ function SoundController.setPhase(phase: string)
 end
 
 local function reportMissing()
-	for _, name in { "storm", "fire", "breakdown", "discovery" } do
+	for _, name in { "storm", "fire", "breakdown", "discovery", "heartbeat" } do
 		if (Config.sounds :: any)[name].id == 0 then
 			print(`[Remplacé] Son « {name} » pas encore choisi`)
 		end
@@ -85,6 +94,7 @@ function SoundController.start()
 		reportMissing()
 	end
 	discovery = createSound("discovery", Config.sounds.discovery, SoundService, false)
+	heartbeat = createSound("heartbeat", Config.sounds.heartbeat, SoundService, false)
 	local storm = createSound("storm", Config.sounds.storm, SoundService, true)
 	local breakdown = createSound("breakdown", Config.sounds.breakdown, SoundService, false)
 	if breakdown then

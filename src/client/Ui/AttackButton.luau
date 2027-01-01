@@ -3,13 +3,13 @@
 -- téléphones. Le bouton s'allume quand une cible semble possible.
 -- C'est une aide : le serveur vérifie tout et ne répond pas à une demande refusée.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Aim = require(ReplicatedStorage.Shared.Aim)
 local ClickController = require(script.Parent.Parent.Controllers.ClickController)
 local Config = require(ReplicatedStorage.Shared.Config)
+local NearbyController = require(script.Parent.Parent.Controllers.NearbyController)
 local NetController = require(script.Parent.Parent.Controllers.NetController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
@@ -18,40 +18,14 @@ local KEY = Enum.KeyCode.F
 
 local AttackButton = {}
 
-local function getPosition(player: Player): Vector3?
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	return if root and root:IsA("BasePart") then root.Position else nil
-end
-
--- Un rôdeur se reconnaît à son apparence. Il n'est ni une cible ni un témoin.
-local function isProwler(player: Player): boolean
-	local character = player.Character
-	return character ~= nil and character:FindFirstChild("ProwlerLook") ~= nil
-end
-
 -- Renvoie la cible la plus proche si personne d'autre n'est en vue.
 local function findTarget(): Player?
-	local here = getPosition(Players.LocalPlayer)
-	if not here then
+	local witnesses = NearbyController.listWitnesses()
+	if not witnesses or #witnesses ~= 1 then
 		return nil
 	end
-	local target: Player? = nil
-	local others = 0
-	for _, player in Players:GetPlayers() do
-		local isOther = player ~= Players.LocalPlayer and not isProwler(player)
-		local position = if isOther then getPosition(player) else nil
-		if position then
-			local distance = (position - here).Magnitude
-			if distance <= Config.isolation.witnessDistance then
-				others += 1
-			end
-			if distance <= Config.attack.reach then
-				target = player
-			end
-		end
-	end
-	return if others == 1 then target else nil
+	local only = witnesses[1]
+	return if only.distance <= Config.attack.reach then only.player else nil
 end
 
 function AttackButton.create(screen: ScreenGui)
@@ -89,7 +63,7 @@ function AttackButton.create(screen: ScreenGui)
 			return
 		end
 		refresh()
-		local position = if target then getPosition(target) else nil
+		local position = if target then NearbyController.getPosition(target) else nil
 		if not target or not position then
 			return
 		end

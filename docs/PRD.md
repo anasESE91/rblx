@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.4, du 1er janvier 2027 : ajout des tenues dans la boutique
+- **Version** : 1.5, du 1er janvier 2027 : ajout du froid quand on est seul
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -46,6 +46,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
+- **Le froid** : un joueur seul dehors la nuit voit du givre avancer sur son écran et entend son cœur accélérer, pendant 8 secondes. Ensuite, la tempête peut le prendre. Revenir près de quelqu'un ou au chaud arrête tout.
 - **La tenue** : chacun garde le visage de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
