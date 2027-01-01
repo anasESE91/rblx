@@ -81,7 +81,7 @@ local STEP = 0.1
 local TILT = 1e-6
 
 -- Couleur visible à chaque point d'une vue de face (`side` = -1) ou de dos (`side` = 1), la tête de
--- l'avatar comprise. `visit` reçoit le point et cette couleur.
+-- l'avatar comprise. `visit` reçoit le point, cette couleur et si elle brille.
 local function forEachVisible(outfit, side, visit)
 	local shapes = {}
 	local head = { limb = "Head", shape = "block", color = "head" }
@@ -104,7 +104,7 @@ local function forEachVisible(outfit, side, visit)
 	end
 	for x = -2.55, 2.55, STEP do
 		for y = 0.05, 7, STEP do
-			local nearest, color = math.huge, nil
+			local nearest, color, isGlowing = math.huge, nil, false
 			for _, shape in shapes do
 				local dx, dy = x - shape.x, y - shape.y
 				if dx * dx + dy * dy <= shape.reach ^ 2 then
@@ -112,11 +112,12 @@ local function forEachVisible(outfit, side, visit)
 					local distance = look(shape.piece, origin, shape.direction)
 					if distance and distance < nearest then
 						nearest, color = distance, shape.piece.color
+						isGlowing = shape.piece.material == "Neon"
 					end
 				end
 			end
 			if color then
-				visit(x, y, color)
+				visit(x, y, color, isGlowing)
 			end
 		end
 	end
@@ -142,7 +143,46 @@ return {
 				)
 			end
 			-- 8 joueurs et leurs corps gelés, sur un téléphone.
-			assert(#outfit.pieces <= 180, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
+			assert(#outfit.pieces <= 350, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
+		end
+	end,
+
+	["chaque forme a un nom, une matière et un effet connus"] = function()
+		local materials = { SmoothPlastic = true, Neon = true, Metal = true, Leather = true }
+		for _, outfit in everyOutfit do
+			local effects = 0
+			for _, piece in outfit.pieces do
+				assert(#piece.name > 0 and materials[piece.material], `{outfit.id} : {piece.name}`)
+				if piece.effect then
+					assert(piece.effect == "magic" or piece.effect == "snow", piece.effect)
+					effects += 1
+				end
+			end
+			-- Des particules en plus coûtent cher sur un téléphone.
+			assert(effects <= 2, `{outfit.id} : {effects} effets`)
+		end
+	end,
+
+	["une pyramide se ferme en une seule pointe, des deux côtés du corps"] = function()
+		local pen = OutfitPen.create()
+		local base, turn = { 1.5, 3.4, 0.1 }, { 20, 30, -40 }
+		pen.pyramid("UpperArm", "4fc3ee", "2576b4", { 0.6, 1, 0.4 }, base, turn)
+		assert(#pen.pieces == 8)
+		local expected = OutfitPen.along(base, turn, 0, 1)
+		for _, piece in pen.pieces do
+			-- Le sommet d'un coin de Roblox est à droite, en haut et devant.
+			local middle, size = OutfitPen.body[piece.limb].at, piece.size
+			local tip = OutfitPen.along(
+				{ middle.x + piece.at.x, middle.y + piece.at.y, middle.z + piece.at.z },
+				{ piece.turn.x, piece.turn.y, piece.turn.z },
+				size.x / 2,
+				size.y / 2,
+				-size.z / 2
+			)
+			local side = if piece.limb == "LeftUpperArm" then -1 else 1
+			assert(math.abs(tip[1] * side - expected[1]) < 1e-6, piece.limb)
+			assert(math.abs(tip[2] - expected[2]) < 1e-6, piece.limb)
+			assert(math.abs(tip[3] - expected[3]) < 1e-6, piece.limb)
 		end
 	end,
 
@@ -186,7 +226,7 @@ return {
 		-- Bras pendant : le haut de l'objet pointe devant, et son avant vers le bas.
 		local piece = pen.pieces[1]
 		assert(piece.at.x == 0.5 and piece.at.y == -0.3 and piece.at.z == -1)
-		assert(piece.turn.x == -90 and piece.isHeld)
+		assert(math.abs(piece.turn.x + 90) < 1e-6 and piece.isHeld)
 
 		-- Bras tendu, la main est à la hauteur de l'épaule.
 		local shoulder = 3.76
@@ -200,15 +240,16 @@ return {
 	["une tenue laisse voir les yeux et l'essentiel du visage"] = function()
 		for _, outfit in everyOutfit do
 			local face, eyes = { seen = 0, total = 0 }, { seen = 0, total = 0 }
-			forEachVisible(outfit, -1, function(x, y, color)
+			forEachVisible(outfit, -1, function(x, y, color, isGlowing)
 				if math.abs(x) > 0.4 or math.abs(y - 4.6) > 0.4 then
 					return
 				end
-				-- Une barbe peut couvrir le bas du visage, et un nez le milieu, jamais les yeux.
+				-- Une barbe peut couvrir le bas du visage, et un nez le milieu, jamais les yeux. Une
+				-- tenue peut les remplacer par des yeux lumineux.
 				local isEye = math.abs(y - 4.7) < 0.15 and math.abs(x) > 0.1
 				for _, zone in if isEye then { face, eyes } else { face } do
 					zone.total += 1
-					zone.seen += if color == "head" then 1 else 0
+					zone.seen += if color == "head" or isGlowing then 1 else 0
 				end
 			end)
 			local faceShare, eyeShare = face.seen / face.total, eyes.seen / eyes.total

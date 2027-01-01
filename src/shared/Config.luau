@@ -27,6 +27,17 @@ local packs: { [string]: { passId: number, passes: { string } } } = {
 -- bûcheron. Pour les lampes, ce sont celles de `cosmetics`.
 local free: { [string]: string } = { pose = "random", ice = "plain", outfit = "lumberjack" }
 
+-- Petites particules autour d'une tenue.
+export type Particles = {
+	color: string,
+	size: number,
+	rate: number,
+	seconds: number,
+	speed: number,
+	rise: number,
+	glow: number,
+}
+
 local Config = {
 	players = {
 		min = 4,
@@ -93,6 +104,31 @@ local Config = {
 		},
 		-- Animation de Roblox pour tenir un objet, bras droit tendu.
 		holdAnimation = "rbxassetid://507768375",
+		-- Effets d'une tenue, légers pour les téléphones. `rate` : particules par seconde. `rise` :
+		-- vers le haut, ou vers le bas si elle est négative.
+		magic = {
+			-- Moins loin qu'une lampe : un bâton n'aide pas à voir la nuit.
+			lightRange = 7,
+			lightBrightness = 0.7,
+			particles = {
+				color = "6fdcff",
+				size = 0.2,
+				rate = 6,
+				seconds = 1.2,
+				speed = 0.8,
+				rise = 0.8,
+				glow = 0.8,
+			},
+		},
+		snow = {
+			color = "e6f2ff",
+			size = 0.14,
+			rate = 6,
+			seconds = 2.2,
+			speed = 0.9,
+			rise = -1,
+			glow = 0.3,
+		},
 	},
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
 	-- à un autre, à plus de `appearBeyond` studs des joueurs : personne ne le voit surgir.

@@ -11,8 +11,10 @@ local ATTRIBUTES = {
 	-- Sur les copies de corps gelés, envoyées aux joueurs proches seulement.
 	PieceCount = true,
 	SentAt = true,
-	-- Sur la tenue d'un joueur : sa couleur, et les accessoires que cache sa coiffe.
+	-- Sur la tenue d'un joueur : sa couleur, les formes tenues en main, et les accessoires que cache
+	-- sa coiffe.
 	PlayerColor = true,
+	IsHeld = true,
 	OutfitTransparency = true,
 }
 local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true }

@@ -78,7 +78,7 @@ assets/              carte et modèles en .rbxmx
 - Noms dans le code en anglais. Commentaires et documentation en français.
 - Modules et services en `PascalCase`, variables et fonctions en `camelCase`.
 - `Domain/` : pas de `game`, `workspace`, `Instance` ni horloge ou hasard directs. Tout passe en paramètre.
-- Dans `Domain/`, `I18n/` et les dessins de tenues (`Outfit/`, sauf `OutfitModel`), `require("./Voisin")` seulement. Pas de fichier `init.luau`.
+- Dans `Domain/`, `I18n/` et les dessins de tenues (`Outfit/`, sauf `OutfitModel` et `OutfitEffects`), `require("./Voisin")` seulement. Pas de fichier `init.luau`.
 - Durées, distances et quantités dans `src/shared/Config.luau`, jamais en dur.
 - Textes affichés dans `src/shared/I18n/`, en anglais et en français. Les écrans les lisent avec `TextController.get()`.
 - Commits conventionnels, description en français : `feat: ajouter le vote d'exil`.

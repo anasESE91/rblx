@@ -3,14 +3,14 @@
 
 local BodyPoser = require(script.Parent.Parent.FrozenBody.BodyPoser)
 local Config = require(script.Parent.Parent.Config)
+local OutfitEffects = require(script.Parent.OutfitEffects)
 local OutfitFit = require(script.Parent.OutfitFit)
 local OutfitPen = require(script.Parent.OutfitPen)
 local Outfits = require(script.Parent.Outfits)
 
 local FOLDER_NAME = "Outfit"
-local PIECE_NAME = "Piece"
--- Forme d'un objet tenu en main.
-local HELD_NAME = "Held"
+-- Nom de l'animation qui tient un objet en main.
+local HOLD_TRACK = "Hold"
 
 -- Part de noir dans la version sombre de la couleur du joueur.
 local SHADE = 0.4
@@ -137,7 +137,10 @@ end
 local function createPart(piece: OutfitPen.Piece, size: Vector3): Part
 	local shape = piece.shape
 	local part = Instance.new("Part")
-	part.Name = if piece.isHeld then HELD_NAME else PIECE_NAME
+	part.Name = piece.name
+	if piece.isHeld then
+		part:SetAttribute("IsHeld", true)
+	end
 	part.Size = size
 	if shape == "ball" then
 		-- Une boule de Roblox reste ronde. Ce modèle accepte d'être aplati ou allongé.
@@ -150,9 +153,11 @@ local function createPart(piece: OutfitPen.Piece, size: Vector3): Part
 		part.Size = Vector3.new(size.Y, size.X, size.Z)
 	elseif shape == "wedge" then
 		part.Shape = Enum.PartType.Wedge
+	elseif shape == "corner" then
+		part.Shape = Enum.PartType.CornerWedge
 	end
-	-- Lisse : le tissu de Roblox assombrit beaucoup les couleurs.
-	part.Material = if piece.isGlowing then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	-- Lisse le plus souvent : le tissu de Roblox assombrit beaucoup les couleurs.
+	part.Material = (Enum.Material :: any)[piece.material]
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
@@ -174,7 +179,12 @@ end
 -- La tenue a un objet à tenir, comme un sceptre.
 function OutfitModel.isHolding(character: Model): boolean
 	local outfit = OutfitModel.find(character)
-	return outfit ~= nil and outfit:FindFirstChild(HELD_NAME) ~= nil
+	for _, part in if outfit then outfit:GetChildren() else {} do
+		if part:GetAttribute("IsHeld") then
+			return true
+		end
+	end
+	return false
 end
 
 -- Tend le bras droit tant que la tenue a un objet à tenir. Lancé par le serveur, tous le voient.
@@ -186,7 +196,7 @@ function OutfitModel.hold(character: Model)
 	local animation = Instance.new("Animation")
 	animation.AnimationId = Config.outfit.holdAnimation
 	local track = animator:LoadAnimation(animation)
-	track.Name = HELD_NAME
+	track.Name = HOLD_TRACK
 	track.Priority = Enum.AnimationPriority.Action
 	track.Looped = true
 	track:Play()
@@ -200,10 +210,12 @@ function OutfitModel.freeze(body: Model)
 		return
 	end
 	for _, part in outfit:GetChildren() do
-		if part.Name == HELD_NAME then
+		if part:GetAttribute("IsHeld") then
 			part:Destroy()
 		elseif part:IsA("BasePart") then
-			part.Material = Enum.Material.SmoothPlastic
+			if part.Material == Enum.Material.Neon then
+				part.Material = Enum.Material.SmoothPlastic
+			end
 			local weld = part:FindFirstChildOfClass("WeldConstraint")
 			if weld then
 				weld:Destroy()
@@ -215,7 +227,7 @@ end
 function OutfitModel.remove(character: Model)
 	local animator = getAnimator(character)
 	for _, track in if animator then animator:GetPlayingAnimationTracks() else {} do
-		if track.Name == HELD_NAME then
+		if track.Name == HOLD_TRACK then
 			track:Stop()
 		end
 	end
@@ -271,6 +283,9 @@ function OutfitModel.dress(character: Model, outfit: Outfits.Outfit, playerColor
 		)
 		local part = createPart(piece, size)
 		part.Color = getColor(piece.color)
+		if piece.effect then
+			OutfitEffects.add(part, piece.effect)
+		end
 		-- Place sur le personnage debout, puis par rapport au membre, qui peut être en mouvement.
 		local place = rest[piece.limb]:Inverse() * CFrame.new(at.x, at.y, at.z) * turn
 		if piece.shape == "cylinder" then

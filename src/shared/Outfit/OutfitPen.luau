@@ -5,8 +5,10 @@
 -- et l'avant vers -z. Un membre qui existe des deux côtés se dessine à droite : le gauche suit.
 
 export type Axes = { x: number, y: number, z: number }
-export type Shape = "block" | "ball" | "cylinder" | "wedge"
+export type Shape = "block" | "ball" | "cylinder" | "wedge" | "corner"
 export type Piece = {
+	-- Ce qu'elle représente, comme "Crown". C'est son nom dans Studio.
+	name: string,
 	limb: string,
 	shape: Shape,
 	-- Couleur, ou "player" et "playerShade" pour celle du joueur et sa version plus sombre, ou "skin"
@@ -16,10 +18,12 @@ export type Piece = {
 	-- Place depuis le milieu du membre, et angles en degrés.
 	at: Axes,
 	turn: Axes,
-	-- Cristal lumineux.
-	isGlowing: boolean,
+	-- Nom d'une matière de Roblox. "Neon" brille.
+	material: string,
 	-- Objet tenu en main, que `OutfitPen.hold` dessine.
 	isHeld: boolean,
+	-- Lumière et particules qui partent d'elle, décrites dans `OutfitEffects`.
+	effect: string?,
 }
 -- Un cercle de boules : rayons, et angles du début et de la fin. 0 est devant, 90 à droite.
 export type Ring = { count: number, x: number, z: number, from: number?, to: number? }
@@ -105,13 +109,13 @@ local function addTurn(turn: Triple, next: Triple): Triple
 	}
 end
 
--- Point placé à `x`, `y` sur une forme tournée de `turn`.
-function OutfitPen.along(at: Triple, turn: Triple, x: number, y: number): Triple
-	local r = toRotation(turn)
+-- Point placé à `x`, `y` et `z` sur une forme tournée de `turn`.
+function OutfitPen.along(at: Triple, turn: Triple, x: number, y: number, z: number?): Triple
+	local r, depth = toRotation(turn), z or 0
 	return {
-		at[1] + r[1] * x + r[2] * y,
-		at[2] + r[4] * x + r[5] * y,
-		at[3] + r[7] * x + r[8] * y,
+		at[1] + r[1] * x + r[2] * y + r[3] * depth,
+		at[2] + r[4] * x + r[5] * y + r[6] * depth,
+		at[3] + r[7] * x + r[8] * y + r[9] * depth,
 	}
 end
 
@@ -120,10 +124,23 @@ function OutfitPen.face(degrees: number, lean: number): Triple
 	return addTurn({ 0, -degrees, 0 }, { lean, 0, 0 })
 end
 
-function OutfitPen.create()
+-- Les quatre quarts d'une pyramide, ceux de devant d'abord, chacun avec l'angle qui met sa pointe au
+-- milieu.
+local QUARTERS = {
+	{ x = 1, z = -1, turn = 180, isLight = true },
+	{ x = -1, z = -1, turn = -90, isLight = false },
+	{ x = 1, z = 1, turn = 90, isLight = false },
+	{ x = -1, z = 1, turn = 0, isLight = true },
+}
+
+-- `materials` : matière de chaque couleur. Les autres sont lisses.
+function OutfitPen.create(materials: { [string]: string }?)
 	local pieces: { Piece } = {}
 	local pen = { pieces = pieces }
+	local materialOf = materials or {} :: { [string]: string }
 	local isGlowing, isHeld = false, false
+	local currentName = "Piece"
+	local currentEffect: string? = nil
 
 	local function add(
 		limb: string,
@@ -138,24 +155,43 @@ function OutfitPen.create()
 		for _, copy in getCopies(limb) do
 			local middle, side = OutfitPen.body[copy.name].at, copy.side
 			local place = { x = x * side - middle.x, y = y - middle.y, z = z - middle.z }
-			local tilt = angles[1]
+			local copySize, copyTurn = size, { angles[1], angles[2] * side, angles[3] * side }
+			if shape == "corner" and side < 0 then
+				-- Le reflet d'un coin est le même coin, tourné d'un quart de tour.
+				copySize = { size[3], size[2], size[1] }
+				copyTurn = addTurn(copyTurn, { 0, 90, 0 })
+			end
 			if isHeld then
 				-- Le bras est dessiné pendant, mais il se tend devant pour tenir un objet : ce qui est
 				-- vers l'avant pointera alors vers le haut.
 				place = { x = x, y = z, z = -y }
-				tilt -= 90
+				copyTurn = addTurn({ -90, 0, 0 }, copyTurn)
 			end
 			table.insert(pieces, {
+				name = currentName,
 				limb = copy.name,
 				shape = shape,
 				color = color,
-				size = toAxes(size, 1),
+				size = toAxes(copySize, 1),
 				at = place,
-				turn = { x = tilt, y = angles[2] * side, z = angles[3] * side },
-				isGlowing = isGlowing,
+				turn = toAxes(copyTurn, 1),
+				material = if isGlowing then "Neon" else materialOf[color] or "SmoothPlastic",
 				isHeld = isHeld,
+				effect = currentEffect,
 			})
 		end
+	end
+
+	-- Nom des formes dessinées ensuite.
+	function pen.name(name: string)
+		currentName = name
+	end
+
+	-- Ce que `draw` dessine porte cet effet.
+	function pen.effect(name: string, draw: () -> ())
+		currentEffect = name
+		draw()
+		currentEffect = nil
 	end
 
 	-- Ce que `draw` dessine brille.
@@ -241,16 +277,6 @@ function OutfitPen.create()
 		end
 	end
 
-	-- Cristal : une colonne avec une pointe. `size` : largeur, hauteur, épaisseur.
-	function pen.crystal(limb: string, color: string, size: Triple, at: Triple, turn: Triple?)
-		local angles = turn or { 0, 0, 0 }
-		add(limb, "block", color, size, at, angles)
-		-- La pointe est un carré posé sur un coin, au bout de la colonne.
-		local tip = OutfitPen.along(at, angles, 0, size[2] / 2)
-		local side = size[1] / math.sqrt(2)
-		add(limb, "block", color, { side, side, size[3] }, tip, { angles[1], 0, angles[3] + 45 })
-	end
-
 	-- Éclat pointu à deux facettes, une claire et une sombre. `size` : largeur, hauteur, épaisseur.
 	-- `at` est le milieu de sa base.
 	function pen.spike(
@@ -272,6 +298,94 @@ function OutfitPen.create()
 				addTurn(angles, { 0, side * -90, 0 })
 			)
 		end
+	end
+
+	-- Pyramide à facettes claires et sombres. Dans `glow`, seules les claires brillent. `at` est le
+	-- milieu de sa base. `count` : nombre de quarts, quand le derrière ne se voit pas.
+	function pen.pyramid(
+		limb: string,
+		light: string,
+		dark: string,
+		size: Triple,
+		at: Triple,
+		turn: Triple?,
+		count: number?
+	)
+		local angles, wasGlowing = turn or { 0, 0, 0 }, isGlowing
+		for index, quarter in QUARTERS do
+			if index > (count or #QUARTERS) then
+				break
+			end
+			local width, depth = size[1] / 2, size[3] / 2
+			isGlowing = wasGlowing and quarter.isLight
+			add(
+				limb,
+				"corner",
+				if quarter.isLight then light else dark,
+				if quarter.turn % 180 == 0
+					then { width, size[2], depth }
+					else { depth, size[2], width },
+				OutfitPen.along(
+					at,
+					angles,
+					quarter.x * width / 2,
+					size[2] / 2,
+					quarter.z * depth / 2
+				),
+				addTurn(angles, { 0, quarter.turn, 0 })
+			)
+		end
+		isGlowing = wasGlowing
+	end
+
+	-- Cristal taillé, une arête devant. `size` : largeur, hauteur de la pointe du haut, puis de celle
+	-- du bas, qui peut être nulle. `isSet` : posé contre une surface, qui cache son dos.
+	function pen.crystal(
+		limb: string,
+		light: string,
+		dark: string,
+		size: Triple,
+		at: Triple,
+		turn: Triple?,
+		isSet: boolean?
+	)
+		local angles, side = turn or { 0, 0, 0 }, size[1] / math.sqrt(2)
+		local edge, count = { 0, 45, 0 }, if isSet then 3 else 4
+		pen.pyramid(limb, light, dark, { side, size[2], side }, at, addTurn(angles, edge), count)
+		if size[3] > 0 then
+			local down = addTurn(addTurn(angles, { 0, 0, 180 }), edge)
+			pen.pyramid(limb, light, dark, { side, size[3], side }, at, down, count)
+		end
+	end
+
+	-- Gros cristal : une colonne et sa pointe. `size` : largeur, puis hauteur de chacune.
+	function pen.column(
+		limb: string,
+		light: string,
+		dark: string,
+		size: Triple,
+		at: Triple,
+		turn: Triple?
+	)
+		local angles, side = turn or { 0, 0, 0 }, size[1] / math.sqrt(2)
+		local middle = OutfitPen.along(at, angles, 0, size[2] / 2)
+		add(limb, "block", dark, { side, size[2], side }, middle, addTurn(angles, { 0, 45, 0 }))
+		local top = OutfitPen.along(at, angles, 0, size[2])
+		pen.crystal(limb, light, dark, { size[1], size[3], 0 }, top, angles)
+	end
+
+	-- Pierre taillée en losange, qui dépasse vers l'avant. `size` : largeur, puis relief.
+	function pen.gem(
+		limb: string,
+		light: string,
+		dark: string,
+		size: Triple,
+		at: Triple,
+		turn: Triple?
+	)
+		local side = size[1] / math.sqrt(2)
+		local front = addTurn(turn or { 0, 0, 0 }, addTurn({ -90, 0, 0 }, { 0, 45, 0 }))
+		pen.pyramid(limb, light, dark, { side, size[2], side }, at, front)
 	end
 
 	return pen
