@@ -110,7 +110,7 @@ stateDiagram-v2
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
 - **La tempête** prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs. Vingt secondes avant la fin de la nuit 1, s'il n'y a aucun clone, elle prend le joueur le plus exposé, même au chalet.
-- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques.
+- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques. Il attaque d'un clic droit court sur le joueur, avec la touche F ou avec le bouton « Geler » sur téléphone : les trois envoient la même demande, vérifiée par le serveur.
 - **Un corps gelé** reste à l'endroit exact jusqu'à la fin de la partie. Un témoin proche ne le voit pas surgir : il le découvre après s'être éloigné une fois. Une victime prise au chalet devant les autres laisse son corps au dernier endroit où elle était dehors.
 - **Un rôdeur** est un exilé, un retardataire ou un joueur revenu après avoir quitté. Il attaque comme un clone, ne vote pas, ne nourrit pas le feu et ne compte pas à l'aube. Un retardataire arrivé pendant l'intro joue comme humain.
 - **Le salon** est une pièce fermée, 200 studs au-dessus du chalet, cachée par le brouillard. On y attend entre deux parties. Pendant une partie, le serveur ramène au chalet toute personne qui s'y trouverait.

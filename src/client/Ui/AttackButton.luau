@@ -1,14 +1,20 @@
 --!strict
--- Bouton « Geler » du clone et du rôdeur. Il s'allume quand une cible semble possible.
+-- Attaque du clone et du rôdeur : clic droit sur un joueur, touche F, ou bouton « Geler » pour les
+-- téléphones. Le bouton s'allume quand une cible semble possible.
 -- C'est une aide : le serveur vérifie tout et ne répond pas à une demande refusée.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
+local Aim = require(ReplicatedStorage.Shared.Aim)
+local ClickController = require(script.Parent.Parent.Controllers.ClickController)
 local Config = require(ReplicatedStorage.Shared.Config)
 local NetController = require(script.Parent.Parent.Controllers.NetController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
+
+local KEY = Enum.KeyCode.F
 
 local AttackButton = {}
 
@@ -53,26 +59,54 @@ function AttackButton.create(screen: ScreenGui)
 	local readyAt = 0
 	local target: Player? = nil
 
+	-- Avec un clavier, le bouton rappelle aussi comment attaquer sans lui.
+	local hasKeyboard = UserInputService.KeyboardEnabled
+	local readyText = if hasKeyboard
+		then `{texts.freeze}\n<font size="14">{texts.freezeKeys}</font>`
+		else texts.freeze
+
 	-- À droite, au-dessus du bouton de saut des téléphones.
 	local button = Theme.createButton(
-		UDim2.fromOffset(100, Theme.buttonHeight),
+		UDim2.fromOffset(if hasKeyboard then 140 else 100, Theme.buttonHeight),
 		UDim2.new(1, -16, 0.5, 0),
 		Vector2.new(1, 0.5)
 	)
 	button.Name = "AttackButton"
+	button.RichText = true
 	button.Visible = false
 	button.Parent = screen
 
 	local function refresh()
 		local left = math.max(0, math.ceil(readyAt - workspace:GetServerTimeNow()))
 		target = if left == 0 then findTarget() else nil
-		button.Text = if left > 0 then `{texts.freeze} · {left}` else texts.freeze
+		button.Text = if left > 0 then `{texts.freeze} · {left}` else readyText
 		button.BackgroundColor3 = if target then Theme.colors.danger else Theme.colors.panel
 	end
 
-	button.Activated:Connect(function()
-		if target then
+	-- `ray` : où le joueur a cliqué. Sans lui, la cible est la seule personne à portée.
+	local function attack(ray: Ray?)
+		if not button.Visible then
+			return
+		end
+		refresh()
+		local position = if target then getPosition(target) else nil
+		if not target or not position then
+			return
+		end
+		local radius = Config.attack.clickRadius
+		if not ray or Aim.isOnTarget(ray.Origin, ray.Direction, position, radius) then
 			NetController.request("RequestFreeze", target.UserId)
+		end
+	end
+
+	button.Activated:Connect(function()
+		attack()
+	end)
+	ClickController.onRightClick(attack)
+	UserInputService.InputBegan:Connect(function(input, isUsed)
+		-- `isUsed` : le joueur écrit dans le chat.
+		if input.KeyCode == KEY and not isUsed then
+			attack()
 		end
 	end)
 	task.spawn(function()

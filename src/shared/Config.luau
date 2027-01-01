@@ -92,6 +92,11 @@ local Config = {
 		reach = 10,
 		firstSeconds = 15,
 		cooldownSeconds = 35,
+		-- Un clic droit plus long, ou pendant lequel la souris bouge plus, tourne la caméra.
+		clickSeconds = 0.35,
+		clickPixels = 12,
+		-- Marge autour du corps visé, en studs : on voit mal dans la tempête.
+		clickRadius = 3.5,
 	},
 	-- Temps entre deux contrôles de la porte du chalet, interdite aux rôdeurs.
 	prowlers = {

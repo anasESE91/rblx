@@ -47,6 +47,7 @@ return {
 	prowlerText = "Tu restes dehors, dans la tempête. Gèle ceux qui marchent seuls.",
 	goalProwler = "Rôdeur : gèle ceux qui sont seuls",
 	freeze = "Geler",
+	freezeKeys = "Clic droit ou F",
 	goalClone = "Secret : remplace les humains",
 
 	vote = "Voter",

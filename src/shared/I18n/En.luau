@@ -47,6 +47,7 @@ return {
 	prowlerText = "You are stuck outside in the storm. Freeze anyone who walks alone.",
 	goalProwler = "Prowler: freeze anyone alone",
 	freeze = "Freeze",
+	freezeKeys = "Right-click or F",
 	goalClone = "Secret: replace the humans",
 
 	vote = "Vote",
