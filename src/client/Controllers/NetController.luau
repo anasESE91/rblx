@@ -16,6 +16,7 @@ function NetController.request(name: Net.RequestName, ...: any)
 	getMessage(name):FireServer(...)
 end
 
+-- Une seule fois par message : ceux qui arrivent avant tout écouteur ne vont qu'au premier.
 function NetController.onEvent(
 	name: Net.PublicEventName | Net.PrivateEventName,
 	handler: (...any) -> ()
