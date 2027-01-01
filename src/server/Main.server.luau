@@ -10,6 +10,7 @@ local CosmeticService = require(ServerScriptService.Server.Services.CosmeticServ
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local LeaderboardService = require(ServerScriptService.Server.Services.LeaderboardService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local MovementService = require(ServerScriptService.Server.Services.MovementService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local OutfitService = require(ServerScriptService.Server.Services.OutfitService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
@@ -23,6 +24,7 @@ local SurvivalService = require(ServerScriptService.Server.Services.SurvivalServ
 local VoteService = require(ServerScriptService.Server.Services.VoteService)
 
 NetService.start()
+MovementService.start()
 InvestigationService.start()
 SurvivalService.start()
 SurpriseService.start(SurvivalService.canFireDip)

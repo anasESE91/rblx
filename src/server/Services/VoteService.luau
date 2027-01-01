@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local ExileVote = require(ServerScriptService.Server.Domain.ExileVote)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local MovementService = require(ServerScriptService.Server.Services.MovementService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
@@ -57,6 +58,7 @@ end
 function VoteService.cast(person: PeopleService.Person, targetUserId: number?)
 	if
 		isOpen
+		and MovementService.isTrusted(person)
 		and PositionService.isInChalet(person)
 		and vote.cast(person.UserId, targetUserId, getVoters())
 	then

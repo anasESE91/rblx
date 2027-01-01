@@ -397,6 +397,20 @@ local Config = {
 		secondBeatShare = 0.7,
 		checkSeconds = 0.5,
 	},
+	-- Déplacements impossibles d'un tricheur. La vitesse normale est de 16 studs par seconde.
+	movement = {
+		maxSpeed = 22,
+		-- Blocage du réseau pardonné.
+		lagSeconds = 2.5,
+		checkSeconds = 0.25,
+		-- Après un trajet décidé par le serveur, temps pendant lequel l'appareil du joueur peut encore
+		-- annoncer son ancienne place.
+		tripSeconds = 3,
+		-- Temps sans contrôle quand un personnage apparaît.
+		spawnSeconds = 2,
+		-- Actions refusées après un déplacement impossible.
+		blockSeconds = 4,
+	},
 	-- Demandes des joueurs, comptées par joueur et par type de message.
 	requests = {
 		maxPerWindow = 10,

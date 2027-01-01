@@ -1,6 +1,6 @@
 --!strict
--- Remplacement d'un humain par un clone, par la tempête ou par un autre clone. Le rôle reste dans la mémoire du serveur :
--- seul le joueur concerné reçoit un message.
+-- Remplacement d'un humain par un clone, par la tempête ou par un autre clone. Le rôle reste dans la
+-- mémoire du serveur : seul le joueur concerné reçoit un message.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -10,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
 local Isolation = require(ServerScriptService.Server.Domain.Isolation)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local MovementService = require(ServerScriptService.Server.Services.MovementService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
@@ -118,6 +119,9 @@ end
 
 -- Une demande refusée ne reçoit pas de réponse : elle ne doit rien apprendre à un tricheur.
 function ReplacementService.attack(player: Person, targetUserId: number)
+	if not MovementService.isTrusted(player) then
+		return
+	end
 	local attacker, target = roster.get(player.UserId), roster.get(targetUserId)
 	local people = ReplacementService.listPeople()
 	local attackerPerson = findPerson(people, player.UserId)

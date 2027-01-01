@@ -80,8 +80,8 @@ end
 local function keepOutOfChalet()
 	while true do
 		for player in prowlers do
-			if player.Character and PositionService.isInChalet(player) then
-				player.Character:PivotTo(PositionService.getDoorstep())
+			if PositionService.isInChalet(player) then
+				PositionService.sendToDoorstep(player)
 			end
 		end
 		task.wait(Config.prowlers.checkSeconds)
