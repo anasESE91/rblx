@@ -84,7 +84,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 
 ### Boutique
 
-La boutique vend des apparences, et un bonus en partie. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : il aide surtout le groupe, et marche pareil pour un humain et un clone.
+La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : en partie, un bonus aide surtout le groupe, et il marche pareil pour un humain et un clone.
 
 | Objet | Contenu | Prix de départ |
 |---|---|---|
@@ -97,6 +97,8 @@ La boutique vend des apparences, et un bonus en partie. Depuis le 1er janvier 20
 | Tenue Yéti | | 199 Robux |
 | Tenue Roi des glaces | | 249 Robux |
 | Bonus Gros bras | Porter 2 bûches à la fois au lieu d'une | 149 Robux, à confirmer |
+| Bonus Boîte à outils | Réparer le générateur en 2 secondes au lieu de 4 | 99 Robux |
+| Bonus Double points | 2 fois plus de points à la fin de chaque partie | 149 Robux |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
 
 Avant d'acheter, le joueur voit la tenue, la pose ou la glace sur son propre avatar. Cet aperçu n'est visible que par lui.

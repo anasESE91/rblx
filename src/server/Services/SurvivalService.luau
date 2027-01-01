@@ -39,6 +39,8 @@ local isBroken = false
 local nightStart: number? = nil
 local breakdownAt = 0
 local isRepaired = false
+-- Joueurs au générateur pendant une panne, et depuis quand.
+local arrivals: { [Player]: number } = {}
 
 local function setFire(level: number)
 	fireLevel = level
@@ -153,12 +155,36 @@ local function connectFire()
 	end)
 end
 
+local function updateArrivals()
+	local now = os.clock()
+	local present: { [Player]: number } = {}
+	if isBroken then
+		for _, player in Players:GetPlayers() do
+			if canWork(player, engine) then
+				present[player] = arrivals[player] or now
+			end
+		end
+	end
+	arrivals = present
+end
+
 local function connectGenerator()
 	local prompt = engine:WaitForChild("RepairGenerator") :: ProximityPrompt
 	prompt.Triggered:Connect(function(player)
-		if isBroken and canWork(player, engine) then
+		local arrival = arrivals[player]
+		if not isBroken or not arrival or not canWork(player, engine) then
+			return
+		end
+		local hasPerk = ShopService.hasPerk(player, "toolbox")
+		if Generator.canRepair(os.clock() - arrival, hasPerk, Config.generator) then
 			isRepaired = true
 			updateGenerator()
+		end
+	end)
+	task.spawn(function()
+		while true do
+			updateArrivals()
+			task.wait(Config.tasks.checkSeconds)
 		end
 	end)
 end

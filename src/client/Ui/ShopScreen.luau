@@ -36,6 +36,13 @@ type Shelf = {
 	-- Montre un objet dans l'aperçu. Sans aperçu, toucher l'objet le choisit.
 	show: ((preview: BodyPreview.BodyPreview, profile: Net.ProfileView, id: string) -> ())?,
 }
+type Offer = {
+	passId: number,
+	title: string?,
+	label: string,
+	ownedLabel: string,
+	checkOwned: (profile: Net.ProfileView) -> boolean,
+}
 type OpenPreview = (shelf: Shelf, id: string) -> ()
 
 local ShopScreen = {}
@@ -117,39 +124,36 @@ local function onUpdate(listener: (profile: Net.ProfileView) -> ())
 	end)
 end
 
-local function paintBuyButton(button: TextButton, passId: number, label: string)
+-- `title` reste au-dessus de l'état de la vente.
+local function paintBuyButton(button: TextButton, passId: number, label: string, title: string?)
 	local texts = TextController.get()
-	button.Text = if passId == 0
+	local status = if passId == 0
 		then texts.shopSoon
 		elseif checking[passId] then texts.shopChecking
 		else label
+	button.Text = if title then `{title}\n{status}` else status
 	button.BackgroundColor3 = if passId ~= 0 then Theme.colors.fire else Theme.colors.panel
 end
 
-local function addBuyButton(
-	area: Frame,
-	order: number,
-	passId: number,
-	label: string,
-	ownedLabel: string,
-	checkOwned: (profile: Net.ProfileView) -> boolean
-)
+local function addBuyButton(area: Frame, order: number, offer: Offer): TextButton
 	local button = addButton(area, order)
+	local title = offer.title
 	local isOwned = false
 	button.Activated:Connect(function()
 		if not isOwned then
-			askToBuy(passId)
+			askToBuy(offer.passId)
 		end
 	end)
 	onUpdate(function(profile)
-		isOwned = checkOwned(profile)
+		isOwned = offer.checkOwned(profile)
 		if isOwned then
-			button.Text = ownedLabel
+			button.Text = if title then `{title}\n{offer.ownedLabel}` else offer.ownedLabel
 			button.BackgroundColor3 = Theme.colors.panel
 		else
-			paintBuyButton(button, passId, label)
+			paintBuyButton(button, offer.passId, offer.label, title)
 		end
 	end)
+	return button
 end
 
 -- Les objets, puis le choix gratuit, « Acheter » et la place de « Fermer ».
@@ -186,26 +190,39 @@ local function fillShelf(area: Frame, shelf: Shelf, openPreview: OpenPreview)
 	end
 	local passName = shelf.passName
 	if passName then
-		local passId = Config.shop.passes[passName].passId
-		local order = #choices + 1
-		addBuyButton(area, order, passId, texts.shopBuy, texts.shopOwned, function(profile)
-			return hasPass(profile, passName)
-		end)
+		addBuyButton(area, #choices + 1, {
+			passId = Config.shop.passes[passName].passId,
+			label = texts.shopBuy,
+			ownedLabel = texts.shopOwned,
+			checkOwned = function(profile)
+				return hasPass(profile, passName)
+			end,
+		})
 	end
 end
 
--- Ce que fait le bonus, puis son bouton d'achat.
+-- Un bouton par bonus : ce qu'il fait, puis « Acheter ». Roblox demande encore de confirmer.
 local function fillPerks(area: Frame)
 	local texts = TextController.get()
-	local card = Theme.createLabel(UDim2.new(), UDim2.new(), Vector2.zero)
-	card.LayoutOrder = 1
-	card.TextSize = 14
-	card.Text = texts.perkStrongArms
-	card.Parent = area
-	local passId = Config.shop.passes.strongArms.passId
-	addBuyButton(area, 2, passId, texts.shopBuyOne, texts.packOwned, function(profile)
-		return hasPass(profile, "strongArms")
-	end)
+	local perks = {
+		{ passName = "strongArms", title = texts.perkStrongArms },
+		{ passName = "toolbox", title = texts.perkToolbox },
+		{ passName = "doublePoints", title = texts.perkDoublePoints },
+	}
+	for index, perk in perks do
+		local button = addBuyButton(area, index, {
+			passId = Config.shop.passes[perk.passName].passId,
+			title = perk.title,
+			label = texts.shopBuyOne,
+			ownedLabel = texts.packOwned,
+			checkOwned = function(profile)
+				return hasPass(profile, perk.passName)
+			end,
+		})
+		button.Name = perk.passName
+		-- Cinq lignes doivent tenir dans la case.
+		button.TextSize = 13
+	end
 end
 
 -- Ce que contient le pack. Toucher une case ouvre son onglet.
@@ -226,15 +243,19 @@ local function fillPack(area: Frame, showPass: (passName: string) -> ())
 			button.Text = `{names[passName] or passName}\n{status}`
 		end)
 	end
-	local order = #pack.passes + 1
-	addBuyButton(area, order, pack.passId, texts.shopBuyPack, texts.shopOwned, function(profile)
-		for _, passName in pack.passes do
-			if not hasPass(profile, passName) then
-				return false
+	addBuyButton(area, #pack.passes + 1, {
+		passId = pack.passId,
+		label = texts.shopBuyPack,
+		ownedLabel = texts.shopOwned,
+		checkOwned = function(profile)
+			for _, passName in pack.passes do
+				if not hasPass(profile, passName) then
+					return false
+				end
 			end
-		end
-		return true
-	end)
+			return true
+		end,
+	})
 end
 
 -- Page de l'aperçu, à la place des objets d'un onglet. Renvoie de quoi l'ouvrir et la fermer.

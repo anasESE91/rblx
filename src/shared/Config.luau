@@ -1,8 +1,8 @@
 --!strict
 -- Réglages du jeu. Ce fichier est visible par les joueurs : ne rien y mettre de secret.
 
--- Boutique : des apparences, et des bonus en partie (`kind = "perk"`). `passId` est le numéro du pass sur Roblox,
--- 0 tant qu'il n'est pas en vente. `kind` est le champ du profil où ranger le choix.
+-- Boutique : des apparences et des bonus. `passId` est le numéro du pass sur Roblox, 0 tant qu'il
+-- n'est pas en vente. `kind` est le champ du profil où ranger le choix, ou "perk" pour un bonus.
 local passes: { [string]: { passId: number, kind: string, items: { string } } } = {
 	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
 	ices = { passId = 0, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
@@ -16,6 +16,8 @@ local passes: { [string]: { passId: number, kind: string, items: { string } } } 
 	iceKing = { passId = 0, kind = "outfit", items = { "iceKing" } },
 	-- Un bonus sert dès l'achat : il n'y a rien à choisir.
 	strongArms = { passId = 0, kind = "perk", items = {} },
+	toolbox = { passId = 0, kind = "perk", items = {} },
+	doublePoints = { passId = 0, kind = "perk", items = {} },
 }
 -- Un pack est un pass de plus, qui donne tous ceux de sa liste.
 local packs: { [string]: { passId: number, passes: { string } } } = {
@@ -100,12 +102,18 @@ local Config = {
 	generator = {
 		breakEarliest = 25,
 		breakLatest = 80,
+		-- Temps d'appui, sans puis avec le bonus de la boutique.
 		repairSeconds = 4,
+		repairSecondsWithPerk = 2,
+		-- Le serveur mesure le temps passé au générateur, avec cette marge pour le réseau.
+		repairMargin = 1,
 	},
 	-- Tâches : distance en studs acceptée par le serveur et temps d'appui.
 	tasks = {
 		reach = 16,
 		holdSeconds = 0.8,
+		-- Temps entre deux contrôles des joueurs au générateur.
+		checkSeconds = 0.25,
 	},
 	-- Isolé : exposé à la tempête sans témoin à cette distance, pendant ce temps.
 	isolation = {
@@ -147,6 +155,8 @@ local Config = {
 	progression = {
 		matchXp = 50,
 		winXp = 50,
+		-- Avec le bonus « Double points ».
+		perkFactor = 2,
 		-- Expérience totale pour atteindre chaque niveau, à partir du niveau 1.
 		levelXp = { 0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200 },
 		-- Parties retenues pour ne pas en compter une deux fois.

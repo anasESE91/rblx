@@ -15,7 +15,9 @@ local PromptController = {}
 local currentPhase = "lobby"
 local isProwler = false
 
+-- Changés par les bonus de la boutique.
 local logLimit = Config.wood.carried
+local repairSeconds = Config.generator.repairSeconds
 
 local function countLogs(): number
 	local count = 0
@@ -60,6 +62,9 @@ function PromptController.start()
 		logLimit = if table.find(profile.passes, "strongArms")
 			then Config.wood.carriedWithPerk
 			else Config.wood.carried
+		repairSeconds = if table.find(profile.passes, "toolbox")
+			then Config.generator.repairSecondsWithPerk
+			else Config.generator.repairSeconds
 	end)
 	local texts = TextController.get()
 	local labels: { [string]: string } = {
@@ -88,6 +93,9 @@ function PromptController.start()
 		while true do
 			for prompt in prompts do
 				prompt.Enabled = not isProwler and canUse[prompt.Name]()
+				if prompt.Name == "RepairGenerator" then
+					prompt.HoldDuration = repairSeconds
+				end
 			end
 			task.wait(0.1)
 		end

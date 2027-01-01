@@ -89,6 +89,8 @@ return {
 	shopLamps = "Lampes\nrares",
 	shopPerks = "Bonus",
 	perkStrongArms = "💪 Gros bras\nPorte 2 bûches\nà la fois",
+	perkToolbox = "🧰 Boîte à outils\nRépare 2 fois\nplus vite",
+	perkDoublePoints = "⭐ Double points\nÀ chaque fin\nde partie",
 	shopPack = "Pack\nHiver",
 	-- Contenu du pack, puis s'il est déjà acheté ou non.
 	packPoses = "🗿 3 poses",

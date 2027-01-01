@@ -161,7 +161,9 @@ function ProgressionService.reward(winner: Outcome.Winner)
 	local matchId = HttpService:GenerateGUID(false)
 	for _, participant in MatchService.roster.list() do
 		local session = sessions[participant.userId]
-		local gain = Progression.getGain(matchId, participant, winner, settings)
+		local player = Players:GetPlayerByUserId(participant.userId)
+		local hasPerk = player ~= nil and ShopService.hasPerk(player, "doublePoints")
+		local gain = Progression.getGain(matchId, participant, winner, hasPerk, settings)
 		if session and gain then
 			table.insert(session.pending, gain)
 			show(participant.userId, gain.xp)

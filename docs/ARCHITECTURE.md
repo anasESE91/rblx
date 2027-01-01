@@ -152,6 +152,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `outfit` | texte | Tenue choisie |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
+- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total.
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
@@ -173,6 +174,8 @@ Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, défini
 `NetService` filtre toutes les demandes : il refuse d'abord celles qui dépassent la limite, puis celles qui sont mal formées. Le service concerné vérifie ensuite le reste. Dans Studio, chaque refus s'affiche dans la fenêtre Output.
 
 Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatibles avec le tactile. Le serveur revérifie la phase et la distance.
+
+Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le raccourcir. Pour le générateur, le serveur mesure depuis quand le joueur est sur place pendant la panne : 4 secondes, ou 2 avec le bonus « Boîte à outils », avec 1 seconde de marge pour le réseau.
 
 **Du serveur vers le joueur**
 
