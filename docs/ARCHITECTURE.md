@@ -243,7 +243,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Pour la même raison, un corps gelé perd la lumière et les particules de sa tenue, et ses cristaux ne brillent plus. Les achats d'un joueur ne sont envoyés qu'à lui.
 
-Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne, corps et joueurs proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne, corps et joueurs proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas. Tant qu'un son n'a pas son numéro dans `Config.sounds`, le jeu prend un son que Roblox donne à chaque personnage : le vent d'une chute pour la tempête, un choc d'atterrissage ralenti pour le cœur, la panne et la découverte d'un corps. Le feu reste muet.
 
 Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
