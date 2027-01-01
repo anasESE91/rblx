@@ -77,10 +77,11 @@ tests/               Tests des règles de Domain/
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
+| `LeaderboardService` | 5. Progression | Classement du salon : 10 meilleurs joueurs, par victoires |
 | `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
-| `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
+| `ProfileStore` | 5. Progression | Profils et classement : DataStore, ou mémoire dans Studio |
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
@@ -165,7 +166,9 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `outfit` | texte | Tenue choisie |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
-- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total.
+Magasin ordonné `Wins`, clé `<userId>` : nombre de victoires, humain et clone confondus. Il est recopié depuis le profil à chaque arrivée et à chaque victoire, et sert seulement à trouver les 10 meilleurs joueurs. On classe par victoires et non par points, pour qu'un bonus payant ne fasse monter personne.
+
+- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total. Une partie avec des robots en rapporte 2 fois moins.
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
@@ -197,6 +200,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 | `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, robots à venir |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
+| `Ranking` | Tous, au salon ou en fin de partie | Nom et nombre de victoires des 10 meilleurs joueurs |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
 | `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose, glace et tenue choisies, passes achetés, premier essai ou non |
 
@@ -238,6 +242,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 |---|---|---|
 | Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, robots à venir | Non. Il ne part pas au moment d'un remplacement |
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
+| Message `Ranking` | Meilleurs joueurs et leurs victoires | Non. Il n'est envoyé à tous qu'au salon ou à l'écran de fin, quand les rôles sont déjà révélés. Un joueur qui arrive en pleine partie reçoit celui d'avant la partie |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
 | Attribut `Surprise` | Surprise en cours | Non. Elle est tirée au sort sans regarder les rôles. Il reste vide jusqu'à ce qu'elle commence : on ne peut pas la lire à l'avance |
@@ -261,7 +266,7 @@ Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur
 
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 
-**Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Une clé par joueur permet de tout effacer sur demande.
+**Vie privée** : on stocke seulement l'identifiant Roblox et des statistiques de jeu. Deux clés par joueur, son profil et sa ligne du classement, permettent de tout effacer sur demande.
 
 **Chat** : on garde celui de Roblox, sans zone de texte libre à nous. Il n'y a donc rien à filtrer.
 

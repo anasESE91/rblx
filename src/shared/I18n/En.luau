@@ -30,6 +30,9 @@ return {
 	boardCloneText = "Same face, same name: only you know. Now freeze anyone who is alone outside.",
 	boardVoteTitle = "Investigate and vote",
 	boardVoteText = "A frozen body shows who was replaced. By day, vote to exile a clone into the storm.",
+	boardRankingTitle = "Most wins",
+	boardRankingEmpty = "No wins yet. First place is up for grabs!",
+	boardRankingOwn = "Your wins: %d",
 	boardWinTitle = "Who wins?",
 	boardWinText = "The humans, if the fire still burns after the last night and they outnumber the clones. Otherwise, the clones!",
 

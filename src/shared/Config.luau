@@ -331,6 +331,13 @@ local Config = {
 		noticeSeconds = 5,
 	},
 	-- Expérience. Une partie jouée jusqu'au bout rapporte `matchXp`, plus `winXp` en cas de victoire.
+	-- Classement du salon.
+	leaderboard = {
+		size = 10,
+		-- Temps entre deux lectures, et attente après une victoire.
+		refreshSeconds = 60,
+		soonSeconds = 3,
+	},
 	progression = {
 		matchXp = 50,
 		winXp = 50,

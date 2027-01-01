@@ -16,7 +16,7 @@ local map = roblox.deserializeModel(fs.readFile("assets/Map.rbxmx"))[1]
 local zones = map:FindFirstChild("Zones")
 local chalet = map:FindFirstChild("Chalet")
 local salon = map:FindFirstChild("Salon")
-local BOARDS = { "Goal", "Danger", "Clone", "Vote", "Win" }
+local BOARDS = { "Goal", "Danger", "Clone", "Vote", "Win", "Ranking" }
 
 local function flatDistance(a, b)
 	local gap = a.CFrame.Position - b.CFrame.Position
