@@ -30,7 +30,6 @@ export type Gain = {
 export type Settings = {
 	matchXp: number,
 	winXp: number,
-	perkFactor: number,
 	levelXp: { number },
 	recentMatches: number,
 }
@@ -83,12 +82,12 @@ function Progression.read(saved: any): Profile
 end
 
 -- Gain d'une partie, ou nil si le joueur est parti avant la fin. Un rôdeur n'a pas de camp : il
--- reçoit l'expérience de la partie, sans celle de la victoire. `hasPerk` : « Double points ».
+-- reçoit l'expérience de la partie, sans celle de la victoire. `factor` : bonus et tenue du joueur.
 function Progression.getGain(
 	matchId: string,
 	participant: Roster.Participant,
 	winner: Outcome.Winner,
-	hasPerk: boolean,
+	factor: number,
 	settings: Settings
 ): Gain?
 	if not participant.isPresent then
@@ -99,7 +98,8 @@ function Progression.getGain(
 	local xp = settings.matchXp + (winsHuman + winsClone) * settings.winXp
 	return {
 		matchId = matchId,
-		xp = if hasPerk then xp * settings.perkFactor else xp,
+		-- Arrondi en faveur du joueur.
+		xp = math.ceil(xp * factor),
 		winsHuman = winsHuman,
 		winsClone = winsClone,
 	}

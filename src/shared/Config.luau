@@ -27,6 +27,31 @@ local packs: { [string]: { passId: number, passes: { string } } } = {
 -- bûcheron. Pour les lampes, ce sont celles de `cosmetics`.
 local free: { [string]: string } = { pose = "random", ice = "plain", outfit = "lumberjack" }
 
+-- Avantage d'une tenue payante, tant qu'elle est portée. Aucun n'aide à geler, à voter ou à échapper
+-- à la tempête.
+export type OutfitPerk = {
+	-- Temps d'appui pour prendre du bois.
+	woodHoldFactor: number?,
+	-- Boussole vers le tas de bois le plus proche.
+	hasCompass: boolean?,
+	-- Points de fin de partie.
+	xpFactor: number?,
+	-- Ce que chaque bûche donne au feu.
+	logFactor: number?,
+	-- Bûches portées en plus, avec ou sans le bonus « Gros bras ».
+	extraLogs: number?,
+	-- La nuit, portée de la lumière du bâton par rapport à celle d'une lampe.
+	lightFactor: number?,
+}
+local outfitPerks: { [string]: OutfitPerk } = {
+	trapper = { woodHoldFactor = 0.5 },
+	explorer = { hasCompass = true },
+	penguin = { xpFactor = 1.25 },
+	snowman = { logFactor = 1.25 },
+	yeti = { extraLogs = 1 },
+	iceKing = { lightFactor = 2 },
+}
+
 -- Petites particules autour d'une tenue.
 export type Particles = {
 	color: string,
@@ -107,7 +132,7 @@ local Config = {
 		-- Effets d'une tenue, légers pour les téléphones. `rate` : particules par seconde. `rise` :
 		-- vers le haut, ou vers le bas si elle est négative.
 		magic = {
-			-- Moins loin qu'une lampe : un bâton n'aide pas à voir la nuit.
+			-- Lumière du bâton au salon et le jour. La nuit, `outfitPerks.iceKing` la fait porter plus loin.
 			lightRange = 7,
 			lightBrightness = 0.7,
 			particles = {
@@ -130,6 +155,7 @@ local Config = {
 			glow = 0.3,
 		},
 	},
+	outfitPerks = outfitPerks,
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
 	-- à un autre, à plus de `appearBeyond` studs des joueurs : personne ne le voit surgir.
 	wood = {

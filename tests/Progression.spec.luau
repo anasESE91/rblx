@@ -4,9 +4,9 @@ local Progression = require("../src/server/Domain/Progression")
 local settings = Config.progression
 local LEVELS = { 0, 100, 250 }
 
-local function getGain(role, winner, isPresent, hasPerk)
+local function getGain(role, winner, isPresent, factor)
 	local participant = { userId = 1, name = "Anna", role = role, isPresent = isPresent ~= false }
-	return Progression.getGain("m1", participant, winner, hasPerk == true, settings)
+	return Progression.getGain("m1", participant, winner, factor or 1, settings)
 end
 
 local function play(profile, matchId)
@@ -44,12 +44,13 @@ return {
 	["« Double points » double tous les points, pas les victoires"] = function()
 		for _, role in { "human", "clone", "prowler" } do
 			for _, winner in { "humans", "clones" } do
-				local gain, doubled = getGain(role, winner), getGain(role, winner, true, true)
+				local gain, doubled =
+					getGain(role, winner), getGain(role, winner, true, settings.perkFactor)
 				assert(doubled.xp == 2 * gain.xp)
 				assert(doubled.winsHuman == gain.winsHuman and doubled.winsClone == gain.winsClone)
 			end
 		end
-		assert(getGain("human", "humans", false, true) == nil)
+		assert(getGain("human", "humans", false, settings.perkFactor) == nil)
 	end,
 
 	["quitter avant la fin ne rapporte rien"] = function()

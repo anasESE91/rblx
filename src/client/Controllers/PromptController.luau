@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local ProfileController = require(script.Parent.ProfileController)
 local TextController = require(script.Parent.TextController)
 
@@ -16,7 +17,7 @@ local currentPhase = "lobby"
 local isProwler = false
 
 -- Changés par les bonus de la boutique.
-local logLimit = Config.wood.carried
+local hasStrongArms = false
 local repairSeconds = Config.generator.repairSeconds
 
 local function countLogs(): number
@@ -35,7 +36,8 @@ end
 -- Le nom de l'invite dans la carte sert de clé.
 local canUse: { [string]: () -> boolean } = {
 	TakeWood = function()
-		return currentPhase == "night" and countLogs() < logLimit
+		return currentPhase == "night"
+			and countLogs() < OutfitPerks.getLogLimit(Players.LocalPlayer, hasStrongArms)
 	end,
 	FeedFire = function()
 		return (currentPhase == "night" or currentPhase == "day") and countLogs() > 0
@@ -57,11 +59,14 @@ function PromptController.setRole(role: Net.Role)
 	isProwler = role == "prowler"
 end
 
+-- Il fait nuit et le joueur peut encore porter du bois.
+function PromptController.canTakeWood(): boolean
+	return not isProwler and canUse.TakeWood()
+end
+
 function PromptController.start()
 	ProfileController.onChange(function(profile)
-		logLimit = if table.find(profile.passes, "strongArms")
-			then Config.wood.carriedWithPerk
-			else Config.wood.carried
+		hasStrongArms = table.find(profile.passes, "strongArms") ~= nil
 		repairSeconds = if table.find(profile.passes, "toolbox")
 			then Config.generator.repairSecondsWithPerk
 			else Config.generator.repairSeconds
@@ -95,6 +100,9 @@ function PromptController.start()
 				prompt.Enabled = not isProwler and canUse[prompt.Name]()
 				if prompt.Name == "RepairGenerator" then
 					prompt.HoldDuration = repairSeconds
+				elseif prompt.Name == "TakeWood" then
+					local factor = OutfitPerks.get(Players.LocalPlayer).woodHoldFactor or 1
+					prompt.HoldDuration = Config.tasks.holdSeconds * factor
 				end
 			end
 			task.wait(0.1)

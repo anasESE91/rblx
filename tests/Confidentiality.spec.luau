@@ -16,6 +16,8 @@ local ATTRIBUTES = {
 	PlayerColor = true,
 	IsHeld = true,
 	OutfitTransparency = true,
+	-- Sur le joueur : nom de sa tenue, que tout le monde voit déjà.
+	WornOutfit = true,
 }
 local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true }
 

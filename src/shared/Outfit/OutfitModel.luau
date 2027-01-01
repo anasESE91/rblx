@@ -187,6 +187,17 @@ function OutfitModel.isHolding(character: Model): boolean
 	return false
 end
 
+-- Règle la lumière de la tenue, comme celle d'un bâton. Sans effet si elle n'en a pas.
+function OutfitModel.setLight(character: Model, range: number, brightness: number)
+	local outfit = OutfitModel.find(character)
+	for _, item in if outfit then outfit:GetDescendants() else {} do
+		if item:IsA("PointLight") then
+			item.Range = range
+			item.Brightness = brightness
+		end
+	end
+end
+
 -- Tend le bras droit tant que la tenue a un objet à tenir. Lancé par le serveur, tous le voient.
 function OutfitModel.hold(character: Model)
 	local animator = getAnimator(character)

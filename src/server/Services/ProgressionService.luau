@@ -10,6 +10,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local Outcome = require(ServerScriptService.Server.Domain.Outcome)
 local ProfileStore = require(ServerScriptService.Server.Services.ProfileStore)
 local Progression = require(ServerScriptService.Server.Domain.Progression)
@@ -162,8 +163,14 @@ function ProgressionService.reward(winner: Outcome.Winner)
 	for _, participant in MatchService.roster.list() do
 		local session = sessions[participant.userId]
 		local player = Players:GetPlayerByUserId(participant.userId)
-		local hasPerk = player ~= nil and ShopService.hasPerk(player, "doublePoints")
-		local gain = Progression.getGain(matchId, participant, winner, hasPerk, settings)
+		local factor = 1
+		if player then
+			factor = OutfitPerks.get(player).xpFactor or 1
+			if ShopService.hasPerk(player, "doublePoints") then
+				factor *= settings.perkFactor
+			end
+		end
+		local gain = Progression.getGain(matchId, participant, winner, factor, settings)
 		if session and gain then
 			table.insert(session.pending, gain)
 			show(participant.userId, gain.xp)

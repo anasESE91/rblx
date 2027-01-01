@@ -24,6 +24,8 @@ local GAP = 4
 local AREA_TOP = TAB_HEIGHT + GAP * 2
 -- Part de la largeur prise par l'aperçu. Les boutons sont à sa droite.
 local PREVIEW_SHARE = 0.62
+-- Nom et avantage : avec les deux boutons, tout tient sur un petit téléphone.
+local PREVIEW_TEXT_HEIGHT = 40
 
 type Shelf = {
 	title: string,
@@ -93,6 +95,20 @@ local function getName(id: string): string
 		iceKing = texts.outfitIceKing,
 	}
 	return names[id] or id
+end
+
+-- Ce que la tenue apporte en partie, ou nil.
+local function getPerk(id: string): string?
+	local texts = TextController.get()
+	local perks: { [string]: string } = {
+		trapper = texts.outfitPerkTrapper,
+		explorer = texts.outfitPerkExplorer,
+		penguin = texts.outfitPerkPenguin,
+		snowman = texts.outfitPerkSnowman,
+		yeti = texts.outfitPerkYeti,
+		iceKing = texts.outfitPerkIceKing,
+	}
+	return perks[id]
 end
 
 local function addButton(area: Frame, order: number): TextButton
@@ -270,25 +286,36 @@ local function createPreviewPage(panel: GuiObject, onBack: () -> ()): (OpenPrevi
 	page.Parent = panel
 	local preview = BodyPreview.create(page, UDim2.new(PREVIEW_SHARE, -GAP, 1, 0))
 
-	local columnSize = UDim2.fromScale(1 - PREVIEW_SHARE, 0)
-	local column = UDim2.fromScale(PREVIEW_SHARE, 0)
-	local name =
-		Theme.createLabel(columnSize + UDim2.fromOffset(0, TAB_HEIGHT), column, Vector2.zero)
-	name.TextSize = 16
-	name.Parent = page
-	local buttonSize = columnSize + UDim2.fromOffset(0, Theme.buttonHeight)
-	local top = TAB_HEIGHT + GAP
-	local actionButton =
-		Theme.createButton(buttonSize, column + UDim2.fromOffset(0, top), Vector2.zero)
+	-- Une ligne cachée ne laisse pas de trou.
+	local column = Instance.new("Frame")
+	column.Position = UDim2.fromScale(PREVIEW_SHARE, 0)
+	column.Size = UDim2.fromScale(1 - PREVIEW_SHARE, 1)
+	column.BackgroundTransparency = 1
+	column.Parent = page
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0, GAP)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Parent = column
+	local function addRow(row: TextLabel | TextButton, order: number, textSize: number)
+		row.LayoutOrder = order
+		row.TextSize = textSize
+		row.Parent = column
+	end
+	local buttonSize = UDim2.new(1, 0, 0, Theme.buttonHeight)
+	local labelSize = UDim2.new(1, 0, 0, PREVIEW_TEXT_HEIGHT)
+	local name = Theme.createLabel(labelSize, UDim2.new(), Vector2.zero)
+	addRow(name, 1, 16)
+	local perkLabel = Theme.createLabel(labelSize, UDim2.new(), Vector2.zero)
+	perkLabel.Name = "OutfitPerk"
+	perkLabel.Font = Enum.Font.GothamMedium
+	perkLabel.TextColor3 = Theme.colors.fire
+	addRow(perkLabel, 2, 13)
+	local actionButton = Theme.createButton(buttonSize, UDim2.new(), Vector2.zero)
 	actionButton.Name = "PreviewAction"
-	actionButton.TextSize = 16
-	actionButton.Parent = page
-	top += Theme.buttonHeight + GAP
-	local backButton =
-		Theme.createButton(buttonSize, column + UDim2.fromOffset(0, top), Vector2.zero)
-	backButton.TextSize = 16
+	addRow(actionButton, 3, 16)
+	local backButton = Theme.createButton(buttonSize, UDim2.new(), Vector2.zero)
 	backButton.Text = texts.shopBack
-	backButton.Parent = page
+	addRow(backButton, 4, 16)
 
 	-- `passId` est celui du pass à acheter, 0 s'il n'est pas en vente.
 	local opened: { shelf: Shelf, id: string, passId: number }? = nil
@@ -303,6 +330,9 @@ local function createPreviewPage(panel: GuiObject, onBack: () -> ()): (OpenPrevi
 		local shelf, id = opened.shelf, opened.id
 		canChoose = isAllowed(profile, shelf, id)
 		name.Text = getName(id)
+		local perk = getPerk(id)
+		perkLabel.Text = perk or ""
+		perkLabel.Visible = perk ~= nil
 		if not canChoose then
 			local label = if shelf.passName then texts.shopBuy else texts.shopBuyOne
 			paintBuyButton(actionButton, opened.passId, label)

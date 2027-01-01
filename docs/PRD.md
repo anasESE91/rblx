@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.5, du 1er janvier 2027 : ajout du froid quand on est seul
+- **Version** : 1.6, du 1er janvier 2027 : un avantage pour chaque tenue payante
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -85,7 +85,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 
 ### Boutique
 
-La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : en partie, un bonus aide surtout le groupe, et il marche pareil pour un humain et un clone.
+La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : en partie, un bonus aide surtout le groupe, et il marche pareil pour un humain et un clone. Aucun n'aide à geler, à voter ou à échapper à la tempête.
 
 | Objet | Contenu | Prix de départ |
 |---|---|---|
@@ -105,6 +105,17 @@ La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, paye
 Avant d'acheter, le joueur voit la tenue, la pose ou la glace sur son propre avatar. Cet aperçu n'est visible que par lui.
 
 Chaque tenue garde des éléments à la couleur du joueur, comme l'écharpe ou la ceinture : deux joueurs qui portent la même restent faciles à distinguer. Une tenue se change seulement avant la partie, pour qu'un clone ressemble toujours à son corps gelé.
+
+Chaque tenue payante donne aussi un petit avantage, seulement quand elle est portée :
+
+| Tenue | Avantage |
+|---|---|
+| Trappeur | Prendre une bûche en 0,4 seconde au lieu de 0,8 |
+| Explorateur polaire | La nuit, une boussole montre le tas de bois le plus proche |
+| Pingouin | 25 % de points en plus à la fin de chaque partie, cumulés avec Double points |
+| Bonhomme de neige | Ses bûches donnent 25 % de feu en plus |
+| Yéti | Porter une bûche de plus, cumulée avec Gros bras |
+| Roi des glaces | La nuit, son bâton éclaire 2 fois plus loin qu'une lampe, pour lui et ses voisins |
 
 Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs/production/monetization/passes) : on paie une fois et on garde.
 

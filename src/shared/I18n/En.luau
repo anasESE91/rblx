@@ -116,6 +116,13 @@ return {
 	outfitSnowman = "⛄ Snowman",
 	outfitYeti = "❄️ Yeti",
 	outfitIceKing = "👑 Ice King",
+	-- Avantage de chaque tenue, montré avant l'achat.
+	outfitPerkTrapper = "Grabs wood twice as fast",
+	outfitPerkExplorer = "Compass to the nearest wood",
+	outfitPerkPenguin = "25% more points",
+	outfitPerkSnowman = "Logs give 25% more fire",
+	outfitPerkYeti = "Carries 1 more log",
+	outfitPerkIceKing = "At night, lights twice as far",
 	poseStatue = "🗿 Statue",
 	poseDance = "🕺 Dance",
 	poseFall = "🙃 Fall",

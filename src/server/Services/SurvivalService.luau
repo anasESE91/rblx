@@ -9,11 +9,15 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local WoodService = require(ServerScriptService.Server.Services.WoodService)
 
 local LOG_THICKNESS = 1.1
+-- Bûches sur le dos, par rapport à son milieu : deux l'une sur l'autre, puis une dans leur creux.
+local LOG_PLACES =
+	{ Vector3.new(0, 0.6, 1.1), Vector3.new(0, -0.5, 1.1), Vector3.new(0, 0.05, 2.05) }
 
 local SurvivalService = {}
 
@@ -90,8 +94,7 @@ local function getCarriedLogs(player: Player): { Instance }
 	return logs
 end
 
--- `height` : au-dessus du milieu du dos.
-local function carryLog(player: Player, height: number)
+local function carryLog(player: Player, place: Vector3)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not character or not root or not root:IsA("BasePart") then
@@ -107,7 +110,7 @@ local function carryLog(player: Player, height: number)
 	log.CanTouch = false
 	log.CanQuery = false
 	log.Massless = true
-	log.CFrame = root.CFrame * CFrame.new(0, height, 1.1)
+	log.CFrame = root.CFrame * CFrame.new(place)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = root
 	weld.Part1 = log
@@ -131,14 +134,11 @@ end
 
 local function takeWood(player: Player, pile: BasePart): boolean
 	local count = #getCarriedLogs(player)
-	local limit = if ShopService.hasPerk(player, "strongArms")
-		then Config.wood.carriedWithPerk
-		else Config.wood.carried
+	local limit = OutfitPerks.getLogLimit(player, ShopService.hasPerk(player, "strongArms"))
 	if MatchService.getPhase() ~= "night" or not canWork(player, pile) or count >= limit then
 		return false
 	end
-	-- La deuxième se place juste en dessous de la première.
-	carryLog(player, 0.6 - count * LOG_THICKNESS)
+	carryLog(player, LOG_PLACES[math.min(count + 1, #LOG_PLACES)])
 	return true
 end
 
@@ -150,7 +150,8 @@ local function connectFire()
 		local count = #getCarriedLogs(player)
 		if (phase == "night" or phase == "day") and canWork(player, firePoint) and count > 0 then
 			dropLogs(player)
-			setFire(Fire.addLogs(fireLevel, count, Config.fire))
+			local factor = OutfitPerks.get(player).logFactor or 1
+			setFire(Fire.addLogs(fireLevel, count, factor, Config.fire))
 		end
 	end)
 end

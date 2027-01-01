@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 
@@ -20,6 +21,7 @@ local OutfitService = {}
 local colors: { [Player]: number } = {}
 -- Tenue de la partie en cours. Le choix du joueur peut déjà être différent pour la suivante.
 local worn: { [Player]: Outfits.Outfit } = {}
+local isNight = false
 
 local function getColor(player: Player): Color3
 	if not colors[player] then
@@ -40,9 +42,23 @@ local function isProwler(player: Player): boolean
 	return participant ~= nil and participant.role == "prowler"
 end
 
+-- La nuit, un bâton éclaire plus loin qu'une lampe. Le jour, il ne fait que luire.
+local function updateLight(player: Player)
+	local factor = OutfitPerks.get(player).lightFactor
+	if player.Character and factor then
+		local magic = Config.outfit.magic
+		OutfitModel.setLight(
+			player.Character,
+			if isNight then Config.lamp.range * factor else magic.lightRange,
+			if isNight then Config.lamp.brightness else magic.lightBrightness
+		)
+	end
+end
+
 local function dress(player: Player, character: Model)
 	OutfitModel.dress(character, worn[player] or Outfits.lumberjack, getColor(player))
 	OutfitModel.hold(character)
+	updateLight(player)
 end
 
 local function onCharacter(player: Player, character: Model)
@@ -75,6 +91,7 @@ local function applyChoice(player: Player)
 		return
 	end
 	worn[player] = outfit
+	OutfitPerks.setWorn(player, outfit.id)
 	local character = player.Character
 	-- Sinon, le personnage arrive à peine et sera habillé dans un instant.
 	if character and OutfitModel.find(character) then
@@ -105,6 +122,10 @@ function OutfitService.start()
 	end)
 	ProgressionService.onProfile(applyChoice)
 	MatchService.onPhase(function(state)
+		isNight = state.phase == "night"
+		for _, player in Players:GetPlayers() do
+			updateLight(player)
+		end
 		if state.phase == "lobby" then
 			for _, player in Players:GetPlayers() do
 				applyChoice(player)
