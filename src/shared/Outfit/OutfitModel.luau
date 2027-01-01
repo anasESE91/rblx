@@ -107,6 +107,22 @@ local function setLimbsHidden(character: Model, isHidden: boolean)
 	end
 end
 
+-- Place de chaque membre, debout sans bouger. Un membre dont l'articulation n'est pas lisible garde
+-- sa place du moment : la tenue est un peu moins bien ajustée, mais elle est là.
+local function getRest(character: Model): { [string]: CFrame }
+	local rest = BodyPoser.getRest(character)
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		for name in OutfitPen.body do
+			local limb = character:FindFirstChild(name)
+			if not rest[name] and limb and limb:IsA("BasePart") then
+				rest[name] = root.CFrame:ToObjectSpace(limb.CFrame)
+			end
+		end
+	end
+	return rest
+end
+
 local function measureLimbs(
 	character: Model,
 	rest: { [string]: CFrame }
@@ -169,6 +185,22 @@ end
 
 function OutfitModel.find(character: Model): Instance?
 	return character:FindFirstChild(FOLDER_NAME)
+end
+
+-- Vrai si la tenue est là et cache bien le corps. Roblox peut donner de nouveaux membres à un
+-- personnage déjà habillé : la tenue tombe, et ces membres se voient.
+function OutfitModel.isWorn(character: Model): boolean
+	local outfit = OutfitModel.find(character)
+	if not outfit or #outfit:GetChildren() == 0 then
+		return false
+	end
+	for name in OutfitPen.body do
+		local limb = character:FindFirstChild(name)
+		if name ~= "Head" and limb and limb:IsA("BasePart") and limb.Transparency < 1 then
+			return false
+		end
+	end
+	return true
 end
 
 local function getAnimator(character: Model): Animator?
@@ -277,7 +309,7 @@ function OutfitModel.dress(character: Model, outfit: Outfits.Outfit, playerColor
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
 	folder:SetAttribute("PlayerColor", playerColor)
-	local rest = BodyPoser.getRest(character)
+	local rest = getRest(character)
 	local limbs = measureLimbs(character, rest)
 	for _, piece in outfit.pieces do
 		local limb = character:FindFirstChild(piece.limb)

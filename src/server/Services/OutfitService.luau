@@ -1,10 +1,11 @@
 --!strict
 -- Tenue de chaque joueur, avec une couleur à lui pour reconnaître qui est gelé.
--- Elle est mise à l'arrivée et à chaque réapparition, et ne change qu'avant la partie : un clone
--- qui changerait de tenue ne ressemblerait plus à son corps gelé.
+-- Elle est mise à l'arrivée et à chaque réapparition, et remise si Roblox la fait tomber. Elle ne
+-- change qu'avant la partie : un clone qui changerait de tenue ne ressemblerait plus à son corps gelé.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -25,6 +26,8 @@ local OutfitService = {}
 local colors: { [Person]: number } = {}
 -- Tenue de la partie en cours. Le choix du joueur peut déjà être différent pour la suivante.
 local worn: { [Player]: Outfits.Outfit } = {}
+-- Depuis quand un joueur est vu sans tenue.
+local bareSince: { [Player]: number } = {}
 local isNight = false
 
 local function getColor(player: Person): Color3
@@ -101,6 +104,37 @@ local function onCharacter(player: Player, character: Model)
 	CosmeticService.replaceLamp(player)
 end
 
+-- Habille un joueur resté sans tenue : Roblox n'a pas donné son avatar, ou a changé son corps après
+-- coup.
+local function checkWorn(player: Player)
+	local character = player.Character
+	if
+		not character
+		or not character:FindFirstChildOfClass("Humanoid")
+		or not character:FindFirstChild("HumanoidRootPart")
+		or isProwler(player)
+		or OutfitModel.isWorn(character)
+	then
+		bareSince[player] = nil
+		return
+	end
+	local now = os.clock()
+	local since = bareSince[player] or now
+	bareSince[player] = since
+	if now - since < Config.outfit.waitSeconds then
+		return
+	end
+	bareSince[player] = nil
+	if RunService:IsStudio() then
+		local old = OutfitModel.find(character)
+		local hasAvatar = if player:HasAppearanceLoaded() then "reçu" else "pas reçu"
+		local pieces = if old then `{#old:GetChildren()} formes` else "aucune"
+		print(`[Test] {player.Name} sans tenue : avatar {hasAvatar}, tenue d'avant : {pieces}`)
+	end
+	dress(player, character)
+	CosmeticService.replaceLamp(player)
+end
+
 local function applyChoice(player: Player)
 	local phase = MatchService.getPhase()
 	if phase ~= "lobby" and phase ~= "intro" then
@@ -139,6 +173,7 @@ function OutfitService.start()
 	Players.PlayerRemoving:Connect(function(player)
 		colors[player] = nil
 		worn[player] = nil
+		bareSince[player] = nil
 	end)
 	ProgressionService.onProfile(applyChoice)
 	SurpriseService.onChange(updateLights)
@@ -154,6 +189,15 @@ function OutfitService.start()
 			for _, player in Players:GetPlayers() do
 				applyChoice(player)
 			end
+		end
+	end)
+	task.spawn(function()
+		while true do
+			for _, player in Players:GetPlayers() do
+				-- Dans un fil à part : une erreur ne doit pas arrêter le contrôle des autres.
+				task.spawn(checkWorn, player)
+			end
+			task.wait(Config.outfit.checkSeconds)
 		end
 	end)
 end
