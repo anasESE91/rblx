@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local NetController = require(script.Parent.Parent.Controllers.NetController)
+local SilhouetteController = require(script.Parent.Parent.Controllers.SilhouetteController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 
 local StudioTestPanel = {}
@@ -122,6 +123,7 @@ function StudioTestPanel.start()
 	addButton("Boutique offerte", function()
 		NetController.request("StudioGiveShop")
 	end)
+	addButton("Silhouette", SilhouetteController.showSoon)
 
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame

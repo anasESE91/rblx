@@ -1,5 +1,5 @@
 --!strict
--- Dit si le joueur est dans le chalet, pour adapter les boutons. Le serveur vérifie de son côté.
+-- Dit si un point ou le joueur est dans le chalet. Le serveur vérifie de son côté.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -8,17 +8,20 @@ local Zones = require(ReplicatedStorage.Shared.Zones)
 
 local ChaletController = {}
 
-function ChaletController.isInside(): boolean
-	local character = Players.LocalPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	-- Loin du chalet, Roblox peut ne pas avoir envoyé la zone : le joueur est alors dehors.
+function ChaletController.contains(position: Vector3): boolean
+	-- Loin du chalet, Roblox peut ne pas avoir envoyé la zone : le point est alors dehors.
 	local map = workspace:FindFirstChild("Map")
 	local zones = map and map:FindFirstChild("Zones")
 	local chalet = zones and zones:FindFirstChild("ChaletInside")
-	if not root or not root:IsA("BasePart") or not chalet or not chalet:IsA("BasePart") then
-		return false
-	end
-	return Zones.contains(chalet.Size, chalet.CFrame:PointToObjectSpace(root.Position))
+	return chalet ~= nil
+		and chalet:IsA("BasePart")
+		and Zones.contains(chalet.Size, chalet.CFrame:PointToObjectSpace(position))
+end
+
+function ChaletController.isInside(): boolean
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return root ~= nil and root:IsA("BasePart") and ChaletController.contains(root.Position)
 end
 
 return ChaletController

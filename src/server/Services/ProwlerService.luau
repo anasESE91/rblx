@@ -7,13 +7,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
+local DarkBody = require(ReplicatedStorage.Shared.DarkBody)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
-local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ReplacementService = require(ServerScriptService.Server.Services.ReplacementService)
-
-local SKIN = Color3.fromRGB(16, 18, 26)
-local OUTLINE = Color3.fromRGB(255, 60, 50)
 
 local ProwlerService = {}
 
@@ -23,30 +20,11 @@ local prowlers: { [Player]: true } = {}
 -- Silhouette noire à contour rouge, la même pour tous. Elle ne dit pas si l'exilé était un clone.
 local function dress(character: Model)
 	CosmeticService.removeLamp(character)
-	OutfitModel.remove(character)
-	for _, item in character:GetDescendants() do
-		if
-			item:IsA("Clothing")
-			or item:IsA("ShirtGraphic")
-			or item:IsA("Accessory")
-			-- Il remettrait la couleur de la chemise.
-			or item:IsA("BodyColors")
-		then
-			item:Destroy()
-		elseif item:IsA("BasePart") then
-			item.Color = SKIN
-			if item:IsA("MeshPart") then
-				item.TextureID = ""
-			end
-		end
-	end
+	DarkBody.paint(character)
 	if not character:FindFirstChild("ProwlerLook") then
 		local look = Instance.new("Highlight")
 		look.Name = "ProwlerLook"
-		look.DepthMode = Enum.HighlightDepthMode.Occluded
-		look.FillColor = SKIN
-		look.FillTransparency = 0.2
-		look.OutlineColor = OUTLINE
+		DarkBody.setLook(look, Config.prowlers.look, 1)
 		look.Parent = character
 	end
 end

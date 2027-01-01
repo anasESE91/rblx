@@ -5,43 +5,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local ChaletController = require(script.Parent.ChaletController)
 local Cold = require(ReplicatedStorage.Shared.Cold)
 local ColdScreen = require(script.Parent.Parent.Ui.ColdScreen)
 local Config = require(ReplicatedStorage.Shared.Config)
-local NearbyController = require(script.Parent.NearbyController)
-local Net = require(ReplicatedStorage.Shared.Net)
+local SituationController = require(script.Parent.SituationController)
 local SoundController = require(script.Parent.SoundController)
 
 local ColdController = {}
-
-local currentPhase = "lobby"
-local currentRole: Net.Role = "human"
-
-local function isFelt(): boolean
-	local witnesses = NearbyController.listWitnesses()
-	local fireLevel = workspace:GetAttribute("FireLevel")
-	local isFireOut = type(fireLevel) == "number" and fireLevel <= 0
-	return witnesses ~= nil
-		and Cold.isFelt({
-			phase = currentPhase,
-			role = currentRole,
-			isSheltered = ChaletController.isInside() and not isFireOut,
-			witnessCount = #witnesses,
-		})
-end
-
-function ColdController.setPhase(phase: string)
-	currentPhase = phase
-	-- Une nouvelle partie commence : tout le monde est humain.
-	if phase == "lobby" or phase == "intro" then
-		currentRole = "human"
-	end
-end
-
-function ColdController.setRole(role: Net.Role)
-	currentRole = role
-end
 
 function ColdController.start(playerGui: Instance)
 	local settings = Config.cold
@@ -58,7 +28,8 @@ function ColdController.start(playerGui: Instance)
 		untilCheck -= elapsed
 		if untilCheck <= 0 then
 			untilCheck = settings.checkSeconds
-			isCold = isFelt()
+			local situation = SituationController.get()
+			isCold = situation ~= nil and Cold.isFelt(situation)
 		end
 		seconds = Cold.addTime(seconds, isCold, elapsed, fullSeconds, settings)
 		local level = Cold.getLevel(seconds, fullSeconds, settings)
