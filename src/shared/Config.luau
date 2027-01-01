@@ -4,24 +4,24 @@
 -- Boutique : des apparences et des bonus. `passId` est le numéro du pass sur Roblox, 0 tant qu'il
 -- n'est pas en vente. `kind` est le champ du profil où ranger le choix, ou "perk" pour un bonus.
 local passes: { [string]: { passId: number, kind: string, items: { string } } } = {
-	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
-	ices = { passId = 0, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
-	lamps = { passId = 0, kind = "equipped", items = { "flame", "stars", "pumpkin" } },
+	poses = { passId = 2136009922, kind = "pose", items = { "statue", "dance", "fall" } },
+	ices = { passId = 2136363028, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
+	lamps = { passId = 2136518719, kind = "equipped", items = { "flame", "stars", "pumpkin" } },
 	-- Chaque tenue s'achète à part.
-	trapper = { passId = 0, kind = "outfit", items = { "trapper" } },
-	explorer = { passId = 0, kind = "outfit", items = { "explorer" } },
-	penguin = { passId = 0, kind = "outfit", items = { "penguin" } },
-	snowman = { passId = 0, kind = "outfit", items = { "snowman" } },
-	yeti = { passId = 0, kind = "outfit", items = { "yeti" } },
-	iceKing = { passId = 0, kind = "outfit", items = { "iceKing" } },
+	trapper = { passId = 2135936036, kind = "outfit", items = { "trapper" } },
+	explorer = { passId = 2136446325, kind = "outfit", items = { "explorer" } },
+	penguin = { passId = 2136005982, kind = "outfit", items = { "penguin" } },
+	snowman = { passId = 2136283651, kind = "outfit", items = { "snowman" } },
+	yeti = { passId = 2136309156, kind = "outfit", items = { "yeti" } },
+	iceKing = { passId = 2136157840, kind = "outfit", items = { "iceKing" } },
 	-- Un bonus sert dès l'achat : il n'y a rien à choisir.
-	strongArms = { passId = 0, kind = "perk", items = {} },
-	toolbox = { passId = 0, kind = "perk", items = {} },
-	doublePoints = { passId = 0, kind = "perk", items = {} },
+	strongArms = { passId = 2136546573, kind = "perk", items = {} },
+	toolbox = { passId = 2136165606, kind = "perk", items = {} },
+	doublePoints = { passId = 2136363034, kind = "perk", items = {} },
 }
 -- Un pack est un pass de plus, qui donne tous ceux de sa liste.
 local packs: { [string]: { passId: number, passes: { string } } } = {
-	winter = { passId = 0, passes = { "poses", "ices", "lamps" } },
+	winter = { passId = 2136107740, passes = { "poses", "ices", "lamps" } },
 }
 -- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, la glace normale et la tenue de
 -- bûcheron. Pour les lampes, ce sont celles de `cosmetics`.

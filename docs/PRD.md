@@ -89,14 +89,14 @@ La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, paye
 | Objet | Contenu | Prix de départ |
 |---|---|---|
 | Poses gelées | Statue, danse, chute : la pose que prend ton corps gelé | 99 Robux |
-| Glaces spéciales | Dorée, arc-en-ciel, pastèque | 79 Robux |
+| Glaces spéciales | Dorée, arc-en-ciel, pastèque | 99 Robux |
 | Lampes rares | Flammes, étoiles, citrouille | 49 Robux |
 | Pack Hiver | Les poses, les glaces et les lampes ensemble | 179 Robux |
 | Tenues Trappeur et Explorateur polaire | Chacune s'achète à part | 99 Robux |
 | Tenues Pingouin et Bonhomme de neige | Chacune s'achète à part | 149 Robux |
 | Tenue Yéti | | 199 Robux |
 | Tenue Roi des glaces | | 249 Robux |
-| Bonus Gros bras | Porter 2 bûches à la fois au lieu d'une | 149 Robux, à confirmer |
+| Bonus Gros bras | Porter 2 bûches à la fois au lieu d'une | 99 Robux |
 | Bonus Boîte à outils | Réparer le générateur en 2 secondes au lieu de 4 | 99 Robux |
 | Bonus Double points | 2 fois plus de points à la fin de chaque partie | 149 Robux |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
