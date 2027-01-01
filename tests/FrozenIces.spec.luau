@@ -1,5 +1,5 @@
 local Config = require("../src/shared/Config")
-local FrozenIces = require("../src/server/Domain/FrozenIces")
+local FrozenIces = require("../src/shared/FrozenBody/FrozenIces")
 
 local function isColor(text)
 	return string.match(text, "^%x%x%x%x%x%x$") ~= nil
