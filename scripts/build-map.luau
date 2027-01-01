@@ -1,4 +1,4 @@
--- Génère assets/Map.rbxmx : le chalet, la forêt, les zones et les bords de la carte.
+-- Génère assets/Map.rbxmx : le salon, le chalet, la forêt, les zones et les bords de la carte.
 -- Unités en studs. Le sol est à la hauteur 0, le chalet au centre, l'avant du chalet vers +Z.
 
 local fs = require("@lune/fs")
@@ -19,6 +19,11 @@ local FLOOR_TOP = 0.4
 local INSIDE = Vector3.new(44, 14, 32)
 local WALL = 1
 local DOOR = { width = 10, height = 10 }
+
+-- Salon d'avant-partie : une pièce fermée au-dessus du chalet, assez haut pour que le brouillard
+-- la cache et que son ombre tombe hors de la carte.
+local SALON = { floor = 200, size = Vector3.new(44, 13, 32) }
+local BOARD = Vector3.new(12, 7, 0.4)
 
 local ZONES = {
 	{ name = "Wood1", x = -105, z = -45 },
@@ -45,6 +50,14 @@ local COLORS = {
 	needles = Color3.fromRGB(38, 70, 58),
 	rug = Color3.fromRGB(150, 45, 45),
 	metal = Color3.fromRGB(150, 50, 40),
+	board = Color3.fromRGB(20, 30, 45),
+	skin = Color3.fromRGB(234, 184, 146),
+	trousers = Color3.fromRGB(58, 66, 92),
+	blue = Color3.fromRGB(60, 120, 200),
+	green = Color3.fromRGB(70, 140, 80),
+	ice = Color3.fromHex(Config.body.iceColor),
+	eyes = Color3.fromRGB(255, 50, 40),
+	paper = Color3.fromRGB(245, 245, 240),
 }
 
 -- Hasard fait maison : la même carte sort à chaque fois, sur tous les ordinateurs.
@@ -113,6 +126,23 @@ local function addPrompt(parent, name, holdSeconds)
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = parent
+end
+
+-- Un seul est actif à la fois : celui du salon entre deux parties, celui du chalet pendant.
+local function addSpawnPoint(parent, cframe, isEnabled)
+	local spawnPoint = part(
+		parent,
+		"SpawnPoint",
+		Vector3.new(18, 0.2, 14),
+		cframe,
+		COLORS.rug,
+		Enum.Material.Fabric,
+		"SpawnLocation"
+	)
+	-- Pas de bulle de protection à l'apparition.
+	spawnPoint.Duration = 0
+	spawnPoint.Neutral = true
+	spawnPoint.Enabled = isEnabled
 end
 
 local function buildGround()
@@ -293,18 +323,220 @@ local function buildChalet()
 		light.Brightness = 1.2
 	end
 
-	local spawnPoint = part(
-		chalet,
-		"SpawnPoint",
-		Vector3.new(18, 0.2, 14),
-		CFrame.new(4, FLOOR_TOP + 0.1, 0),
-		COLORS.rug,
-		Enum.Material.Fabric,
-		"SpawnLocation"
+	addSpawnPoint(chalet, CFrame.new(4, FLOOR_TOP + 0.1, 0), false)
+end
+
+-- Petit personnage de cubes, les pieds en `at`, tourné vers l'avant.
+local function addDummy(parent, at, scale, look)
+	local function add(name, size, place, color, material)
+		ghost(
+			part(
+				parent,
+				name,
+				size * scale,
+				at * CFrame.new(place * scale),
+				color,
+				material or Enum.Material.SmoothPlastic
+			)
+		)
+	end
+	for _, side in { -1, 1 } do
+		add("Leg", Vector3.new(0.96, 2, 1), Vector3.new(side * 0.5, 1, 0), COLORS.trousers)
+		add("Arm", Vector3.new(0.96, 2, 1), Vector3.new(side * 1.5, 3, 0), look.shirt)
+		if look.isClone then
+			local eye = Vector3.new(side * 0.28, 4.7, -0.62)
+			add("Eye", Vector3.new(0.24, 0.24, 0.1), eye, COLORS.eyes, Enum.Material.Neon)
+		end
+	end
+	add("Torso", Vector3.new(2, 2, 1), Vector3.new(0, 3, 0), look.shirt)
+	add("Head", Vector3.new(1.2, 1.2, 1.2), Vector3.new(0, 4.62, 0), COLORS.skin)
+	if look.isFrozen then
+		add(
+			"Ice",
+			Vector3.new(4.6, 5.9, 2.4),
+			Vector3.new(0, 2.95, 0),
+			COLORS.ice,
+			Enum.Material.Ice
+		)
+		parent:FindFirstChild("Ice").Transparency = Config.body.iceTransparency
+	end
+end
+
+local function addCampfire(parent, at)
+	for _, turn in { 0.5, -0.5 } do
+		local log = ghost(
+			part(
+				parent,
+				"Log",
+				Vector3.new(2.4, 0.5, 0.5),
+				at * CFrame.new(0, 0.3, 0) * CFrame.Angles(0, turn, 0),
+				COLORS.darkWood,
+				Enum.Material.Wood
+			)
+		)
+		log.Shape = Enum.PartType.Cylinder
+	end
+	local embers = ghost(
+		part(
+			parent,
+			"Embers",
+			Vector3.new(0.8, 0.3, 0.8),
+			at * CFrame.new(0, 0.6, 0),
+			COLORS.window,
+			Enum.Material.Neon
+		)
 	)
-	-- Pas de bulle de protection à l'apparition.
-	spawnPoint.Duration = 0
-	spawnPoint.Neutral = true
+	local fire = Instance.new("Fire")
+	fire.Size = 3
+	fire.Heat = 3
+	fire.Parent = embers
+end
+
+-- Une scène par règle, posée sous son panneau. `at` est le milieu du socle.
+local SCENES = {
+	Goal = function(scene, at)
+		addCampfire(scene, at * CFrame.new(-1.8, 0, 0))
+		for index, place in { { -0.35, 0.3 }, { 0.35, 0.3 }, { 0, 0.9 } } do
+			local log = ghost(
+				part(
+					scene,
+					`Wood{index}`,
+					Vector3.new(2.6, 0.65, 0.65),
+					at * CFrame.new(2, place[2], place[1]),
+					COLORS.wood,
+					Enum.Material.Wood
+				)
+			)
+			log.Shape = Enum.PartType.Cylinder
+		end
+	end,
+	Danger = function(scene, at)
+		addDummy(scene, at, 0.52, { shirt = COLORS.blue, isFrozen = true })
+	end,
+	Clone = function(scene, at)
+		addDummy(scene, at * CFrame.new(1.6, 0, 0), 0.52, { shirt = COLORS.blue })
+		addDummy(scene, at * CFrame.new(-1.6, 0, 0), 0.52, { shirt = COLORS.blue, isClone = true })
+	end,
+	Vote = function(scene, at)
+		local function add(name, size, place, color, material)
+			ghost(part(scene, name, size, at * place, color, material))
+		end
+		add("Box", Vector3.new(2.6, 2, 1.6), CFrame.new(0, 1, 0), COLORS.wood, Enum.Material.Wood)
+		add("Slot", Vector3.new(1.6, 0.04, 0.3), CFrame.new(0, 2.01, 0), COLORS.darkWood)
+		local tilt = CFrame.new(0.1, 2.4, 0) * CFrame.Angles(0, 0, 0.15)
+		add("Ballot", Vector3.new(1.2, 1, 0.06), tilt, COLORS.paper)
+	end,
+	Win = function(scene, at)
+		for index, shirt in { COLORS.blue, COLORS.green, COLORS.rug } do
+			addDummy(scene, at * CFrame.new(5.4 - index * 1.8, 0, 0), 0.4, { shirt = shirt })
+		end
+		addDummy(scene, at * CFrame.new(-2.8, 0, 0), 0.4, { shirt = COLORS.blue, isClone = true })
+	end,
+}
+
+local function buildSalon()
+	local salon = group("Folder", "Salon", map)
+	local boards = group("Folder", "Boards", salon)
+	local planks = Enum.Material.WoodPlanks
+	local size, floor = SALON.size, SALON.floor
+	local halfX, halfZ = size.X / 2, size.Z / 2
+	local width, depth = size.X + WALL * 2, size.Z + WALL * 2
+	local middle = floor + size.Y / 2
+
+	local function add(name, boxSize, place, color, material)
+		return part(salon, name, boxSize, CFrame.new(place), color, material)
+	end
+	add(
+		"Floor",
+		Vector3.new(width, 1, depth),
+		Vector3.new(0, floor - 0.5, 0),
+		COLORS.darkWood,
+		planks
+	)
+	add(
+		"Ceiling",
+		Vector3.new(width, 1, depth),
+		Vector3.new(0, floor + size.Y + 0.5, 0),
+		COLORS.darkWood,
+		planks
+	)
+	for _, side in { -1, 1 } do
+		add(
+			"Wall",
+			Vector3.new(width, size.Y, WALL),
+			Vector3.new(0, middle, side * (halfZ + WALL / 2)),
+			COLORS.wood,
+			planks
+		)
+		add(
+			"Wall",
+			Vector3.new(WALL, size.Y, size.Z),
+			Vector3.new(side * (halfX + WALL / 2), middle, 0),
+			COLORS.wood,
+			planks
+		)
+		-- Mur de derrière : une porte fermée entre deux fenêtres.
+		ghost(
+			add(
+				"Window",
+				Vector3.new(6, 5, 0.3),
+				Vector3.new(side * 13, floor + 6.5, halfZ),
+				COLORS.window,
+				Enum.Material.Neon
+			)
+		)
+		local lamp = ghost(
+			add(
+				"Lamp",
+				Vector3.new(2, 1, 2),
+				Vector3.new(side * 11, floor + size.Y - 1, 2),
+				COLORS.window,
+				Enum.Material.Neon
+			)
+		)
+		lamp.CastShadow = false
+		local light = addLight(lamp)
+		light.Range = 34
+		light.Brightness = 1.2
+	end
+	ghost(
+		add(
+			"Door",
+			Vector3.new(7, 9, 0.3),
+			Vector3.new(0, floor + 4.5, halfZ),
+			COLORS.darkWood,
+			planks
+		)
+	)
+	addSpawnPoint(salon, CFrame.new(0, floor + 0.1, 5), true)
+
+	-- De gauche à droite quand on entre : un panneau à gauche, trois en face, un à droite.
+	-- L'avant de chaque place regarde la pièce.
+	local function facing(x, z, turn)
+		return CFrame.new(x, floor, z) * CFrame.Angles(0, turn, 0)
+	end
+	local places = {
+		Goal = facing(-halfX, -5, -math.pi / 2),
+		Danger = facing(-14, -halfZ, math.pi),
+		Clone = facing(0, -halfZ, math.pi),
+		Vote = facing(14, -halfZ, math.pi),
+		Win = facing(halfX, -5, math.pi / 2),
+	}
+	for _, name in { "Goal", "Danger", "Clone", "Vote", "Win" } do
+		local at = places[name]
+		-- Le texte vient de l'appareil du joueur, dans sa langue (RuleBoards).
+		ghost(part(boards, name, BOARD, at * CFrame.new(0, 8.2, -BOARD.Z / 2), COLORS.board))
+		local scene = group("Model", `{name}Scene`, salon)
+		part(
+			scene,
+			"Base",
+			Vector3.new(9, 0.8, 3),
+			at * CFrame.new(0, 0.4, -2.5),
+			COLORS.snow,
+			Enum.Material.Snow
+		)
+		SCENES[name](scene, at * CFrame.new(0, 0.8, -2.5))
+	end
 end
 
 local function buildLogs(zone, parent)
@@ -373,6 +605,14 @@ local function buildZones()
 		COLORS.window
 	)
 	invisible(ghost(inside))
+	local salonInside = part(
+		zones,
+		"SalonInside",
+		SALON.size + Vector3.new(WALL, 1, WALL) * 2,
+		CFrame.new(0, SALON.floor + SALON.size.Y / 2, 0),
+		COLORS.window
+	)
+	invisible(ghost(salonInside))
 
 	for index, zone in ZONES do
 		local volume = part(
@@ -488,6 +728,7 @@ end
 
 buildGround()
 buildChalet()
+buildSalon()
 buildZones()
 buildForest()
 

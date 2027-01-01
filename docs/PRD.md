@@ -56,8 +56,8 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 ## 6. Parcours utilisateur
 
 1. Le joueur voit la miniature : un ami à côté de lui, et le même ami gelé dans la neige.
-2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte.
-3. La partie démarre dès que 4 joueurs sont prêts.
+2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte. S'il veut en savoir plus, cinq panneaux avec une petite scène en 3D expliquent les règles.
+3. La partie démarre dès que 4 joueurs sont prêts : tout le monde part au chalet.
 4. Première nuit : il reçoit une tâche claire et sort.
 5. Soit il revient humain et observe les autres, soit il est remplacé et reçoit son objectif secret.
 6. Quelqu'un trouve un corps gelé. Les soupçons montent, puis le vote a lieu.

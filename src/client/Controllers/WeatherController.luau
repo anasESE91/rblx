@@ -123,9 +123,10 @@ function WeatherController.start()
 	local beacon = buildBeacon(storm)
 	storm.Parent = workspace
 
-	local chaletOnly = RaycastParams.new()
-	chaletOnly.FilterType = Enum.RaycastFilterType.Include
-	chaletOnly.FilterDescendantsInstances = { workspace:WaitForChild("Map"):WaitForChild("Chalet") }
+	local map = workspace:WaitForChild("Map")
+	local roofsOnly = RaycastParams.new()
+	roofsOnly.FilterType = Enum.RaycastFilterType.Include
+	roofsOnly.FilterDescendantsInstances = { map:WaitForChild("Chalet"), map:WaitForChild("Salon") }
 
 	RunService.Heartbeat:Connect(function()
 		local camera = workspace.CurrentCamera
@@ -135,7 +136,7 @@ function WeatherController.start()
 		local eye = camera.CFrame.Position
 		cloud.Position = eye + Vector3.yAxis * 18
 		-- Pas de neige sous le toit.
-		flakes.Enabled = workspace:Raycast(eye, Vector3.yAxis * 60, chaletOnly) == nil
+		flakes.Enabled = workspace:Raycast(eye, Vector3.yAxis * 60, roofsOnly) == nil
 		beacon.Enabled = (eye * Vector3.new(1, 0, 1)).Magnitude > Config.weather.beaconFrom
 	end)
 

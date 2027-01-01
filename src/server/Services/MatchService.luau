@@ -46,13 +46,28 @@ local function broadcast()
 	NetService.sendToAll("MatchState", PublicMatch.describe(state, lobby))
 end
 
+-- Tout le monde au salon entre deux parties, et personne pendant. À vérifier sans arrêt : un
+-- personnage qui réapparaît juste au moment du départ resterait enfermé au salon.
+local function checkPlaces()
+	local isInLobby = state.phase == "lobby"
+	for slot, player in Players:GetPlayers() do
+		local isInSalon = PositionService.isInSalon(player)
+		if isInSalon == false and isInLobby then
+			PositionService.sendToSalon(player, slot)
+		elseif isInSalon and not isInLobby then
+			PositionService.gatherInChalet({ player })
+		end
+	end
+end
+
 local function change(after: MatchFlow.State)
 	state = after
 	WeatherService.set(if after.phase == "night" then "night" else "day")
+	PositionService.setSpawn(after.phase == "lobby")
 	if after.phase == "lobby" then
 		roster.clear()
-		PositionService.gatherInChalet(Players:GetPlayers())
 	end
+	checkPlaces()
 	broadcast()
 	for _, handler in phaseHandlers do
 		handler(after)
@@ -73,6 +88,7 @@ local function startMatch(now: number)
 end
 
 local function update()
+	checkPlaces()
 	local now = workspace:GetServerTimeNow()
 	if state.phase == "lobby" then
 		if getReadyCount() >= getNeededCount() then

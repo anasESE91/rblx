@@ -9,12 +9,14 @@ local PositionService = {}
 
 local map = workspace:WaitForChild("Map")
 local chalet = map:WaitForChild("Zones"):WaitForChild("ChaletInside") :: BasePart
+local salon = map:WaitForChild("Zones"):WaitForChild("SalonInside") :: BasePart
 local forestSpots: { BasePart } = {}
 for _, name in { "Wood1", "Wood2", "Wood3", "Generator" } do
 	table.insert(forestSpots, map:WaitForChild("Zones"):WaitForChild(name) :: BasePart)
 end
 local random = Random.new()
-local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: BasePart
+local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: SpawnLocation
+local salonSpawn = map:WaitForChild("Salon"):WaitForChild("SpawnPoint") :: SpawnLocation
 
 -- nil tant que le personnage n'est pas là.
 function PositionService.getPosition(player: Player): Vector3?
@@ -29,12 +31,26 @@ function PositionService.isNear(player: Player, target: Vector3, distance: numbe
 	return position ~= nil and (position - target).Magnitude <= distance
 end
 
-function PositionService.isInChalet(player: Player): boolean?
+local function isInside(player: Player, zone: BasePart): boolean?
 	local position = PositionService.getPosition(player)
 	if not position then
 		return nil
 	end
-	return Zones.contains(chalet.Size, chalet.CFrame:PointToObjectSpace(position))
+	return Zones.contains(zone.Size, zone.CFrame:PointToObjectSpace(position))
+end
+
+function PositionService.isInChalet(player: Player): boolean?
+	return isInside(player, chalet)
+end
+
+function PositionService.isInSalon(player: Player): boolean?
+	return isInside(player, salon)
+end
+
+-- Où Roblox fait apparaître les personnages : au salon entre deux parties, sinon au chalet.
+function PositionService.setSpawn(isInLobby: boolean)
+	salonSpawn.Enabled = isInLobby
+	spawnPoint.Enabled = not isInLobby
 end
 
 -- Dehors, à quelques pas de la porte avant.
@@ -48,6 +64,15 @@ function PositionService.sendToForest(player: Player)
 	if character then
 		local spot = forestSpots[random:NextInteger(1, #forestSpots)]
 		character:PivotTo(CFrame.new(spot.Position.X + 9, 4, spot.Position.Z + 9))
+	end
+end
+
+-- Deux rangées de quatre sur le tapis du salon, face aux panneaux. `slot` commence à 1.
+function PositionService.sendToSalon(player: Player, slot: number)
+	local character = player.Character
+	if character then
+		local column, row = (slot - 1) % 4, (slot - 1) // 4 % 2
+		character:PivotTo(salonSpawn.CFrame * CFrame.new(column * 4 - 6, 3.5, row * 5 - 2))
 	end
 end
 

@@ -20,6 +20,18 @@ return {
 	helpWin = "To win: a burning fire and more humans than clones at the end.",
 	skipHelp = "Skip",
 
+	-- Panneaux du salon, dans l'ordre de lecture.
+	boardGoalTitle = "Survive %d nights",
+	boardGoalText = "At night, bring back wood to keep the fire burning. If the power goes out, repair the generator.",
+	boardDangerTitle = "Never go out alone",
+	boardDangerText = "At night, outside and far from the others, the storm can take you. Your body stays frozen in the snow.",
+	boardCloneTitle = "Taken? You're a clone",
+	boardCloneText = "Same face, same name: only you know. Now freeze anyone who is alone outside.",
+	boardVoteTitle = "Investigate and vote",
+	boardVoteText = "A frozen body shows who was replaced. By day, vote to exile a clone into the storm.",
+	boardWinTitle = "Who wins?",
+	boardWinText = "The humans, if the fire still burns after the last night and they outnumber the clones. Otherwise, the clones!",
+
 	fire = "Fire",
 	goalReady = "Press Ready to start",
 	goalIntro = "Stay warm. Stay together.",

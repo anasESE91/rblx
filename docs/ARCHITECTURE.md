@@ -76,7 +76,7 @@ tests/               Tests des règles de Domain/
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
-| `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
+| `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
 
 ## 4. Déroulement d'une partie
@@ -113,6 +113,7 @@ stateDiagram-v2
 - **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques.
 - **Un corps gelé** reste à l'endroit exact jusqu'à la fin de la partie. Un témoin proche ne le voit pas surgir : il le découvre après s'être éloigné une fois. Une victime prise au chalet devant les autres laisse son corps au dernier endroit où elle était dehors.
 - **Un rôdeur** est un exilé, un retardataire ou un joueur revenu après avoir quitté. Il attaque comme un clone, ne vote pas, ne nourrit pas le feu et ne compte pas à l'aube. Un retardataire arrivé pendant l'intro joue comme humain.
+- **Le salon** est une pièce fermée, 200 studs au-dessus du chalet, cachée par le brouillard. On y attend entre deux parties. Pendant une partie, le serveur ramène au chalet toute personne qui s'y trouverait.
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.

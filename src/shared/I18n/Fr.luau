@@ -20,6 +20,18 @@ return {
 	helpWin = "Pour gagner : feu allumé et plus d'humains que de clones à la fin.",
 	skipHelp = "Passer",
 
+	-- Panneaux du salon, dans l'ordre de lecture.
+	boardGoalTitle = "Tenez %d nuits",
+	boardGoalText = "La nuit, rapportez du bois pour garder le feu allumé. En cas de panne, réparez le générateur.",
+	boardDangerTitle = "Ne sors jamais seul",
+	boardDangerText = "La nuit, dehors et loin des autres, la tempête peut te prendre. Ton corps reste gelé dans la neige.",
+	boardCloneTitle = "Pris ? Tu es un clone",
+	boardCloneText = "Même visage, même nom : toi seul le sais. À toi de geler ceux qui sont seuls dehors.",
+	boardVoteTitle = "Enquêtez et votez",
+	boardVoteText = "Un corps gelé montre qui a été remplacé. Le jour, votez pour exiler un clone dans la tempête.",
+	boardWinTitle = "Qui gagne ?",
+	boardWinText = "Les humains, si le feu brûle encore après la dernière nuit et s'ils sont plus nombreux que les clones. Sinon, les clones !",
+
 	fire = "Feu",
 	goalReady = "Appuie sur Prêt pour commencer",
 	goalIntro = "Restez au chaud. Restez ensemble.",
