@@ -56,9 +56,9 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - **La tenue** : chacun garde le visage de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
-- **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
+- **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente. Un rôdeur, lui, voit en bleu le pseudo des clones proches, la nuit.
 - **Un joueur qui arrive en pleine partie** joue tout de suite comme rôdeur.
-- **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube. La nuit, il voit en bleu le pseudo des clones proches : il ne peut pas les geler.
+- **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube.
 - **À l'aube de la troisième nuit**, les humains gagnent si le feu brûle encore et s'ils sont plus nombreux que les clones. Sinon, les clones gagnent.
 
 ## 6. Parcours utilisateur
