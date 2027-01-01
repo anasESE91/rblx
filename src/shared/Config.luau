@@ -360,6 +360,8 @@ local Config = {
 		range = 14,
 		brightness = 1,
 	},
+	-- Lampes, fenêtres et lanternes de la carte quand elles sont éteintes.
+	lightOffColor = "8f9aa6",
 	-- Couleurs de lampe, débloquées par niveau. La première est celle de départ.
 	cosmetics = {
 		{ id = "amber", level = 1, color = "ffaa46" },
