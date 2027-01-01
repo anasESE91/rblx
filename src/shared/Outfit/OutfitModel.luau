@@ -2,11 +2,15 @@
 -- Met une tenue à un personnage. Il garde sa tête, et ses cheveux si rien ne les couvre.
 
 local BodyPoser = require(script.Parent.Parent.FrozenBody.BodyPoser)
+local Config = require(script.Parent.Parent.Config)
 local OutfitFit = require(script.Parent.OutfitFit)
 local OutfitPen = require(script.Parent.OutfitPen)
 local Outfits = require(script.Parent.Outfits)
 
 local FOLDER_NAME = "Outfit"
+local PIECE_NAME = "Piece"
+-- Forme d'un objet tenu en main.
+local HELD_NAME = "Held"
 
 -- Part de noir dans la version sombre de la couleur du joueur.
 local SHADE = 0.4
@@ -129,9 +133,10 @@ local function stretchSize(size: Vector3, turn: CFrame, stretch: Vector3): Vecto
 	return size * Vector3.new(along(turn.RightVector), along(turn.UpVector), along(turn.LookVector))
 end
 
-local function createPart(shape: OutfitPen.Shape, size: Vector3): Part
+local function createPart(piece: OutfitPen.Piece, size: Vector3): Part
+	local shape = piece.shape
 	local part = Instance.new("Part")
-	part.Name = "Piece"
+	part.Name = if piece.isHeld then HELD_NAME else PIECE_NAME
 	part.Size = size
 	if shape == "ball" then
 		-- Une boule de Roblox reste ronde. Ce modèle accepte d'être aplati ou allongé.
@@ -146,7 +151,7 @@ local function createPart(shape: OutfitPen.Shape, size: Vector3): Part
 		part.Shape = Enum.PartType.Wedge
 	end
 	-- Lisse : le tissu de Roblox assombrit beaucoup les couleurs.
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = if piece.isGlowing then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
@@ -160,7 +165,59 @@ function OutfitModel.find(character: Model): Instance?
 	return character:FindFirstChild(FOLDER_NAME)
 end
 
+local function getAnimator(character: Model): Animator?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	return humanoid and humanoid:FindFirstChildOfClass("Animator")
+end
+
+-- La tenue a un objet à tenir, comme un sceptre.
+function OutfitModel.isHolding(character: Model): boolean
+	local outfit = OutfitModel.find(character)
+	return outfit ~= nil and outfit:FindFirstChild(HELD_NAME) ~= nil
+end
+
+-- Tend le bras droit tant que la tenue a un objet à tenir. Lancé par le serveur, tous le voient.
+function OutfitModel.hold(character: Model)
+	local animator = getAnimator(character)
+	if not animator or not OutfitModel.isHolding(character) then
+		return
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = Config.outfit.holdAnimation
+	local track = animator:LoadAnimation(animation)
+	track.Name = HELD_NAME
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = true
+	track:Play()
+end
+
+-- Tenue d'un corps gelé. Rien en main : un sceptre dépasserait de la glace. Rien ne brille : on
+-- trouverait le corps de loin. Tout est ancré : sans ses attaches, la copie est plus légère.
+function OutfitModel.freeze(body: Model)
+	local outfit = OutfitModel.find(body)
+	if not outfit then
+		return
+	end
+	for _, part in outfit:GetChildren() do
+		if part.Name == HELD_NAME then
+			part:Destroy()
+		elseif part:IsA("BasePart") then
+			part.Material = Enum.Material.SmoothPlastic
+			local weld = part:FindFirstChildOfClass("WeldConstraint")
+			if weld then
+				weld:Destroy()
+			end
+		end
+	end
+end
+
 function OutfitModel.remove(character: Model)
+	local animator = getAnimator(character)
+	for _, track in if animator then animator:GetPlayingAnimationTracks() else {} do
+		if track.Name == HELD_NAME then
+			track:Stop()
+		end
+	end
 	local old = OutfitModel.find(character)
 	if old then
 		old:Destroy()
@@ -207,7 +264,7 @@ function OutfitModel.dress(character: Model, outfit: Outfits.Outfit, playerColor
 			turn,
 			Vector3.new(stretch.x, stretch.y, stretch.z)
 		)
-		local part = createPart(piece.shape, size)
+		local part = createPart(piece, size)
 		part.Color = getColor(piece.color)
 		-- Place sur le personnage debout, puis par rapport au membre, qui peut être en mouvement.
 		local place = rest[piece.limb]:Inverse() * CFrame.new(at.x, at.y, at.z) * turn

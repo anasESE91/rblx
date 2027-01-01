@@ -15,6 +15,10 @@ export type Piece = {
 	-- Place depuis le milieu du membre, et angles en degrés.
 	at: Axes,
 	turn: Axes,
+	-- Cristal lumineux.
+	isGlowing: boolean,
+	-- Objet tenu en main, que `OutfitPen.hold` dessine.
+	isHeld: boolean,
 }
 -- Un cercle de boules : rayons, et angles du début et de la fin. 0 est devant, 90 à droite.
 export type Ring = { count: number, x: number, z: number, from: number?, to: number? }
@@ -36,10 +40,6 @@ local SIMPLE: { [string]: { at: Triple, size: Triple } } = {
 
 local OutfitPen = {}
 
-local function isPaired(limb: string): boolean
-	return SIMPLE[limb].at[1] ~= 0
-end
-
 local function toAxes(triple: Triple, side: number): Axes
 	return { x = triple[1] * side, y = triple[2], z = triple[3] }
 end
@@ -47,7 +47,7 @@ end
 -- Le même corps, avec les membres de gauche et de droite.
 OutfitPen.body = {} :: { [string]: { at: Axes, size: Axes } }
 for limb, part in SIMPLE do
-	if isPaired(limb) then
+	if part.at[1] ~= 0 then
 		for name, side in { Right = 1, Left = -1 } :: { [string]: number } do
 			OutfitPen.body[name .. limb] =
 				{ at = toAxes(part.at, side), size = toAxes(part.size, 1) }
@@ -57,20 +57,72 @@ for limb, part in SIMPLE do
 	end
 end
 
--- Angles d'une forme tournée vers l'extérieur d'un cercle, et dont le bas s'écarte de `lean` degrés.
-local function face(degrees: number, lean: number): Triple
-	local sin, cos = math.sin(math.rad(-degrees)), math.cos(math.rad(-degrees))
-	local leanSin, leanCos = math.sin(math.rad(lean)), math.cos(math.rad(lean))
+-- Un bras ou une jambe se dessine une fois, à droite, pour les deux côtés. "RightHand" ne désigne que
+-- la main droite.
+local function getCopies(limb: string): { { name: string, side: number } }
+	local part = SIMPLE[limb]
+	if part and part.at[1] ~= 0 then
+		return { { name = `Right{limb}`, side = 1 }, { name = `Left{limb}`, side = -1 } }
+	end
+	return { { name = limb, side = 1 } }
+end
+
+-- Rotation en neuf nombres, ligne par ligne : des angles ne s'ajoutent pas directement.
+type Rotation = { number }
+
+-- Même ordre que `CFrame.Angles`.
+local function toRotation(turn: Triple): Rotation
+	local sx, cx = math.sin(math.rad(turn[1])), math.cos(math.rad(turn[1]))
+	local sy, cy = math.sin(math.rad(turn[2])), math.cos(math.rad(turn[2]))
+	local sz, cz = math.sin(math.rad(turn[3])), math.cos(math.rad(turn[3]))
 	return {
-		math.deg(math.atan2(leanSin, cos * leanCos)),
-		math.deg(math.asin(math.clamp(sin * leanCos, -1, 1))),
-		math.deg(math.atan2(-sin * leanSin, cos)),
+		cy * cz,
+		-cy * sz,
+		sy,
+		cx * sz + sx * sy * cz,
+		cx * cz - sx * sy * sz,
+		-sx * cy,
+		sx * sz - cx * sy * cz,
+		sx * cz + cx * sy * sz,
+		cx * cy,
 	}
+end
+
+-- Angles d'une forme tournée de `turn`, puis, dans ce nouveau sens, de `next`.
+local function addTurn(turn: Triple, next: Triple): Triple
+	local a, b = toRotation(turn), toRotation(next)
+	local function cell(row: number, column: number): number
+		local start = (row - 1) * 3
+		return a[start + 1] * b[column]
+			+ a[start + 2] * b[column + 3]
+			+ a[start + 3] * b[column + 6]
+	end
+	return {
+		math.deg(math.atan2(-cell(2, 3), cell(3, 3))),
+		math.deg(math.asin(math.clamp(cell(1, 3), -1, 1))),
+		math.deg(math.atan2(-cell(1, 2), cell(1, 1))),
+	}
+end
+
+-- Point placé à `x`, `y` sur une forme tournée de `turn`.
+local function along(at: Triple, turn: Triple, x: number, y: number): Triple
+	local r = toRotation(turn)
+	return {
+		at[1] + r[1] * x + r[2] * y,
+		at[2] + r[4] * x + r[5] * y,
+		at[3] + r[7] * x + r[8] * y,
+	}
+end
+
+-- Angles d'une forme tournée vers l'extérieur d'un cercle, et dont le bas s'écarte de `lean` degrés.
+function OutfitPen.face(degrees: number, lean: number): Triple
+	return addTurn({ 0, -degrees, 0 }, { lean, 0, 0 })
 end
 
 function OutfitPen.create()
 	local pieces: { Piece } = {}
 	local pen = { pieces = pieces }
+	local isGlowing, isHeld = false, false
 
 	local function add(
 		limb: string,
@@ -80,22 +132,44 @@ function OutfitPen.create()
 		at: Triple,
 		turn: Triple?
 	)
-		local middle = SIMPLE[limb].at
+		local x, y, z = at[1], at[2], at[3]
 		local angles = turn or { 0, 0, 0 }
-		for _, side in if isPaired(limb) then { 1, -1 } else { 1 } do
-			local name = if not isPaired(limb)
-				then limb
-				elseif side == 1 then `Right{limb}`
-				else `Left{limb}`
+		for _, copy in getCopies(limb) do
+			local middle, side = OutfitPen.body[copy.name].at, copy.side
+			local place = { x = x * side - middle.x, y = y - middle.y, z = z - middle.z }
+			local tilt = angles[1]
+			if isHeld then
+				-- Le bras est dessiné pendant, mais il se tend devant pour tenir un objet : ce qui est
+				-- vers l'avant pointera alors vers le haut.
+				place = { x = x, y = z, z = -y }
+				tilt -= 90
+			end
 			table.insert(pieces, {
-				limb = name,
+				limb = copy.name,
 				shape = shape,
 				color = color,
 				size = toAxes(size, 1),
-				at = toAxes({ at[1] - middle[1], at[2] - middle[2], at[3] - middle[3] }, side),
-				turn = { x = angles[1], y = angles[2] * side, z = angles[3] * side },
+				at = place,
+				turn = { x = tilt, y = angles[2] * side, z = angles[3] * side },
+				isGlowing = isGlowing,
+				isHeld = isHeld,
 			})
 		end
+	end
+
+	-- Ce que `draw` dessine brille.
+	function pen.glow(draw: () -> ())
+		isGlowing = true
+		draw()
+		isGlowing = false
+	end
+
+	-- Objet tenu en main. `draw` le dessine debout, tel qu'il sera bras tendu, depuis le milieu de la
+	-- main : ici, { 0, 1, 0 } est un stud au-dessus d'elle.
+	function pen.hold(draw: () -> ())
+		isHeld = true
+		draw()
+		isHeld = false
 	end
 
 	function pen.block(limb: string, color: string, size: Triple, at: Triple, turn: Triple?)
@@ -147,7 +221,7 @@ function OutfitPen.create()
 				at[2],
 				at[3] - math.cos(angle) * ring.z,
 			}
-			add(limb, "ball", color, size, place, face(degrees, lean or 0))
+			add(limb, "ball", color, size, place, OutfitPen.face(degrees, lean or 0))
 		end
 	end
 
@@ -171,15 +245,32 @@ function OutfitPen.create()
 		local angles = turn or { 0, 0, 0 }
 		add(limb, "block", color, size, at, angles)
 		-- La pointe est un carré posé sur un coin, au bout de la colonne.
-		local x, z = math.rad(angles[1]), math.rad(angles[3])
-		local half = size[2] / 2
-		local tip = {
-			at[1] - math.sin(z) * half,
-			at[2] + math.cos(z) * math.cos(x) * half,
-			at[3] + math.cos(z) * math.sin(x) * half,
-		}
+		local tip = along(at, angles, 0, size[2] / 2)
 		local side = size[1] / math.sqrt(2)
 		add(limb, "block", color, { side, side, size[3] }, tip, { angles[1], 0, angles[3] + 45 })
+	end
+
+	-- Éclat pointu à deux facettes, une claire et une sombre. `size` : largeur, hauteur, épaisseur.
+	-- `at` est le milieu de sa base.
+	function pen.spike(
+		limb: string,
+		light: string,
+		dark: string,
+		size: Triple,
+		at: Triple,
+		turn: Triple?
+	)
+		local angles = turn or { 0, 0, 0 }
+		for _, side in { -1, 1 } do
+			add(
+				limb,
+				"wedge",
+				if side < 0 then light else dark,
+				{ size[3], size[2], size[1] / 2 },
+				along(at, angles, side * size[1] / 4, size[2] / 2),
+				addTurn(angles, { 0, side * -90, 0 })
+			)
+		end
 	end
 
 	return pen

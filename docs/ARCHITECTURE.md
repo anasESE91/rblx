@@ -231,11 +231,11 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Deux bûches : il a le bonus | Non. Humains et clones peuvent en porter, avec ou sans bonus |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
-| Tenue `Outfit`, attributs `PlayerColor` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
+| Tenue `Outfit`, attributs `PlayerColor` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre en dépend seulement. Un rôdeur n'en a pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
-Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Les achats d'un joueur ne sont envoyés qu'à lui.
+Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Pour la même raison, les cristaux d'une tenue ne brillent plus sur un corps gelé. Les achats d'un joueur ne sont envoyés qu'à lui.
 
 Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
 

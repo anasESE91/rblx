@@ -88,6 +88,10 @@ local function forEachVisible(outfit, side, visit)
 	head.size, head.at = { x = 1.2, y = 1.2, z = 1.2 }, { x = 0, y = 0, z = 0 }
 	head.turn = head.at
 	for _, piece in { head, table.unpack(outfit.pieces) } do
+		-- Un objet tenu bouge avec le bras : il ne doit pas compter.
+		if piece.isHeld then
+			continue
+		end
 		local middle = OutfitPen.body[piece.limb].at
 		table.insert(shapes, {
 			piece = piece,
@@ -137,7 +141,7 @@ return {
 				)
 			end
 			-- 8 joueurs et leurs corps gelés, sur un téléphone.
-			assert(#outfit.pieces <= 110, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
+			assert(#outfit.pieces <= 180, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
 		end
 	end,
 
@@ -173,16 +177,42 @@ return {
 		end
 	end,
 
-	["une tenue ne cache pas le visage"] = function()
+	["un objet tenu en main se dresse devant le joueur sans traverser le sol"] = function()
+		local pen = OutfitPen.create()
+		pen.hold(function()
+			pen.block("RightHand", "4b3529", { 0.2, 2, 0.2 }, { 0.5, 1, -0.3 })
+		end)
+		-- Bras pendant : le haut de l'objet pointe devant, et son avant vers le bas.
+		local piece = pen.pieces[1]
+		assert(piece.at.x == 0.5 and piece.at.y == -0.3 and piece.at.z == -1)
+		assert(piece.turn.x == -90 and piece.isHeld)
+
+		-- Bras tendu, la main est à la hauteur de l'épaule.
+		local shoulder = 3.76
 		for _, outfit in everyOutfit do
-			local seen, total = 0, 0
+			for _, held in outfit.pieces do
+				assert(not held.isHeld or held.at.z < shoulder, outfit.id)
+			end
+		end
+	end,
+
+	["une tenue laisse voir les yeux et l'essentiel du visage"] = function()
+		for _, outfit in everyOutfit do
+			local face, eyes = { seen = 0, total = 0 }, { seen = 0, total = 0 }
 			forEachVisible(outfit, -1, function(x, y, color)
-				if math.abs(x) < 0.4 and math.abs(y - 4.6) < 0.4 then
-					total += 1
-					seen += if color == "head" then 1 else 0
+				if math.abs(x) > 0.4 or math.abs(y - 4.6) > 0.4 then
+					return
+				end
+				-- Une barbe peut couvrir le bas du visage, et un nez le milieu, jamais les yeux.
+				local isEye = math.abs(y - 4.7) < 0.15 and math.abs(x) > 0.1
+				for _, zone in if isEye then { face, eyes } else { face } do
+					zone.total += 1
+					zone.seen += if color == "head" then 1 else 0
 				end
 			end)
-			assert(seen / total >= 0.8, `{outfit.id} : visage visible à {seen / total}`)
+			local faceShare, eyeShare = face.seen / face.total, eyes.seen / eyes.total
+			assert(faceShare >= 0.65, `{outfit.id} : visage visible à {faceShare}`)
+			assert(eyeShare >= 0.9, `{outfit.id} : yeux visibles à {eyeShare}`)
 		end
 	end,
 

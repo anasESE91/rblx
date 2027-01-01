@@ -19,7 +19,6 @@ export type Outfit = {
 	pieces: { Piece },
 }
 
-local HAT = { "HatAttachment" }
 local HOOD = { "HatAttachment", "HairAttachment" }
 
 local Outfits = {}
@@ -34,7 +33,7 @@ Outfits.shop = {
 	{ id = "penguin", hides = HOOD, pieces = PenguinLook() },
 	{ id = "snowman", hides = HOOD, pieces = SnowmanLook() },
 	{ id = "yeti", hides = HOOD, pieces = YetiLook() },
-	{ id = "iceKing", hides = HAT, pieces = IceKingLook() },
+	{ id = "iceKing", hides = HOOD, pieces = IceKingLook() },
 } :: { Outfit }
 
 -- Tenue de ce nom, ou celle de bûcheron.

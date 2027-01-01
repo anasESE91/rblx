@@ -91,6 +91,8 @@ local Config = {
 			"26282e",
 			"ff5fae",
 		},
+		-- Animation de Roblox pour tenir un objet, bras droit tendu.
+		holdAnimation = "rbxassetid://507768375",
 	},
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
 	-- à un autre, à plus de `appearBeyond` studs des joueurs : personne ne le voit surgir.

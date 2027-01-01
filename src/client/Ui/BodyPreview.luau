@@ -5,6 +5,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local BodyPoser = require(ReplicatedStorage.Shared.FrozenBody.BodyPoser)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Shared.Framing)
 local FrozenBodyModel = require(ReplicatedStorage.Shared.FrozenBody.FrozenBodyModel)
@@ -21,6 +22,8 @@ local FIELD_OF_VIEW = 40
 local LIGHT = Vector3.new(0.4, -0.6, -1)
 -- Debout, les bras le long du corps.
 local STANDING: FrozenPoses.Pose = { name = "debout", limbs = {} }
+-- Bras tendu, comme en jeu, pour une tenue avec un objet en main.
+local HOLDING: FrozenPoses.Pose = { name = "bras tendu", limbs = { RightUpperArm = { 90, 0, 0 } } }
 
 export type BodyPreview = {
 	showFrozen: (poseId: string?, iceId: string?) -> (),
@@ -117,6 +120,9 @@ function BodyPreview.create(parent: Instance, size: UDim2): BodyPreview
 		local color = OutfitModel.getColor(character) or Color3.fromHex(Config.outfit.colors[1])
 		local model = FrozenBodyModel.copy(character, STANDING)
 		OutfitModel.dress(model, Outfits.find(outfitId), color)
+		if OutfitModel.isHolding(model) then
+			BodyPoser.apply(model, HOLDING)
+		end
 		show(model, FrozenBodyModel.getBounds(model))
 	end
 

@@ -42,6 +42,7 @@ end
 
 local function dress(player: Player, character: Model)
 	OutfitModel.dress(character, worn[player] or Outfits.lumberjack, getColor(player))
+	OutfitModel.hold(character)
 end
 
 local function onCharacter(player: Player, character: Model)
