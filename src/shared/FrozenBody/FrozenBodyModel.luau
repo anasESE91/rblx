@@ -162,6 +162,15 @@ function FrozenBodyModel.copy(character: Model, pose: FrozenPoses.Pose): Model
 	end
 
 	BodyPoser.apply(body, pose)
+	-- Tout est ancré : sans ses attaches, la tenue est bien plus légère à envoyer aux joueurs.
+	local outfit = OutfitModel.find(body)
+	if outfit then
+		for _, item in outfit:GetDescendants() do
+			if item:IsA("WeldConstraint") then
+				item:Destroy()
+			end
+		end
+	end
 	return body
 end
 

@@ -48,7 +48,8 @@ scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
     FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
-    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu
+    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu. Un fichier `…Look` par
+                     dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la taille du corps
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience

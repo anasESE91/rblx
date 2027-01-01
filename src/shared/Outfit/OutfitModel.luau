@@ -1,17 +1,22 @@
 --!strict
--- Met une tenue à un personnage. Il garde sa tête, ses cheveux et son chapeau.
+-- Met une tenue à un personnage. Il garde sa tête, et ses cheveux si rien ne les couvre.
 
+local BodyPoser = require(script.Parent.Parent.FrozenBody.BodyPoser)
+local OutfitFit = require(script.Parent.OutfitFit)
+local OutfitPen = require(script.Parent.OutfitPen)
 local Outfits = require(script.Parent.Outfits)
 
 local FOLDER_NAME = "Outfit"
 
 -- Part de noir dans la version sombre de la couleur du joueur.
 local SHADE = 0.4
+-- En studs cubes.
+local SHADOW_VOLUME = 0.5
 
 local OutfitModel = {}
 
--- Même corps simple pour tous : les blocs d'une tenue tombent juste, et personne n'est plus petit
--- ou plus mince que les autres. Attend une réponse de Roblox.
+-- Même corps simple pour tous : personne n'est plus petit que les autres. Roblox ne le donne pas
+-- toujours, et `OutfitFit` s'adapte alors. Attend une réponse de Roblox.
 function OutfitModel.simplifyBody(humanoid: Humanoid)
 	local isDone, problem = pcall(function()
 		local look = humanoid:GetAppliedDescription()
@@ -61,8 +66,6 @@ local function removeOldClothes(character: Model)
 			or (item:IsA("Accessory") and not isAttachedTo(item, head))
 		then
 			item:Destroy()
-		elseif item:IsA("MeshPart") and item ~= head then
-			item.TextureID = ""
 		end
 	end
 end
@@ -89,50 +92,68 @@ local function hideAccessories(character: Model, hides: { string })
 	end
 end
 
--- Roblox ne colore que des membres entiers : gants, ceinture et bottes sont des blocs.
-local function colorBody(character: Model, top: Color3, legs: Color3)
-	local colors = character:FindFirstChildOfClass("BodyColors") or Instance.new("BodyColors")
-	colors.TorsoColor3 = top
-	colors.LeftArmColor3 = top
-	colors.RightArmColor3 = top
-	colors.LeftLegColor3 = legs
-	colors.RightLegColor3 = legs
-	colors.Parent = character
-	-- Sans attendre Roblox, qui peut ne rien faire sur la copie de l'aperçu.
-	for _, limb in character:GetChildren() do
-		if limb:IsA("BasePart") then
-			if string.find(limb.Name, "Leg") or string.find(limb.Name, "Foot") then
-				limb.Color = legs
-			elseif
-				string.find(limb.Name, "Torso")
-				or string.find(limb.Name, "Arm")
-				or string.find(limb.Name, "Hand")
-			then
-				limb.Color = top
-			end
+-- Le corps est entièrement dessiné par la tenue : il ne reste que la tête de l'avatar.
+local function setLimbsHidden(character: Model, isHidden: boolean)
+	for name in OutfitPen.body do
+		local limb = character:FindFirstChild(name)
+		if name ~= "Head" and limb and limb:IsA("BasePart") then
+			limb.Transparency = if isHidden then 1 else 0
 		end
 	end
 end
 
-local function addPiece(folder: Folder, limb: BasePart, piece: Outfits.Piece, color: Color3)
+local function measureLimbs(
+	character: Model,
+	rest: { [string]: CFrame }
+): { [string]: OutfitFit.Limb }
+	local limbs: { [string]: OutfitFit.Limb } = {}
+	for name in OutfitPen.body do
+		local limb, place = character:FindFirstChild(name), rest[name]
+		if limb and limb:IsA("BasePart") and place then
+			local at, size = place.Position, limb.Size
+			limbs[name] = {
+				at = { x = at.X, y = at.Y, z = at.Z },
+				size = { x = size.X, y = size.Y, z = size.Z },
+			}
+		end
+	end
+	return limbs
+end
+
+-- Étirement d'une forme tournée : chacun de ses axes suit ceux du corps qu'il longe.
+local function stretchSize(size: Vector3, turn: CFrame, stretch: Vector3): Vector3
+	local function along(axis: Vector3): number
+		local parts = axis:Abs()
+		return parts:Dot(stretch) / (parts.X + parts.Y + parts.Z)
+	end
+	return size * Vector3.new(along(turn.RightVector), along(turn.UpVector), along(turn.LookVector))
+end
+
+local function createPart(shape: OutfitPen.Shape, size: Vector3): Part
 	local part = Instance.new("Part")
 	part.Name = "Piece"
-	part.Size = limb.Size * Vector3.new(piece.size.x, piece.size.y, piece.size.z)
-	part.Color = color
-	-- Comme le corps. Le tissu de Roblox assombrit beaucoup les couleurs.
+	part.Size = size
+	if shape == "ball" then
+		-- Une boule de Roblox reste ronde. Ce modèle accepte d'être aplati ou allongé.
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = part
+	elseif shape == "cylinder" then
+		-- Un cylindre de Roblox est couché.
+		part.Shape = Enum.PartType.Cylinder
+		part.Size = Vector3.new(size.Y, size.X, size.Z)
+	elseif shape == "wedge" then
+		part.Shape = Enum.PartType.Wedge
+	end
+	-- Lisse : le tissu de Roblox assombrit beaucoup les couleurs.
 	part.Material = Enum.Material.SmoothPlastic
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false
-	part.CastShadow = false
 	part.Massless = true
-	local place = limb.Size * Vector3.new(piece.at.x, piece.at.y, piece.at.z)
-	part.CFrame = limb.CFrame * CFrame.new(place)
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = limb
-	weld.Part1 = part
-	weld.Parent = part
-	part.Parent = folder
+	-- L'ombre des grandes formes suffit.
+	part.CastShadow = size.X * size.Y * size.Z > SHADOW_VOLUME
+	return part
 end
 
 function OutfitModel.find(character: Model): Instance?
@@ -143,6 +164,7 @@ function OutfitModel.remove(character: Model)
 	local old = OutfitModel.find(character)
 	if old then
 		old:Destroy()
+		setLimbsHidden(character, false)
 	end
 end
 
@@ -166,18 +188,42 @@ function OutfitModel.dress(character: Model, outfit: Outfits.Outfit, playerColor
 	OutfitModel.remove(character)
 	removeOldClothes(character)
 	hideAccessories(character, outfit.hides)
-	colorBody(character, getColor(outfit.top), getColor(outfit.legs))
 
 	local folder = Instance.new("Folder")
 	folder.Name = FOLDER_NAME
 	folder:SetAttribute("PlayerColor", playerColor)
+	local rest = BodyPoser.getRest(character)
+	local limbs = measureLimbs(character, rest)
 	for _, piece in outfit.pieces do
 		local limb = character:FindFirstChild(piece.limb)
-		if limb and limb:IsA("BasePart") then
-			addPiece(folder, limb, piece, getColor(piece.color))
+		local at, stretch = OutfitFit.place(limbs, piece.limb, piece.at)
+		if not at or not stretch or not limb or not limb:IsA("BasePart") then
+			continue
 		end
+		local turn =
+			CFrame.Angles(math.rad(piece.turn.x), math.rad(piece.turn.y), math.rad(piece.turn.z))
+		local size = stretchSize(
+			Vector3.new(piece.size.x, piece.size.y, piece.size.z),
+			turn,
+			Vector3.new(stretch.x, stretch.y, stretch.z)
+		)
+		local part = createPart(piece.shape, size)
+		part.Color = getColor(piece.color)
+		-- Place sur le personnage debout, puis par rapport au membre, qui peut être en mouvement.
+		local place = rest[piece.limb]:Inverse() * CFrame.new(at.x, at.y, at.z) * turn
+		if piece.shape == "cylinder" then
+			place *= CFrame.Angles(0, 0, math.rad(90))
+		end
+		part.CFrame = limb.CFrame * place
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = limb
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = folder
 	end
 	folder.Parent = character
+	-- Jamais un joueur invisible, même si son corps n'a pas pu être mesuré.
+	setLimbsHidden(character, #folder:GetChildren() > 0)
 end
 
 return OutfitModel

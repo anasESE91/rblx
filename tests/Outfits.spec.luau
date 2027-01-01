@@ -1,16 +1,6 @@
 local Config = require("../src/shared/Config")
+local OutfitPen = require("../src/shared/Outfit/OutfitPen")
 local Outfits = require("../src/shared/Outfit/Outfits")
-
-local LIMBS = {
-	Head = true,
-	UpperTorso = true,
-	LowerTorso = true,
-}
-for _, side in { "Left", "Right" } do
-	for _, name in { "UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot" } do
-		LIMBS[side .. name] = true
-	end
-end
 
 local function isHex(color)
 	return string.match(color, "^%x%x%x%x%x%x$") ~= nil
@@ -42,44 +32,112 @@ local function getBrightness(color)
 	return brightness
 end
 
--- Les parts visibles de la couleur du joueur, vues de face et de dos, sur le buste et les bras.
-local BODY = {
-	UpperTorso = { 2, 1.6 },
-	LowerTorso = { 2, 0.4 },
-	LowerArm = { 1, 1.1 },
-	Hand = { 1, 0.3 },
-	Head = { 1.2, 1.2 },
-}
+-- Tourne un point dans l'autre sens que `CFrame.Angles(x, y, z)` : il passe du corps à la forme.
+local function turnBack(piece, x, y, z)
+	local a, b, c = math.rad(piece.turn.x), math.rad(piece.turn.y), math.rad(piece.turn.z)
+	y, z = y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)
+	x, z = x * math.cos(b) - z * math.sin(b), z * math.cos(b) + x * math.sin(b)
+	x, y = x * math.cos(c) + y * math.sin(c), y * math.cos(c) - x * math.sin(c)
+	return { x, y, z }
+end
 
-local function getPlayerArea(outfit, side)
-	local area = 0
-	for _, piece in outfit.pieces do
-		-- Un bloc plus épais que le membre se voit des deux côtés.
-		local isSeen = piece.at.z * side + piece.size.z / 2 > 0.5
-		local limb = BODY[string.gsub(string.gsub(piece.limb, "^Left", ""), "^Right", "")]
-		if piece.color == "player" and isSeen and limb then
-			area += limb[1] * piece.size.x * limb[2] * piece.size.y
+-- Distance parcourue par un regard avant de toucher la forme. nil s'il passe à côté.
+local function look(piece, origin, direction)
+	local from, step = {}, {}
+	for index, axis in { "x", "y", "z" } do
+		from[index] = origin[index] / (piece.size[axis] / 2)
+		step[index] = direction[index] / (piece.size[axis] / 2)
+	end
+	-- Une boule est ronde sur trois axes, un cylindre sur deux, le reste est une boîte.
+	local round = if piece.shape == "ball"
+		then { 1, 2, 3 }
+		elseif piece.shape == "cylinder" then { 1, 3 }
+		else {}
+	local near, far = -math.huge, math.huge
+	if #round > 0 then
+		local a, b, c = 0, 0, -1
+		for _, index in round do
+			a += step[index] ^ 2
+			b += from[index] * step[index]
+			c += from[index] ^ 2
+		end
+		local inside = b * b - a * c
+		if inside < 0 then
+			return nil
+		end
+		near, far = (-b - math.sqrt(inside)) / a, (-b + math.sqrt(inside)) / a
+	end
+	for index = 1, 3 do
+		if not table.find(round, index) then
+			local first, last = (-1 - from[index]) / step[index], (1 - from[index]) / step[index]
+			near, far = math.max(near, math.min(first, last)), math.min(far, math.max(first, last))
 		end
 	end
-	return area
+	return if near <= far then near else nil
+end
+
+local STEP = 0.1
+-- Un regard tout droit ne doit être parallèle à aucune face : la division serait impossible.
+local TILT = 1e-6
+
+-- Couleur visible à chaque point d'une vue de face (`side` = -1) ou de dos (`side` = 1), la tête de
+-- l'avatar comprise. `visit` reçoit le point et cette couleur.
+local function forEachVisible(outfit, side, visit)
+	local shapes = {}
+	local head = { limb = "Head", shape = "block", color = "head" }
+	head.size, head.at = { x = 1.2, y = 1.2, z = 1.2 }, { x = 0, y = 0, z = 0 }
+	head.turn = head.at
+	for _, piece in { head, table.unpack(outfit.pieces) } do
+		local middle = OutfitPen.body[piece.limb].at
+		table.insert(shapes, {
+			piece = piece,
+			x = middle.x + piece.at.x,
+			y = middle.y + piece.at.y,
+			z = middle.z + piece.at.z,
+			reach = math.sqrt(piece.size.x ^ 2 + piece.size.y ^ 2 + piece.size.z ^ 2) / 2,
+			direction = turnBack(piece, TILT, TILT, -side),
+		})
+	end
+	for x = -2.55, 2.55, STEP do
+		for y = 0.05, 7, STEP do
+			local nearest, color = math.huge, nil
+			for _, shape in shapes do
+				local dx, dy = x - shape.x, y - shape.y
+				if dx * dx + dy * dy <= shape.reach ^ 2 then
+					local origin = turnBack(shape.piece, dx, dy, side * 10 - shape.z)
+					local distance = look(shape.piece, origin, shape.direction)
+					if distance and distance < nearest then
+						nearest, color = distance, shape.piece.color
+					end
+				end
+			end
+			if color then
+				visit(x, y, color)
+			end
+		end
+	end
 end
 
 local everyOutfit = table.clone(Outfits.shop)
 table.insert(everyOutfit, Outfits.lumberjack)
 
 return {
-	["chaque bloc est posé sur un membre qui existe, avec une vraie couleur"] = function()
-		local function isColor(color)
-			return color == "player" or color == "playerShade" or isHex(color)
-		end
+	["chaque forme est posée sur un membre qui existe, avec une vraie couleur"] = function()
 		for _, outfit in everyOutfit do
-			assert(isColor(outfit.top) and isColor(outfit.legs), outfit.id)
 			for _, piece in outfit.pieces do
-				assert(LIMBS[piece.limb], `{outfit.id} : {piece.limb}`)
-				assert(isColor(piece.color), `{outfit.id} : {piece.color}`)
+				local color = piece.color
+				assert(OutfitPen.body[piece.limb], `{outfit.id} : {piece.limb}`)
+				assert(color == "player" or color == "playerShade" or isHex(color), color)
+				-- Roblox ne sait pas aplatir un cylindre.
+				assert(piece.shape ~= "cylinder" or piece.size.x == piece.size.z, outfit.id)
+				local middle = OutfitPen.body[piece.limb].at
+				assert(
+					math.abs(middle.x + piece.at.x) < 2.5,
+					`{outfit.id} : une forme est loin du corps`
+				)
 			end
 			-- 8 joueurs et leurs corps gelés, sur un téléphone.
-			assert(#outfit.pieces <= 28, `{outfit.id} : {#outfit.pieces} blocs, c'est trop`)
+			assert(#outfit.pieces <= 110, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
 		end
 	end,
 
@@ -92,8 +150,6 @@ return {
 			)
 		end
 		for _, outfit in everyOutfit do
-			check(outfit.id, outfit.top)
-			check(outfit.id, outfit.legs)
 			for _, piece in outfit.pieces do
 				check(outfit.id, piece.color)
 			end
@@ -104,13 +160,30 @@ return {
 	end,
 
 	["deux joueurs avec la même tenue se distinguent, de face et de dos"] = function()
-		for _, outfit in Outfits.shop do
+		for _, outfit in everyOutfit do
 			for _, side in { -1, 1 } do
-				local area = getPlayerArea(outfit, side)
+				local area = 0
+				forEachVisible(outfit, side, function(_, _, color)
+					if color == "player" then
+						area += STEP * STEP
+					end
+				end)
 				assert(area >= 0.7, `{outfit.id}, côté {side} : {area} stud² seulement`)
 			end
 		end
-		assert(Outfits.lumberjack.top == "player")
+	end,
+
+	["une tenue ne cache pas le visage"] = function()
+		for _, outfit in everyOutfit do
+			local seen, total = 0, 0
+			forEachVisible(outfit, -1, function(x, y, color)
+				if math.abs(x) < 0.4 and math.abs(y - 4.6) < 0.4 then
+					total += 1
+					seen += if color == "head" then 1 else 0
+				end
+			end)
+			assert(seen / total >= 0.8, `{outfit.id} : visage visible à {seen / total}`)
+		end
 	end,
 
 	["une tenue inconnue devient celle de bûcheron"] = function()
