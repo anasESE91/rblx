@@ -78,7 +78,7 @@ tests/               Tests des règles de Domain/
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
 | `LeaderboardService` | 5. Progression | Classement du salon : 10 meilleurs joueurs, par victoires |
-| `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur |
+| `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur. La remet si Roblox la fait tomber |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | Profils et classement : DataStore, ou mémoire dans Studio |

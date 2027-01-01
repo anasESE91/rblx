@@ -171,6 +171,9 @@ local Config = {
 			"26282e",
 			"ff5fae",
 		},
+		-- Un joueur sans tenue est habillé après ce temps, sans attendre Roblox davantage.
+		waitSeconds = 3,
+		checkSeconds = 0.5,
 		-- Animation de Roblox pour tenir un objet, bras droit tendu.
 		holdAnimation = "rbxassetid://507768375",
 		-- Effets d'une tenue, légers pour les téléphones. `rate` : particules par seconde. `rise` :
