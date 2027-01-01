@@ -51,11 +51,11 @@ function StudioTestService.start()
 	NetService.onRequest("StudioGiveShop", ShopService.giveAll)
 	NetService.onRequest("StudioSurprise", SurpriseService.showNext)
 	NetService.onRequest("StudioExileMe", function(player)
-		local participant = MatchService.roster.get(player.UserId)
-		if participant and participant.role ~= "prowler" then
+		-- Un vrai exil a lieu à la fin du vote : en plein jour, l'écran de vote resterait ouvert.
+		if MatchService.getPhase() == "night" then
 			ProwlerService.exile(player, MatchService.getState().night)
 		else
-			print("[Test] Devenir rôdeur : il faut être dans une partie")
+			print("[Test] Devenir rôdeur : attends la nuit")
 		end
 	end)
 	task.spawn(reportDoors)
