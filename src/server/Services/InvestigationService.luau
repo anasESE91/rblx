@@ -15,11 +15,14 @@ local FrozenBodyModel = require(ReplicatedStorage.Shared.FrozenBody.FrozenBodyMo
 local FrozenIces = require(ReplicatedStorage.Shared.FrozenBody.FrozenIces)
 local FrozenPoses = require(ReplicatedStorage.Shared.FrozenBody.FrozenPoses)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 
 type Body = {
 	model: Model,
+	-- Secret : reste sur le serveur.
+	victimId: number?,
 	position: Vector3,
 	copies: { [Player]: Model },
 	-- Témoins qui étaient tout près : ils ne doivent pas voir le corps surgir. Chacun le verra
@@ -82,9 +85,9 @@ end
 -- Un joueur pris en plein saut laisse un corps posé au sol, pas en l'air.
 local function putOnGround(model: Model)
 	local ignored: { Instance } = {}
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(ignored, player.Character)
+	for _, person in PeopleService.list() do
+		if person.Character then
+			table.insert(ignored, person.Character)
 		end
 	end
 	local params = RaycastParams.new()
@@ -101,24 +104,38 @@ end
 
 -- Laisse une copie gelée du personnage à l'endroit `at`.
 function InvestigationService.freeze(character: Model, at: CFrame, witnesses: { Player })
-	local victim = Players:GetPlayerFromCharacter(character)
-	local poseId = if victim then ProgressionService.getChoice(victim, "pose") else nil
-	local iceId = if victim then ProgressionService.getChoice(victim, "ice") else nil
+	local victim = PeopleService.findByCharacter(character)
+	local player = if victim then PeopleService.asPlayer(victim) else nil
+	local poseId = if player then ProgressionService.getChoice(player, "pose") else nil
+	local iceId = if player then ProgressionService.getChoice(player, "ice") else nil
 	local pose = FrozenPoses.pick(poseId, random:NextNumber())
 	local model = FrozenBodyModel.create(character, pose, FrozenIces.find(iceId))
 	model:PivotTo(at)
 	putOnGround(model)
 	local hiddenFrom: { [Player]: true } = {}
-	for _, player in witnesses do
-		hiddenFrom[player] = true
+	for _, witness in witnesses do
+		hiddenFrom[witness] = true
 	end
 	local body: Body = {
 		model = model,
+		victimId = if victim then victim.UserId else nil,
 		position = model:GetPivot().Position,
 		copies = {},
 		hiddenFrom = hiddenFrom,
 	}
 	table.insert(bodies, body)
+end
+
+-- Ceux dont le corps est visible depuis `position`. Sert aux robots, qui n'ont pas d'écran.
+function InvestigationService.listVictims(position: Vector3): { number }
+	local victims = {}
+	for _, body in bodies do
+		local isNear = (body.position - position).Magnitude <= Config.body.showWithin
+		if body.victimId and isNear then
+			table.insert(victims, body.victimId)
+		end
+	end
+	return victims
 end
 
 local function removeAllBodies()

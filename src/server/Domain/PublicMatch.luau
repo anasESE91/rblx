@@ -7,6 +7,8 @@ local MatchFlow = require("./MatchFlow")
 export type Lobby = {
 	readyCount: number,
 	neededCount: number,
+	-- Robots qui rejoindront la partie si elle commence maintenant.
+	botCount: number,
 }
 
 local PublicMatch = {}
@@ -19,6 +21,7 @@ function PublicMatch.describe(state: MatchFlow.State, lobby: Lobby)
 		aborted = state.aborted,
 		readyCount = lobby.readyCount,
 		neededCount = lobby.neededCount,
+		botCount = lobby.botCount,
 	}
 end
 

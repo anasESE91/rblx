@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local BotService = require(ServerScriptService.Server.Services.BotService)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
 local InvestigationService = require(ServerScriptService.Server.Services.InvestigationService)
@@ -32,6 +33,7 @@ CosmeticService.start()
 ShopService.start()
 ProgressionService.start()
 ResultService.start()
+BotService.start()
 -- En dernier parmi les règles : les autres services écoutent déjà les phases.
 MatchService.start()
 StudioTestService.start()

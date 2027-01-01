@@ -1,10 +1,14 @@
 --!strict
--- Position des joueurs, lue sur le serveur.
+-- Position des joueurs et des robots, lue sur le serveur.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local Zones = require(ReplicatedStorage.Shared.Zones)
+
+type Person = PeopleService.Person
 
 local PositionService = {}
 
@@ -20,19 +24,19 @@ local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: Spaw
 local salonSpawn = map:WaitForChild("Salon"):WaitForChild("SpawnPoint") :: SpawnLocation
 
 -- nil tant que le personnage n'est pas là.
-function PositionService.getPosition(player: Player): Vector3?
+function PositionService.getPosition(player: Person): Vector3?
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
 -- Contrôle fait par le serveur au moment d'une action.
-function PositionService.isNear(player: Player, target: Vector3, distance: number): boolean
+function PositionService.isNear(player: Person, target: Vector3, distance: number): boolean
 	local position = PositionService.getPosition(player)
 	return position ~= nil and (position - target).Magnitude <= distance
 end
 
-local function isInside(player: Player, zone: BasePart): boolean?
+local function isInside(player: Person, zone: BasePart): boolean?
 	local position = PositionService.getPosition(player)
 	if not position then
 		return nil
@@ -40,11 +44,11 @@ local function isInside(player: Player, zone: BasePart): boolean?
 	return Zones.contains(zone.Size, zone.CFrame:PointToObjectSpace(position))
 end
 
-function PositionService.isInChalet(player: Player): boolean?
+function PositionService.isInChalet(player: Person): boolean?
 	return isInside(player, chalet)
 end
 
-function PositionService.isInSalon(player: Player): boolean?
+function PositionService.isInSalon(player: Person): boolean?
 	return isInside(player, salon)
 end
 
@@ -59,13 +63,24 @@ function PositionService.getDoorstep(): CFrame
 	return CFrame.new(chalet.Position.X, 4, chalet.Position.Z + chalet.Size.Z / 2 + 8)
 end
 
--- Envoie le joueur dans une clairière au hasard, loin du chalet.
-function PositionService.sendToForest(player: Player)
+-- Milieu du tapis du chalet.
+function PositionService.getHome(): Vector3
+	return spawnPoint.Position
+end
+
+-- Une clairière au hasard, loin du chalet.
+function PositionService.getForestSpot(): Vector3
+	local spot = forestSpots[random:NextInteger(1, #forestSpots)]
+	return spot.Position
+end
+
+-- Envoie quelqu'un dans une clairière au hasard.
+function PositionService.sendToForest(player: Person)
 	local character = player.Character
 	if character then
-		local spot = forestSpots[random:NextInteger(1, #forestSpots)]
+		local spot = PositionService.getForestSpot()
 		-- À côté du bois, sans toucher les arbres qui entourent la clairière.
-		character:PivotTo(CFrame.new(spot.Position.X + 6, 4, spot.Position.Z + 6))
+		character:PivotTo(CFrame.new(spot.X + 6, 4, spot.Z + 6))
 	end
 end
 

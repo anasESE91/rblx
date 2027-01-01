@@ -9,13 +9,16 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
 local DarkBody = require(ReplicatedStorage.Shared.DarkBody)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ReplacementService = require(ServerScriptService.Server.Services.ReplacementService)
+
+type Person = PeopleService.Person
 
 local ProwlerService = {}
 
 local roster = MatchService.roster
-local prowlers: { [Player]: true } = {}
+local prowlers: { [Person]: true } = {}
 
 -- Silhouette noire à contour rouge, la même pour tous. Elle ne dit pas si l'exilé était un clone.
 local function dress(character: Model)
@@ -29,7 +32,7 @@ local function dress(character: Model)
 	end
 end
 
-local function transform(player: Player)
+local function transform(player: Person)
 	prowlers[player] = true
 	if player.Character then
 		dress(player.Character)
@@ -38,7 +41,15 @@ local function transform(player: Player)
 	ReplacementService.setCooldown(player, Config.attack.firstSeconds)
 end
 
-function ProwlerService.exile(player: Player, day: number)
+-- Rend son apparence à un rôdeur qui vient de réapparaître, et le renvoie dehors.
+function ProwlerService.restore(person: Person)
+	if prowlers[person] and person.Character then
+		dress(person.Character)
+		PositionService.sendToForest(person)
+	end
+end
+
+function ProwlerService.exile(player: Person, day: number)
 	roster.exile(player.UserId, day)
 	transform(player)
 end
@@ -49,7 +60,7 @@ local function onPlayerAdded(player: Player)
 			dress(character)
 			-- Roblox place d'abord le personnage au point d'apparition.
 			task.wait(0.1)
-			PositionService.sendToForest(player)
+			ProwlerService.restore(player)
 		end
 	end)
 	-- Les vêtements arrivent après le personnage.
@@ -91,10 +102,13 @@ function ProwlerService.start()
 			local former = table.clone(prowlers)
 			table.clear(prowlers)
 			-- Un nouveau personnage rend son apparence normale au joueur.
-			for player in former do
-				task.spawn(function()
-					player:LoadCharacterAsync()
-				end)
+			for person in former do
+				local player = PeopleService.asPlayer(person)
+				if player then
+					task.spawn(function()
+						player:LoadCharacterAsync()
+					end)
+				end
 			end
 		end
 	end)

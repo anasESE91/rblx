@@ -9,9 +9,12 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local LampModel = require(ServerScriptService.Server.Services.LampModel)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local RareLamps = require(ServerScriptService.Server.Domain.RareLamps)
 local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
+
+type Person = PeopleService.Person
 
 local LAMP_NAME = "BeltLamp"
 
@@ -64,10 +67,10 @@ function CosmeticService.removeLamp(character: Model)
 	end
 end
 
-local function update(player: Player)
-	local character = player.Character
+local function update(person: Person)
+	local character = person.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	local participant = MatchService.roster.get(player.UserId)
+	local participant = MatchService.roster.get(person.UserId)
 	if
 		not character
 		or not root
@@ -78,7 +81,11 @@ local function update(player: Player)
 	end
 	local lamp = (character:FindFirstChild(LAMP_NAME) or createLamp(character, root)) :: BasePart
 	local light = lamp:FindFirstChildOfClass("PointLight") :: PointLight
-	local equipped = ProgressionService.getEquipped(player)
+	local player = PeopleService.asPlayer(person)
+	-- Un robot a la lampe de départ.
+	local equipped = if player
+		then ProgressionService.getEquipped(player)
+		else Config.cosmetics[1].id
 	lamp.Color = getColor(equipped)
 	light.Color = lamp.Color
 	LampModel.dress(lamp, equipped)
@@ -88,16 +95,16 @@ local function update(player: Player)
 end
 
 local function updateAll()
-	for _, player in Players:GetPlayers() do
-		update(player)
+	for _, person in PeopleService.list() do
+		update(person)
 	end
 end
 
 -- À appeler quand la taille du corps a changé : la lampe revient contre la hanche.
-function CosmeticService.replaceLamp(player: Player)
-	if player.Character then
-		CosmeticService.removeLamp(player.Character)
-		update(player)
+function CosmeticService.replaceLamp(person: Person)
+	if person.Character then
+		CosmeticService.removeLamp(person.Character)
+		update(person)
 	end
 end
 
