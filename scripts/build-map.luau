@@ -25,18 +25,33 @@ local DOOR = { width = 10, height = 10 }
 local SALON = { floor = 200, size = Vector3.new(44, 13, 32) }
 local BOARD = Vector3.new(12, 7, 0.4)
 
-local ZONES = {
-	{ name = "Wood1", x = -105, z = -45 },
-	{ name = "Wood2", x = 100, z = -70 },
-	{ name = "Wood3", x = 45, z = 115 },
-	{ name = "Generator", x = -75, z = 95 },
-}
+local GENERATOR = { name = "Generator", x = -75, z = 95 }
 local ZONE_SIZE = Vector3.new(24, 16, 24)
+
+-- Places de bois en deux anneaux autour du chalet, et écart entre deux places.
+local WOOD = {
+	rings = { { nearest = 55, farthest = 82 }, { nearest = 95, farthest = 130 } },
+	gap = 26,
+}
+
+-- Chemins de la porte la plus proche jusqu'à `x`, `z`. `bends` : nombre de virages.
+local TRAILS = {
+	{ name = "Generator", x = -75, z = 95, bends = 3, width = 13 },
+	{ name = "NorthEast", x = 95, z = 90, bends = 4, width = -13 },
+	{ name = "North", x = 10, z = 125, bends = 3, width = 12 },
+	{ name = "West", x = -125, z = -20, bends = 4, width = -12 },
+	{ name = "SouthWest", x = -60, z = -115, bends = 3, width = 13 },
+	{ name = "SouthEast", x = 65, z = -115, bends = 3, width = -13 },
+	{ name = "East", x = 125, z = -25, bends = 4, width = 12 },
+}
 
 local TREES_INSIDE = 130
 local TREES_OUTSIDE = 90
 -- Assez d'écart pour qu'un joueur passe toujours entre deux troncs.
 local TREE_SPACING = 10
+-- Jeunes sapins, bas et sans troncs : on les traverse, et ils cachent ce qui est derrière.
+local BUSHES = 90
+local BUSH_SPACING = 7
 
 local COLORS = {
 	snow = Color3.fromRGB(235, 240, 250),
@@ -539,22 +554,109 @@ local function buildSalon()
 	end
 end
 
-local function buildLogs(zone, parent)
-	local logs = group("Model", zone.name, parent)
-	for index, offset in { { -1.6, 1 }, { 1.6, 1 }, { 0, 3.6 } } do
+local function getFlatDistance(a, b)
+	return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+end
+
+-- Vrai si rien ne se trouve à moins de `spacing` studs parmi `others`.
+local function isApart(place, others, spacing)
+	for _, other in others do
+		if getFlatDistance(place, other) < spacing then
+			return false
+		end
+	end
+	return true
+end
+
+-- Places de bois tout autour du chalet : autant de chaque côté, et jamais deux côte à côte.
+local function pickWoodPlaces()
+	local places = {}
+	local slice = #WOOD.rings * 2 * math.pi / Config.wood.places
+	for index = 1, Config.wood.places do
+		local ring = WOOD.rings[index % #WOOD.rings + 1]
+		for try = 1, 1000 do
+			local angle = ((index - 1) // #WOOD.rings + random(0, 1)) * slice
+			local distance = random(ring.nearest, ring.farthest)
+			local place = {
+				name = `Wood{index}`,
+				x = round(distance * math.cos(angle)),
+				z = round(distance * math.sin(angle)),
+				turn = random(0, math.pi),
+			}
+			if
+				getFlatDistance(place, GENERATOR) >= WOOD.gap
+				and isApart(place, places, WOOD.gap)
+			then
+				table.insert(places, place)
+				break
+			end
+			assert(try < 1000, "pas assez de place pour le bois")
+		end
+	end
+	return places
+end
+
+-- Points d'un chemin qui serpente, tous les 9 studs environ. Il sort d'abord tout droit de la porte.
+local function getTrailPoints(trail)
+	local door = { x = 0, z = math.sign(trail.z) * (INSIDE.Z / 2 + WALL + 2) }
+	local from = { x = 0, z = math.sign(trail.z) * (INSIDE.Z / 2 + WALL + 12) }
+	local dx, dz = trail.x - from.x, trail.z - from.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	local count = math.ceil(length / 9)
+	local points = { door }
+	for index = 0, count do
+		local share = index / count
+		local side = trail.width * math.sin(share * trail.bends * math.pi) * math.min(1, share * 3)
+		table.insert(points, {
+			x = from.x + dx * share - dz / length * side,
+			z = from.z + dz * share + dx / length * side,
+		})
+	end
+	return points
+end
+
+local woodPlaces = pickWoodPlaces()
+local trailPoints = {}
+for _, trail in TRAILS do
+	trailPoints[trail.name] = getTrailPoints(trail)
+end
+
+-- Autant de bûches que de joueurs servis, et une lanterne qui se voit dans la tempête.
+local function buildWoodPile(place, parent)
+	local pile = group("Model", place.name, parent)
+	local at = CFrame.new(place.x, 0, place.z) * CFrame.Angles(0, place.turn, 0)
+	for index = 1, Config.wood.logsPerPile do
 		local log = part(
-			logs,
+			pile,
 			`Log{index}`,
-			Vector3.new(12, 3, 3),
-			CFrame.new(zone.x, offset[2] + 0.4, zone.z + offset[1]),
+			Vector3.new(7, 2.2, 2.2),
+			at * CFrame.new(0, 1.1, (index - 1) * 2.4) * CFrame.Angles(0, (index - 1) * 0.12, 0),
 			COLORS.darkWood,
 			Enum.Material.Wood
 		)
 		log.Shape = Enum.PartType.Cylinder
-		if index == 3 then
-			addPrompt(log, "TakeWood", Config.tasks.holdSeconds)
-		end
 	end
+	local post = CFrame.new(0, 0, -2.4)
+	part(
+		pile,
+		"Post",
+		Vector3.new(0.5, 4.6, 0.5),
+		at * post * CFrame.new(0, 2.3, 0),
+		COLORS.wood,
+		Enum.Material.Wood
+	)
+	local lantern = ghost(
+		part(
+			pile,
+			"Lantern",
+			Vector3.new(1.1, 1.4, 1.1),
+			at * post * CFrame.new(0, 5.2, 0),
+			COLORS.window,
+			Enum.Material.Neon
+		)
+	)
+	lantern.CastShadow = false
+	addPrompt(lantern, "TakeWood", Config.tasks.holdSeconds)
 end
 
 local function buildGenerator(zone, parent)
@@ -614,48 +716,58 @@ local function buildZones()
 	)
 	invisible(ghost(salonInside))
 
-	for index, zone in ZONES do
-		local volume = part(
-			zones,
-			zone.name,
-			ZONE_SIZE,
-			CFrame.new(zone.x, ZONE_SIZE.Y / 2, zone.z),
-			COLORS.window
-		)
-		invisible(ghost(volume))
-		if zone.name == "Generator" then
-			buildGenerator(zone, props)
-		else
-			buildLogs(zone, props)
-		end
+	buildGenerator(GENERATOR, props)
+	for _, place in woodPlaces do
+		buildWoodPile(place, props)
+	end
+	for _, place in { GENERATOR, table.unpack(woodPlaces) } do
+		local middle = CFrame.new(place.x, ZONE_SIZE.Y / 2, place.z)
+		invisible(ghost(part(zones, place.name, ZONE_SIZE, middle, COLORS.window)))
+	end
 
-		-- Chemin tassé dans la neige, de la porte la plus proche jusqu'à la zone.
-		local doorZ = math.sign(zone.z) * (INSIDE.Z / 2 + WALL + 2)
-		-- Hauteurs différentes : deux chemins qui se croisent ne scintillent pas.
-		local height = index * 0.02
-		local from = Vector3.new(0, height, doorZ)
-		local to = Vector3.new(zone.x, height, zone.z)
-		local length = (to - from).Magnitude - 8
-		local center = CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2)
-		local path = part(
-			paths,
-			zone.name,
-			Vector3.new(6, 0.1, length),
-			center,
-			COLORS.path,
-			Enum.Material.Snow
-		)
-		ghost(path).CastShadow = false
+	-- Chemins tassés dans la neige, en petits morceaux droits qui se recouvrent.
+	for order, trail in TRAILS do
+		local path = group("Model", trail.name, paths)
+		local points = trailPoints[trail.name]
+		for index = 1, #points - 1 do
+			-- Hauteurs différentes : deux morceaux qui se croisent ne scintillent pas.
+			local height = order * 0.03 + index % 2 * 0.015
+			local from = Vector3.new(points[index].x, height, points[index].z)
+			local to = Vector3.new(points[index + 1].x, height, points[index + 1].z)
+			local length = (to - from).Magnitude
+			local piece = part(
+				path,
+				"Piece",
+				Vector3.new(5, 0.1, length + 2.5),
+				CFrame.lookAt(from:Lerp(to, 0.5), to),
+				COLORS.path,
+				Enum.Material.Snow
+			)
+			ghost(piece).CastShadow = false
+		end
 	end
 end
 
-local function distanceToSegment(x, z, toX, toZ, fromZ)
-	local dx, dz = toX, toZ - fromZ
-	local t = math.clamp((x * dx + (z - fromZ) * dz) / (dx * dx + dz * dz), 0, 1)
-	return math.sqrt((x - t * dx) ^ 2 + (z - fromZ - t * dz) ^ 2)
+local function distanceToSegment(place, from, to)
+	local dx, dz = to.x - from.x, to.z - from.z
+	local share = ((place.x - from.x) * dx + (place.z - from.z) * dz) / (dx * dx + dz * dz)
+	share = math.clamp(share, 0, 1)
+	return getFlatDistance(place, { x = from.x + dx * share, z = from.z + dz * share })
 end
 
-local function isFree(x, z, trees)
+local function isOnTrail(place)
+	for _, points in trailPoints do
+		for index = 1, #points - 1 do
+			if distanceToSegment(place, points[index], points[index + 1]) < 5 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function isFree(place)
+	local x, z = place.x, place.z
 	if math.abs(x) < INSIDE.X / 2 + 14 and math.abs(z) < INSIDE.Z / 2 + 14 then
 		return false
 	end
@@ -663,21 +775,12 @@ local function isFree(x, z, trees)
 	if math.abs(math.max(math.abs(x), math.abs(z)) - HALF_MAP) < 8 then
 		return false
 	end
-	for _, zone in ZONES do
-		local doorZ = math.sign(zone.z) * (INSIDE.Z / 2 + WALL + 2)
-		if
-			math.max(math.abs(x - zone.x), math.abs(z - zone.z)) < ZONE_SIZE.X / 2 + 4
-			or distanceToSegment(x, z, zone.x, zone.z, doorZ) < 7
-		then
-			return false
-		end
+	local clearing = ZONE_SIZE.X / 2 + 4
+	if math.max(math.abs(x - GENERATOR.x), math.abs(z - GENERATOR.z)) < clearing then
+		return false
 	end
-	for _, tree in trees do
-		if (tree.x - x) ^ 2 + (tree.z - z) ^ 2 < TREE_SPACING ^ 2 then
-			return false
-		end
-	end
-	return true
+	-- Petite clairière : un rôdeur peut y apparaître sans se coincer dans un tronc.
+	return isApart(place, woodPlaces, 12) and not isOnTrail(place)
 end
 
 local function buildTree(parent, x, z)
@@ -709,21 +812,51 @@ local function buildTree(parent, x, z)
 	end
 end
 
+local function buildBush(parent, x, z)
+	local bush = group("Model", "Bush", parent)
+	local scale = random(0.9, 1.3)
+	local at = CFrame.new(round(x), 0, round(z)) * CFrame.Angles(0, random(0, math.pi), 0)
+	for index, layer in { { 5.5, 1.6 }, { 3.4, 4.4 } } do
+		local size = Vector3.new(layer[1], 3, layer[1]) * scale
+		local place = at
+			* CFrame.new(0, layer[2] * scale, 0)
+			* CFrame.Angles(0, index * math.pi / 5, 0)
+		local color = if index == 2 then COLORS.snow else COLORS.needles
+		ghost(part(bush, "Needles", size, place, color, Enum.Material.Snow))
+	end
+end
+
 local function buildForest()
 	local forest = group("Folder", "Forest", map)
 	local trees = {}
 	local edge = HALF_MAP + GROUND_MARGIN - 8
 	local wanted = { inside = TREES_INSIDE, outside = TREES_OUTSIDE }
 	for _ = 1, 20000 do
-		local x, z = random(-edge, edge), random(-edge, edge)
-		local where = if math.max(math.abs(x), math.abs(z)) < HALF_MAP then "inside" else "outside"
-		if wanted[where] > 0 and isFree(x, z, trees) then
+		local place = { x = random(-edge, edge), z = random(-edge, edge) }
+		local isInside = math.max(math.abs(place.x), math.abs(place.z)) < HALF_MAP
+		local where = if isInside then "inside" else "outside"
+		if wanted[where] > 0 and isFree(place) and isApart(place, trees, TREE_SPACING) then
 			wanted[where] -= 1
-			table.insert(trees, { x = x, z = z })
-			buildTree(forest, x, z)
+			table.insert(trees, place)
+			buildTree(forest, place.x, place.z)
 		end
 	end
 	assert(wanted.inside == 0 and wanted.outside == 0, "pas assez de place pour les arbres")
+
+	local bushes = {}
+	for _ = 1, 20000 do
+		local place = { x = random(-HALF_MAP, HALF_MAP), z = random(-HALF_MAP, HALF_MAP) }
+		if
+			#bushes < BUSHES
+			and isFree(place)
+			and isApart(place, trees, 5)
+			and isApart(place, bushes, BUSH_SPACING)
+		then
+			table.insert(bushes, place)
+			buildBush(forest, place.x, place.z)
+		end
+	end
+	assert(#bushes == BUSHES, "pas assez de place pour les jeunes sapins")
 end
 
 buildGround()

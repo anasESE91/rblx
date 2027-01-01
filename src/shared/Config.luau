@@ -63,6 +63,14 @@ local Config = {
 		breakdownFactor = 1.5,
 		updateSeconds = 1,
 	},
+	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
+	-- à un autre, à plus de `appearBeyond` studs des joueurs : personne ne le voit surgir.
+	wood = {
+		places = 24,
+		piles = 12,
+		logsPerPile = 2,
+		appearBeyond = 45,
+	},
 	-- Panne du générateur : une par nuit, entre ces deux moments en secondes.
 	generator = {
 		breakEarliest = 25,

@@ -65,7 +65,8 @@ tests/               Tests des règles de Domain/
 | Service | Fonctionnalité du PRD | Rôle |
 |---|---|---|
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
-| `SurvivalService` | 2. Survie | Feu, bois, générateur |
+| `SurvivalService` | 2. Survie | Feu, bois porté, générateur |
+| `WoodService` | 2. Survie | Tas de bois présents dans la forêt |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
 | `InvestigationService` | 4. Enquête | Corps gelés, avec la pose et la glace choisies par la victime |
 | `VoteService` | 4. Enquête | Votes d'exil |
@@ -106,6 +107,7 @@ stateDiagram-v2
 
 - Il y a deux journées, donc **deux votes d'exil** par partie. On vote depuis le chalet. Une égalité n'exile personne, et l'abstention compte comme un choix.
 - Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois.
+- **Le bois** a 24 places dans la forêt, tout autour du chalet, et 12 tas de 2 bûches à la fois. Un tas vide disparaît et un autre apparaît à plus de 45 studs de tous les joueurs. Ainsi les joueurs ne passent pas tous au même endroit, et un corps gelé n'est pas découvert tout de suite.
 - Le générateur tombe en panne une fois par nuit, à un moment imprévisible. Jusqu'à la réparation, les lampes du chalet sont éteintes et le feu brûle plus vite. Au matin, il repart tout seul.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
@@ -218,6 +220,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
+| Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
@@ -269,7 +272,7 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 ## 12. Performances et mobile
 
-- Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`). `scripts/build-map.luau` la génère, et un test vérifie les distances entre les zones et l'absence de coin fermé.
+- Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`). `scripts/build-map.luau` la génère, et un test vérifie que le bois est réparti tout autour du chalet, que les chemins serpentent et qu'il n'y a pas de coin fermé.
 - Boutons assez grands pour le pouce, aucune action réservée au clavier.
 - La caméra est celle de Roblox, avec un dézoom limité à 16 studs. `CameraController` rend transparentes les branches qui cachent le joueur, sur son écran seulement, et tourne la vue devant lui après un trajet décidé par le serveur.
 - Textes dans `src/shared/I18n/`, en anglais et en français, un fichier par langue. La langue vient de `Player.LocaleId`, celle du compte Roblox. L'anglais sert de secours. Un test échoue si un texte manque dans une langue.

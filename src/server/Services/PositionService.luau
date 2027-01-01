@@ -3,6 +3,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Zones = require(ReplicatedStorage.Shared.Zones)
 
 local PositionService = {}
@@ -11,8 +12,8 @@ local map = workspace:WaitForChild("Map")
 local chalet = map:WaitForChild("Zones"):WaitForChild("ChaletInside") :: BasePart
 local salon = map:WaitForChild("Zones"):WaitForChild("SalonInside") :: BasePart
 local forestSpots: { BasePart } = {}
-for _, name in { "Wood1", "Wood2", "Wood3", "Generator" } do
-	table.insert(forestSpots, map:WaitForChild("Zones"):WaitForChild(name) :: BasePart)
+for index = 1, Config.wood.places do
+	table.insert(forestSpots, map:WaitForChild("Zones"):WaitForChild(`Wood{index}`) :: BasePart)
 end
 local random = Random.new()
 local spawnPoint = map:WaitForChild("Chalet"):WaitForChild("SpawnPoint") :: SpawnLocation
@@ -63,7 +64,8 @@ function PositionService.sendToForest(player: Player)
 	local character = player.Character
 	if character then
 		local spot = forestSpots[random:NextInteger(1, #forestSpots)]
-		character:PivotTo(CFrame.new(spot.Position.X + 9, 4, spot.Position.Z + 9))
+		-- À côté du bois, sans toucher les arbres qui entourent la clairière.
+		character:PivotTo(CFrame.new(spot.Position.X + 6, 4, spot.Position.Z + 6))
 	end
 end
 

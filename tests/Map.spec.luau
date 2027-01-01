@@ -8,7 +8,6 @@ local Config = require("../src/shared/Config")
 local Vector3 = roblox.Vector3
 
 local HALF_MAP = 150
-local TASKS = { "Wood1", "Wood2", "Wood3", "Generator" }
 -- Largeur d'un personnage, bras compris, avec un peu de marge.
 local PLAYER_RADIUS = 2.2
 local CELL = 1
@@ -81,15 +80,70 @@ local function findReachedCells(blocked, startX, startZ, limit)
 end
 
 return {
-	["le bois et le générateur sont loin les uns des autres et du chalet"] = function()
-		local inside = zones:FindFirstChild("ChaletInside")
-		for index, name in TASKS do
-			local zone = zones:FindFirstChild(name)
-			assert(zone, `{name} manque`)
-			assert(flatDistance(zone, inside) >= 80, `{name} est trop près du chalet`)
-			for other = index + 1, #TASKS do
-				local distance = flatDistance(zone, zones:FindFirstChild(TASKS[other]))
-				assert(distance >= 80, `{name} est trop près de {TASKS[other]}`)
+	["le générateur est loin du chalet"] = function()
+		local generator = zones:FindFirstChild("Generator")
+		assert(flatDistance(generator, zones:FindFirstChild("ChaletInside")) >= 80)
+	end,
+
+	["le bois est dispersé tout autour du chalet"] = function()
+		local sides = {}
+		for index = 1, Config.wood.places do
+			local zone = zones:FindFirstChild(`Wood{index}`)
+			local place = zone.CFrame.Position
+			assert(flatDistance(zone, zones:FindFirstChild("ChaletInside")) >= 50, zone.Name)
+			assert(math.max(math.abs(place.X), math.abs(place.Z)) < HALF_MAP - 10, zone.Name)
+			for other = index + 1, Config.wood.places do
+				local distance = flatDistance(zone, zones:FindFirstChild(`Wood{other}`))
+				assert(distance >= 25, `{zone.Name} est trop près de Wood{other}`)
+			end
+			-- Huit côtés, comme les parts d'un gâteau.
+			local side = math.floor((math.atan2(place.Z, place.X) / math.pi + 1) * 4) % 8
+			sides[side] = (sides[side] or 0) + 1
+		end
+		for side = 0, 7 do
+			assert((sides[side] or 0) >= 2, `presque pas de bois du côté {side}`)
+		end
+	end,
+
+	["chaque tas a ses bûches, sa lanterne et son invite"] = function()
+		for index = 1, Config.wood.places do
+			local pile = map:FindFirstChild("Props"):FindFirstChild(`Wood{index}`)
+			assert(pile, `Wood{index} manque`)
+			for number = 1, Config.wood.logsPerPile do
+				assert(pile:FindFirstChild(`Log{number}`), `{pile.Name} : bûche {number}`)
+			end
+			assert(pile:FindFirstChild("Lantern"):FindFirstChild("TakeWood"), pile.Name)
+		end
+	end,
+
+	["aucun chemin n'est tout droit"] = function()
+		local paths = map:FindFirstChild("Paths"):GetChildren()
+		assert(#paths >= 5)
+		for _, path in paths do
+			local places = {}
+			for _, piece in path:GetChildren() do
+				table.insert(places, piece.CFrame.Position * Vector3.new(1, 0, 1))
+			end
+			local first, last = places[1], places[#places]
+			local direction = (last - first).Unit
+			local farthest = 0
+			for _, place in places do
+				local gap = place - first
+				farthest = math.max(farthest, (gap - direction * gap:Dot(direction)).Magnitude)
+			end
+			assert(farthest >= 8, `{path.Name} est presque droit`)
+		end
+	end,
+
+	["un rôdeur n'apparaît jamais dans un arbre"] = function()
+		for index = 1, Config.wood.places do
+			local zone = zones:FindFirstChild(`Wood{index}`)
+			local place = zone.CFrame.Position + Vector3.new(6, 0, 6)
+			for _, item in map:GetDescendants() do
+				if item:IsA("BasePart") and item.CanCollide and item.Name ~= "Ground" then
+					local gap = (item.CFrame.Position - place) * Vector3.new(1, 0, 1)
+					assert(gap.Magnitude > 2.5 or item.Parent == nil, `{zone.Name} : {item.Name}`)
+				end
 			end
 		end
 	end,

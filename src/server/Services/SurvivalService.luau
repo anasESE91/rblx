@@ -10,6 +10,7 @@ local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local WoodService = require(ServerScriptService.Server.Services.WoodService)
 
 local SurvivalService = {}
 
@@ -116,21 +117,16 @@ local function canWork(player: Player, target: BasePart): boolean
 		and PositionService.isNear(player, target.Position, Config.tasks.reach)
 end
 
-local function connectWoodPiles()
-	for _, prompt in map:WaitForChild("Props"):GetDescendants() do
-		if prompt:IsA("ProximityPrompt") and prompt.Name == "TakeWood" then
-			local pile = prompt.Parent :: BasePart
-			prompt.Triggered:Connect(function(player)
-				if
-					MatchService.getPhase() == "night"
-					and canWork(player, pile)
-					and not findCarriedLog(player)
-				then
-					carryLog(player)
-				end
-			end)
-		end
+local function takeWood(player: Player, pile: BasePart): boolean
+	if
+		MatchService.getPhase() == "night"
+		and canWork(player, pile)
+		and not findCarriedLog(player)
+	then
+		carryLog(player)
+		return true
 	end
+	return false
 end
 
 local function connectFire()
@@ -164,7 +160,7 @@ function SurvivalService.isFireBurning(): boolean
 end
 
 function SurvivalService.start()
-	connectWoodPiles()
+	WoodService.start(takeWood)
 	connectFire()
 	connectGenerator()
 
@@ -176,6 +172,7 @@ function SurvivalService.start()
 		setBroken(false)
 		if state.phase == "intro" or state.phase == "lobby" then
 			setFire(Config.fire.max)
+			WoodService.reset()
 			for _, player in Players:GetPlayers() do
 				dropLog(player)
 			end
