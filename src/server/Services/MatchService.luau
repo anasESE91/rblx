@@ -3,10 +3,12 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Bots = require(ReplicatedStorage.Shared.Bots)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Lobby = require(ServerScriptService.Server.Domain.Lobby)
 local MatchFlow = require(ServerScriptService.Server.Domain.MatchFlow)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
@@ -34,23 +36,13 @@ local function getReadyCount(): number
 	return total
 end
 
--- À moins de 4, il suffit que tous les présents soient prêts : des robots complètent la partie.
-local function getNeededCount(): number
-	return math.clamp(#Players:GetPlayers(), 1, Config.players.min)
-end
-
-local function getBotCount(): number
-	local playerCount = #Players:GetPlayers()
-	return if playerCount < Config.players.min then Config.bots.fillTo - playerCount else 0
+-- Dans Studio seulement, des robots complètent la partie : on peut la tester seul.
+local function getNeeds(): Lobby.Needs
+	return Lobby.getNeeds(#Players:GetPlayers(), RunService:IsStudio(), Config.players)
 end
 
 local function broadcast()
-	local lobby = {
-		readyCount = getReadyCount(),
-		neededCount = getNeededCount(),
-		botCount = getBotCount(),
-	}
-	NetService.sendToAll("MatchState", PublicMatch.describe(state, lobby))
+	NetService.sendToAll("MatchState", PublicMatch.describe(state, getReadyCount(), getNeeds()))
 end
 
 -- Tout le monde au salon entre deux parties, et personne pendant. À vérifier sans arrêt : un
@@ -81,21 +73,17 @@ local function change(after: MatchFlow.State)
 	end
 end
 
--- Vrai si des robots jouent la partie en cours.
-function MatchService.hasBots(): boolean
-	return #PeopleService.listBots() > 0
-end
-
 -- Tous les présents jouent, y compris ceux qui n'ont pas appuyé sur « Prêt ».
 local function startMatch(now: number)
 	local players = Players:GetPlayers()
-	PeopleService.addBots(getBotCount())
+	local botCount = getNeeds().botCount
+	PeopleService.addBots(botCount)
 	for _, person in PeopleService.list() do
 		roster.join(person.UserId, person.DisplayName, "human")
 	end
 	table.clear(readyPlayers)
 	-- Avec des robots, un seul vrai joueur suffit pour continuer.
-	settings.abortBelow = if MatchService.hasBots() then 1 else Config.match.abortBelow
+	settings.abortBelow = if botCount > 0 then 1 else Config.match.abortBelow
 	PositionService.gatherInChalet(players)
 	change(MatchFlow.start(now, settings))
 end
@@ -104,7 +92,7 @@ local function update()
 	checkPlaces()
 	local now = workspace:GetServerTimeNow()
 	if state.phase == "lobby" then
-		if getReadyCount() >= getNeededCount() then
+		if getReadyCount() >= getNeeds().neededCount then
 			startMatch(now)
 		end
 		return

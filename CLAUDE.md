@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 à 8 joueurs. Un joueur isolé est remplacé par un clone, et son corps gelé dans la neige sert de preuve.
+Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 6 à 8 joueurs. Un joueur isolé est remplacé par un clone, et son corps gelé dans la neige sert de preuve.
 
 - Règles du jeu et MVP : `docs/PRD.md`
 - Choix techniques : `docs/ARCHITECTURE.md`
@@ -89,7 +89,7 @@ assets/              carte et modèles en .rbxmx
 - **Le rôle d'un joueur ne part jamais vers un autre client avant la fin de la partie** : ni message, ni attribut, ni équipe, ni étiquette, ni objet du `Workspace`, ni différence visible.
 - Un corps gelé n'est envoyé qu'aux joueurs proches.
 - L'identité vient du `Player` fourni par Roblox, jamais du contenu d'un message.
-- Un robot suit les mêmes règles et les mêmes contrôles qu'un joueur : `PeopleService` réunit les deux.
+- Un robot suit les mêmes règles et les mêmes contrôles qu'un joueur : `PeopleService` réunit les deux. Il n'y a de robots que dans Studio, pour tester seul.
 
 ## Avec l'utilisateur
 

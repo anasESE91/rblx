@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/anasESE91/rblx/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anasESE91/rblx/actions/workflows/ci.yml)
 
-Jeu Roblox d'horreur légère et de déduction, pour 4 à 8 joueurs. Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est gelée dehors dans la neige.
+Jeu Roblox d'horreur légère et de déduction, pour 6 à 8 joueurs. Une nuit dans un chalet, tes amis sont remplacés un par un, et la preuve est gelée dehors dans la neige.
 
 **État** : squelette du projet. Le jeu n'est pas encore jouable.
 
