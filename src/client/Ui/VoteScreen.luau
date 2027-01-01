@@ -111,6 +111,8 @@ function VoteScreen.create(playerGui: Instance): (state: Net.VoteState) -> ()
 			then progress
 			elseif isInside then `{texts.vote} · {progress}`
 			else texts.voteOutside
+		-- Libère la souris à la première personne, le temps de voter.
+		openButton.Modal = openButton.Visible and canVote and isInside
 	end
 
 	skipButton.Activated:Connect(function()

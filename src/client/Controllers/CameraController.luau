@@ -8,6 +8,9 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
+-- Hauteur des yeux au-dessus du centre du personnage.
+local EYE_HEIGHT = Vector3.yAxis * 1.5
+
 local CameraController = {}
 
 -- Transparence de chaque branche en train de changer, entre 0 et `branchTransparency`.
@@ -19,6 +22,11 @@ local function getRoot(): BasePart?
 	return if root and root:IsA("BasePart") then root else nil
 end
 
+-- Roblox garde alors la caméra à un demi-stud de la tête.
+local function isFirstPerson(camera: Camera): boolean
+	return (camera.CFrame.Position - camera.Focus.Position).Magnitude < 1
+end
+
 -- Un seul pas de plusieurs dizaines de studs : le serveur vient de déplacer le joueur.
 local function createTurner(): (camera: Camera, root: BasePart) -> ()
 	local lastRoot: BasePart? = nil
@@ -26,8 +34,11 @@ local function createTurner(): (camera: Camera, root: BasePart) -> ()
 	return function(camera, root)
 		local position = root.Position
 		if root == lastRoot and (position - lastPosition).Magnitude > Config.camera.turnAfter then
-			local eye = position - root.CFrame.LookVector * 10 + Vector3.yAxis * 5
-			camera.CFrame = CFrame.lookAt(eye, position + Vector3.yAxis * 1.5)
+			local target = position + EYE_HEIGHT
+			-- De dos, un peu d'en haut. À la première personne, tout droit : sinon, on verrait le sol.
+			local height = if isFirstPerson(camera) then 0 else 3.5
+			local eye = target - root.CFrame.LookVector * 10 + Vector3.yAxis * height
+			camera.CFrame = CFrame.lookAt(eye, target)
 		end
 		lastRoot = root
 		lastPosition = position
@@ -56,7 +67,7 @@ function CameraController.start()
 
 	local function findHidingBranches(camera: Camera, root: BasePart): { [BasePart]: boolean }
 		local hiding: { [BasePart]: boolean } = {}
-		local eye, head = camera.CFrame.Position, root.Position + Vector3.yAxis * 1.5
+		local eye, head = camera.CFrame.Position, root.Position + EYE_HEIGHT
 		local distance = (head - eye).Magnitude
 		-- À la première personne, rien ne peut se trouver entre les deux.
 		if distance > 1 then
