@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.3, du 31 décembre 2026 : ajout de la boutique
+- **Version** : 1.6, du 1er janvier 2027 : un avantage pour chaque tenue payante
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -46,6 +46,8 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
+- **Le froid** : un joueur seul dehors la nuit voit du givre avancer sur son écran et entend son cœur accélérer, pendant 8 secondes. Ensuite, la tempête peut le prendre. Revenir près de quelqu'un ou au chaud arrête tout.
+- **La tenue** : chacun garde le visage de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
 - **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
@@ -56,8 +58,8 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 ## 6. Parcours utilisateur
 
 1. Le joueur voit la miniature : un ami à côté de lui, et le même ami gelé dans la neige.
-2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte.
-3. La partie démarre dès que 4 joueurs sont prêts.
+2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte. S'il veut en savoir plus, cinq panneaux avec une petite scène en 3D expliquent les règles.
+3. La partie démarre dès que 4 joueurs sont prêts : tout le monde part au chalet.
 4. Première nuit : il reçoit une tâche claire et sort.
 5. Soit il revient humain et observe les autres, soit il est remplacé et reçoit son objectif secret.
 6. Quelqu'un trouve un corps gelé. Les soupçons montent, puis le vote a lieu.
@@ -71,7 +73,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 | 1 | **Boucle de partie** : salon, 3 nuits, fin, relance | Une partie complète à 4 joueurs se joue sans intervention, même si un joueur quitte |
 | 2 | **Survie** : feu, bois, générateur | Le feu baisse avec le temps et les tâches obligent à se séparer |
 | 3 | **Remplacement** : passage d'humain à clone | Seul le joueur concerné est informé, et aucun autre client ne reçoit cette information |
-| 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'avatar exact du joueur remplacé, et le vote fonctionne sans chat |
+| 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'apparence exacte du joueur remplacé, et le vote fonctionne sans chat |
 | 5 | **Progression** : expérience, niveau, quelques apparences à débloquer ou à acheter | La progression et les achats sont retrouvés après déconnexion |
 
 **Contraintes pour toutes les fonctionnalités** :
@@ -83,17 +85,37 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 
 ### Boutique
 
-Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la partie.
+La boutique vend des apparences et trois bonus. Depuis le 1er janvier 2027, payer peut donc donner un avantage. Il est limité : en partie, un bonus aide surtout le groupe, et il marche pareil pour un humain et un clone. Aucun n'aide à geler, à voter ou à échapper à la tempête.
 
 | Objet | Contenu | Prix de départ |
 |---|---|---|
 | Poses gelées | Statue, danse, chute : la pose que prend ton corps gelé | 99 Robux |
-| Glaces spéciales | Dorée, arc-en-ciel, pastèque | 79 Robux |
+| Glaces spéciales | Dorée, arc-en-ciel, pastèque | 99 Robux |
 | Lampes rares | Flammes, étoiles, citrouille | 49 Robux |
-| Pack Hiver | Les trois ensemble | 179 Robux |
+| Pack Hiver | Les poses, les glaces et les lampes ensemble | 179 Robux |
+| Tenues Trappeur et Explorateur polaire | Chacune s'achète à part | 99 Robux |
+| Tenues Pingouin et Bonhomme de neige | Chacune s'achète à part | 149 Robux |
+| Tenue Yéti | | 199 Robux |
+| Tenue Roi des glaces | | 249 Robux |
+| Bonus Gros bras | Porter 2 bûches à la fois au lieu d'une | 99 Robux |
+| Bonus Boîte à outils | Réparer le générateur en 2 secondes au lieu de 4 | 99 Robux |
+| Bonus Double points | 2 fois plus de points à la fin de chaque partie | 149 Robux |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
 
-Avant d'acheter, le joueur voit la pose ou la glace sur son propre avatar gelé. Cet aperçu n'est visible que par lui.
+Avant d'acheter, le joueur voit la tenue, la pose ou la glace sur son propre avatar. Cet aperçu n'est visible que par lui.
+
+Chaque tenue garde des éléments à la couleur du joueur, comme l'écharpe ou la ceinture : deux joueurs qui portent la même restent faciles à distinguer. Une tenue se change seulement avant la partie, pour qu'un clone ressemble toujours à son corps gelé.
+
+Chaque tenue payante donne aussi un petit avantage, seulement quand elle est portée :
+
+| Tenue | Avantage |
+|---|---|
+| Trappeur | Prendre une bûche en 0,4 seconde au lieu de 0,8 |
+| Explorateur polaire | La nuit, une boussole montre le tas de bois le plus proche |
+| Pingouin | 25 % de points en plus à la fin de chaque partie, cumulés avec Double points |
+| Bonhomme de neige | Ses bûches donnent 25 % de feu en plus |
+| Yéti | Porter une bûche de plus, cumulée avec Gros bras |
+| Roi des glaces | La nuit, son bâton éclaire 2 fois plus loin qu'une lampe, pour lui et ses voisins |
 
 Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs/production/monetization/passes) : on paie une fois et on garde.
 

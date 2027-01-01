@@ -5,7 +5,10 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Net = require(ReplicatedStorage.Shared.Net)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
+local ProfileController = require(script.Parent.ProfileController)
 local TextController = require(script.Parent.TextController)
 
 local PromptController = {}
@@ -13,18 +16,31 @@ local PromptController = {}
 local currentPhase = "lobby"
 local isProwler = false
 
-local function isCarryingLog(): boolean
+-- Changés par les bonus de la boutique.
+local hasStrongArms = false
+local repairSeconds = Config.generator.repairSeconds
+
+local function countLogs(): number
+	local count = 0
 	local character = Players.LocalPlayer.Character
-	return character ~= nil and character:FindFirstChild("CarriedLog") ~= nil
+	if character then
+		for _, item in character:GetChildren() do
+			if item.Name == "CarriedLog" then
+				count += 1
+			end
+		end
+	end
+	return count
 end
 
 -- Le nom de l'invite dans la carte sert de clé.
 local canUse: { [string]: () -> boolean } = {
 	TakeWood = function()
-		return currentPhase == "night" and not isCarryingLog()
+		return currentPhase == "night"
+			and countLogs() < OutfitPerks.getLogLimit(Players.LocalPlayer, hasStrongArms)
 	end,
 	FeedFire = function()
-		return (currentPhase == "night" or currentPhase == "day") and isCarryingLog()
+		return (currentPhase == "night" or currentPhase == "day") and countLogs() > 0
 	end,
 	RepairGenerator = function()
 		return workspace:GetAttribute("GeneratorBroken") == true
@@ -43,7 +59,18 @@ function PromptController.setRole(role: Net.Role)
 	isProwler = role == "prowler"
 end
 
+-- Il fait nuit et le joueur peut encore porter du bois.
+function PromptController.canTakeWood(): boolean
+	return not isProwler and canUse.TakeWood()
+end
+
 function PromptController.start()
+	ProfileController.onChange(function(profile)
+		hasStrongArms = table.find(profile.passes, "strongArms") ~= nil
+		repairSeconds = if table.find(profile.passes, "toolbox")
+			then Config.generator.repairSecondsWithPerk
+			else Config.generator.repairSeconds
+	end)
 	local texts = TextController.get()
 	local labels: { [string]: string } = {
 		TakeWood = texts.takeWood,
@@ -71,6 +98,12 @@ function PromptController.start()
 		while true do
 			for prompt in prompts do
 				prompt.Enabled = not isProwler and canUse[prompt.Name]()
+				if prompt.Name == "RepairGenerator" then
+					prompt.HoldDuration = repairSeconds
+				elseif prompt.Name == "TakeWood" then
+					local factor = OutfitPerks.get(Players.LocalPlayer).woodHoldFactor or 1
+					prompt.HoldDuration = Config.tasks.holdSeconds * factor
+				end
 			end
 			task.wait(0.1)
 		end

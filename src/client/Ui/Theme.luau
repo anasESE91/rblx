@@ -82,6 +82,22 @@ function Theme.createPanel(name: string): TextLabel
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(440, 330)
 	limit.Parent = panel
+	-- À la première personne, Roblox bloque la souris au centre : un bouton `Modal` la libère. Il ne
+	-- l'est que panneau ouvert, car Roblox tient parfois compte d'un bouton dans un panneau caché.
+	local mouseRelease = Instance.new("TextButton")
+	mouseRelease.Name = "MouseRelease"
+	mouseRelease.Size = UDim2.fromScale(1, 1)
+	mouseRelease.BackgroundTransparency = 1
+	mouseRelease.Text = ""
+	mouseRelease.ZIndex = 0
+	mouseRelease.AutoButtonColor = false
+	mouseRelease.Selectable = false
+	mouseRelease.Visible = false
+	mouseRelease.Parent = panel
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		mouseRelease.Visible = panel.Visible
+		mouseRelease.Modal = panel.Visible
+	end)
 	return panel
 end
 

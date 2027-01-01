@@ -58,6 +58,38 @@ local function findLinks(body: Model): { Link }
 	return links
 end
 
+-- Place de chaque membre quand le personnage est debout sans bouger, vue depuis son centre. Son
+-- animation du moment ne compte pas.
+function BodyPoser.getRest(body: Model): { [string]: CFrame }
+	local rest: { [string]: CFrame } = {}
+	local root = body:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return rest
+	end
+	local placed: { [Instance]: CFrame } = { [root] = CFrame.identity }
+	local links = findLinks(body)
+	local hasMoved = true
+	while hasMoved do
+		hasMoved = false
+		for _, link in links do
+			local first, second = placed[link.first], placed[link.second]
+			if first and not second then
+				placed[link.second] = first * link.firstOffset * link.secondOffset:Inverse()
+				hasMoved = true
+			elseif second and not first then
+				placed[link.first] = second * link.secondOffset * link.firstOffset:Inverse()
+				hasMoved = true
+			end
+		end
+	end
+	for part, place in placed do
+		if part.Parent == body then
+			rest[part.Name] = place
+		end
+	end
+	return rest
+end
+
 function BodyPoser.apply(body: Model, pose: FrozenPoses.Pose)
 	local root = body:FindFirstChild("HumanoidRootPart")
 	if not root then

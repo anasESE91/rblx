@@ -11,6 +11,13 @@ local ATTRIBUTES = {
 	-- Sur les copies de corps gelés, envoyées aux joueurs proches seulement.
 	PieceCount = true,
 	SentAt = true,
+	-- Sur la tenue d'un joueur : sa couleur, les formes tenues en main, et les accessoires que cache
+	-- sa coiffe.
+	PlayerColor = true,
+	IsHeld = true,
+	OutfitTransparency = true,
+	-- Sur le joueur : nom de sa tenue, que tout le monde voit déjà.
+	WornOutfit = true,
 }
 local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true }
 
@@ -28,11 +35,13 @@ local function readServer(folder: string, sources: { [string]: string })
 end
 
 local sources = readServer("src/server", {})
+-- Le serveur se sert aussi de modules visibles par les joueurs.
+local withShared = readServer("src/shared", table.clone(sources))
 
 -- Chaque appel doit donner son nom en toutes lettres et figurer dans la liste.
 local function checkCalls(call: string, allowed: { [string]: boolean })
 	local found = 0
-	for path, source in sources do
+	for path, source in withShared do
 		for argument in string.gmatch(source, `[%.:]{call}%(%s*([^%),]*)`) do
 			local name = string.match(argument, '^"(%w+)"$')
 			assert(name and allowed[name], `{path} : {call}({argument}) n'est pas dans la liste`)

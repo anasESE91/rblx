@@ -10,6 +10,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local Outcome = require(ServerScriptService.Server.Domain.Outcome)
 local ProfileStore = require(ServerScriptService.Server.Services.ProfileStore)
 local Progression = require(ServerScriptService.Server.Domain.Progression)
@@ -64,7 +65,10 @@ local function needsSaving(session: Session): boolean
 end
 
 -- Objet de la boutique choisi pour cette sorte, ou nil pour le choix gratuit.
-function ProgressionService.getChoice(player: Player, kind: "equipped" | "pose" | "ice"): string?
+function ProgressionService.getChoice(
+	player: Player,
+	kind: "equipped" | "pose" | "ice" | "outfit"
+): string?
 	local profile = getCurrent(player.UserId)
 	local owned = ShopService.getOwned(player)
 	local choice = if profile then (profile :: any)[kind] else nil
@@ -99,6 +103,7 @@ local function show(userId: number, gainedXp: number?)
 			equipped = ProgressionService.getEquipped(player),
 			pose = ProgressionService.getChoice(player, "pose"),
 			ice = ProgressionService.getChoice(player, "ice"),
+			outfit = ProgressionService.getChoice(player, "outfit"),
 			passes = passes,
 		})
 		for _, listener in listeners do
@@ -157,7 +162,15 @@ function ProgressionService.reward(winner: Outcome.Winner)
 	local matchId = HttpService:GenerateGUID(false)
 	for _, participant in MatchService.roster.list() do
 		local session = sessions[participant.userId]
-		local gain = Progression.getGain(matchId, participant, winner, settings)
+		local player = Players:GetPlayerByUserId(participant.userId)
+		local factor = 1
+		if player then
+			factor = OutfitPerks.get(player).xpFactor or 1
+			if ShopService.hasPerk(player, "doublePoints") then
+				factor *= settings.perkFactor
+			end
+		end
+		local gain = Progression.getGain(matchId, participant, winner, factor, settings)
 		if session and gain then
 			table.insert(session.pending, gain)
 			show(participant.userId, gain.xp)

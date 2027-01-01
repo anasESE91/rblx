@@ -4,9 +4,9 @@ local Progression = require("../src/server/Domain/Progression")
 local settings = Config.progression
 local LEVELS = { 0, 100, 250 }
 
-local function getGain(role, winner, isPresent)
+local function getGain(role, winner, isPresent, factor)
 	local participant = { userId = 1, name = "Anna", role = role, isPresent = isPresent ~= false }
-	return Progression.getGain("m1", participant, winner, settings)
+	return Progression.getGain("m1", participant, winner, factor or 1, settings)
 end
 
 local function play(profile, matchId)
@@ -15,11 +15,11 @@ local function play(profile, matchId)
 end
 
 return {
-	["la pose et la glace choisies sont relues, un champ abîmé est ignoré"] = function()
-		local profile = Progression.read({ pose = "statue", ice = "gold" })
-		assert(profile.pose == "statue" and profile.ice == "gold")
-		local damaged = Progression.read({ pose = 12, ice = {} })
-		assert(damaged.pose == nil and damaged.ice == nil)
+	["la pose, la glace et la tenue choisies sont relues, un champ abîmé est ignoré"] = function()
+		local profile = Progression.read({ pose = "statue", ice = "gold", outfit = "yeti" })
+		assert(profile.pose == "statue" and profile.ice == "gold" and profile.outfit == "yeti")
+		local damaged = Progression.read({ pose = 12, ice = {}, outfit = true })
+		assert(damaged.pose == nil and damaged.ice == nil and damaged.outfit == nil)
 	end,
 
 	["humains et clones gagnent autant en cas de victoire"] = function()
@@ -39,6 +39,18 @@ return {
 			local gain = getGain("prowler", winner)
 			assert(gain.xp == settings.matchXp and gain.winsHuman + gain.winsClone == 0)
 		end
+	end,
+
+	["« Double points » double tous les points, pas les victoires"] = function()
+		for _, role in { "human", "clone", "prowler" } do
+			for _, winner in { "humans", "clones" } do
+				local gain, doubled =
+					getGain(role, winner), getGain(role, winner, true, settings.perkFactor)
+				assert(doubled.xp == 2 * gain.xp)
+				assert(doubled.winsHuman == gain.winsHuman and doubled.winsClone == gain.winsClone)
+			end
+		end
+		assert(getGain("human", "humans", false, settings.perkFactor) == nil)
 	end,
 
 	["quitter avant la fin ne rapporte rien"] = function()

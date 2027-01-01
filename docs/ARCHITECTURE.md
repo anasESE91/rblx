@@ -48,6 +48,9 @@ scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
     FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
+    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu. Un fichier `…Look` par
+                     dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la taille du corps,
+                     `OutfitEffects` pour la lumière et les particules
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience
@@ -66,18 +69,20 @@ tests/               Tests des règles de Domain/
 | Service | Fonctionnalité du PRD | Rôle |
 |---|---|---|
 | `MatchService` | 1. Boucle de partie | Phases, minuteur, arrivées et départs |
-| `SurvivalService` | 2. Survie | Feu, bois, générateur |
+| `SurvivalService` | 2. Survie | Feu, bois porté, générateur |
+| `WoodService` | 2. Survie | Tas de bois présents dans la forêt |
 | `ReplacementService` | 3. Remplacement | Tempête, attaque des clones, rôles secrets |
 | `InvestigationService` | 4. Enquête | Corps gelés, avec la pose et la glace choisies par la victime |
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
+| `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
-| `PositionService` | Toutes | Position des joueurs, dedans ou dehors |
+| `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
 | `NetService` | Toutes | Création des messages et filtrage des demandes |
 
 ## 4. Déroulement d'une partie
@@ -106,14 +111,16 @@ stateDiagram-v2
 | **Total** | **Environ 10 min** |
 
 - Il y a deux journées, donc **deux votes d'exil** par partie. On vote depuis le chalet. Une égalité n'exile personne, et l'abstention compte comme un choix.
-- Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois.
+- Le feu baisse la nuit seulement, plus vite quand il y a plus de joueurs. On ramasse le bois la nuit, une bûche à la fois, ou deux avec le bonus « Gros bras ».
+- **Le bois** a 24 places dans la forêt, tout autour du chalet, et 12 tas de 2 bûches à la fois. Un tas vide disparaît et un autre apparaît à plus de 45 studs de tous les joueurs. Ainsi les joueurs ne passent pas tous au même endroit, et un corps gelé n'est pas découvert tout de suite.
 - Le générateur tombe en panne une fois par nuit, à un moment imprévisible. Jusqu'à la réparation, les lampes du chalet sont éteintes et le feu brûle plus vite. Au matin, il repart tout seul.
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
 - **La tempête** prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs. Vingt secondes avant la fin de la nuit 1, s'il n'y a aucun clone, elle prend le joueur le plus exposé, même au chalet.
-- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques.
+- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques. Il attaque d'un clic droit court sur le joueur, avec la touche F ou avec le bouton « Geler » sur téléphone : les trois envoient la même demande, vérifiée par le serveur.
 - **Un corps gelé** reste à l'endroit exact jusqu'à la fin de la partie. Un témoin proche ne le voit pas surgir : il le découvre après s'être éloigné une fois. Une victime prise au chalet devant les autres laisse son corps au dernier endroit où elle était dehors.
 - **Un rôdeur** est un exilé, un retardataire ou un joueur revenu après avoir quitté. Il attaque comme un clone, ne vote pas, ne nourrit pas le feu et ne compte pas à l'aube. Un retardataire arrivé pendant l'intro joue comme humain.
+- **Le salon** est une pièce fermée, 200 studs au-dessus du chalet, cachée par le brouillard. On y attend entre deux parties. Pendant une partie, le serveur ramène au chalet toute personne qui s'y trouverait.
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
@@ -144,8 +151,10 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `gamesPlayed`, `winsHuman`, `winsClone` | nombres | Statistiques |
 | `equipped` | texte | Lampe choisie |
 | `pose`, `ice` | textes | Pose et glace choisies pour le corps gelé |
+| `outfit` | texte | Tenue choisie |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
+- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total.
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
@@ -168,6 +177,8 @@ Il n'y a pas d'API web. L'équivalent est une liste fermée de messages, défini
 
 Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatibles avec le tactile. Le serveur revérifie la phase et la distance.
 
+Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le raccourcir. Pour le générateur, le serveur mesure depuis quand le joueur est sur place pendant la panne : 4 secondes, ou 2 avec le bonus « Boîte à outils », avec 1 seconde de marge pour le réseau.
+
 **Du serveur vers le joueur**
 
 | Message | Destinataire | Contenu |
@@ -176,7 +187,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose et glace choisies, passes achetés, premier essai ou non |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose, glace et tenue choisies, passes achetés, premier essai ou non |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 
@@ -200,7 +211,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 |---|---|
 | Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas et ne changent pas avec le nombre d'humains |
 | Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et la nuit le brouillard de la tempête cache son apparition |
-| Deviner un remplacement par un détail | Même vitesse, mêmes sons, mêmes animations et même affichage pour un clone et un humain |
+| Deviner un remplacement par un détail | Même vitesse, mêmes animations et même apparence pour un clone et un humain. Ce qui change est sur l'écran et dans les oreilles du joueur concerné : son objectif secret, et le froid, qu'un clone ne ressent plus |
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
 | Inonder le serveur de messages | Limite par joueur et par type de message |
 | Modifier sa progression | Aucun message ne permet d'envoyer de l'expérience |
@@ -218,14 +229,20 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
 | Attributs `FireLevel`, `GeneratorBroken`, `Weather` | État du monde | Non |
-| Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
+| Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
+| Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Plus d'une bûche : il a le bonus ou la tenue Yéti | Non. Humains et clones peuvent en porter autant |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
+| Tenue `Outfit`, attributs `PlayerColor`, `IsHeld` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre, sa lumière et ses particules en dépendent seulement. Un rôdeur n'en a pas |
+| Attribut `WornOutfit` du joueur | Nom de la tenue portée, d'où vient son avantage (`OutfitPerks`) | Non. La tenue se voit déjà, et il ne change qu'au salon |
+| Lumière du bâton du Roi des glaces | La nuit, elle porte 2 fois plus loin qu'une lampe | Non. La même pour un humain et un clone. Un corps gelé et un rôdeur n'en ont pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
-Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Les achats d'un joueur ne sont envoyés qu'à lui.
+Un joueur proche reçoit aussi la copie du corps gelé, qui montre la victime : c'est la preuve prévue par le jeu. Une pose ou une glace achetée ne se voit que sur ce corps. À plus de 20 studs, toutes les glaces ont la même couleur : un achat n'aide pas à trouver le corps. Pour la même raison, un corps gelé perd la lumière et les particules de sa tenue, et ses cristaux ne brillent plus. Les achats d'un joueur ne sont envoyés qu'à lui.
 
-Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne et corps proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà : météo, feu, panne, corps et joueurs proches. Le serveur n'en crée aucun, donc un remplacement ne s'entend pas.
+
+Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 
@@ -269,8 +286,10 @@ La publication se fait à la main depuis Studio. L'automatiser demanderait une c
 
 ## 12. Performances et mobile
 
-- Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`). `scripts/build-map.luau` la génère, et un test vérifie les distances entre les zones et l'absence de coin fermé.
+- Carte unique d'environ 300 studs, en formes simples, avec un chargement par zones (`StreamingEnabled`). `scripts/build-map.luau` la génère, et un test vérifie que le bois est réparti tout autour du chalet, que les chemins serpentent et qu'il n'y a pas de coin fermé.
 - Boutons assez grands pour le pouce, aucune action réservée au clavier.
+- La caméra est celle de Roblox, avec un dézoom limité à 16 studs. `CameraController` rend transparentes les branches qui cachent le joueur, sur son écran seulement, et tourne la vue devant lui après un trajet décidé par le serveur.
+- Zoomer à fond, la touche V ou le bouton « Vue » passent à la première personne. Roblox cache alors le personnage et sa tenue, et bloque la souris au centre : un panneau ouvert (`Theme.createPanel`) et le bouton de vote la libèrent. Pour les autres boutons, il faut revenir à la vue de dos.
 - Textes dans `src/shared/I18n/`, en anglais et en français, un fichier par langue. La langue vient de `Player.LocaleId`, celle du compte Roblox. L'anglais sert de secours. Un test échoue si un texte manque dans une langue.
 
 ## 13. Décisions validées

@@ -67,6 +67,8 @@ export type ProfileView = {
 	pose: string?,
 	-- Glace choisie. Absente si c'est la glace normale.
 	ice: string?,
+	-- Tenue choisie. Absente si c'est celle de bûcheron.
+	outfit: string?,
 	-- Noms des passes achetés.
 	passes: { string },
 }

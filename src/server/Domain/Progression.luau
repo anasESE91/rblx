@@ -13,10 +13,11 @@ export type Profile = {
 	winsClone: number,
 	-- Identifiants des dernières parties comptées.
 	recentMatches: { string },
-	-- Lampe, pose et glace choisies. Absentes tant que le joueur n'a rien choisi.
+	-- Lampe, pose, glace et tenue choisies. Absentes tant que le joueur n'a rien choisi.
 	equipped: string?,
 	pose: string?,
 	ice: string?,
+	outfit: string?,
 }
 
 export type Gain = {
@@ -76,15 +77,17 @@ function Progression.read(saved: any): Profile
 	profile.equipped = if type(saved.equipped) == "string" then saved.equipped else nil
 	profile.pose = if type(saved.pose) == "string" then saved.pose else nil
 	profile.ice = if type(saved.ice) == "string" then saved.ice else nil
+	profile.outfit = if type(saved.outfit) == "string" then saved.outfit else nil
 	return profile
 end
 
 -- Gain d'une partie, ou nil si le joueur est parti avant la fin. Un rôdeur n'a pas de camp : il
--- reçoit l'expérience de la partie, sans bonus.
+-- reçoit l'expérience de la partie, sans celle de la victoire. `factor` : bonus et tenue du joueur.
 function Progression.getGain(
 	matchId: string,
 	participant: Roster.Participant,
 	winner: Outcome.Winner,
+	factor: number,
 	settings: Settings
 ): Gain?
 	if not participant.isPresent then
@@ -92,9 +95,11 @@ function Progression.getGain(
 	end
 	local winsHuman = if participant.role == "human" and winner == "humans" then 1 else 0
 	local winsClone = if participant.role == "clone" and winner == "clones" then 1 else 0
+	local xp = settings.matchXp + (winsHuman + winsClone) * settings.winXp
 	return {
 		matchId = matchId,
-		xp = settings.matchXp + (winsHuman + winsClone) * settings.winXp,
+		-- Arrondi en faveur du joueur.
+		xp = math.ceil(xp * factor),
 		winsHuman = winsHuman,
 		winsClone = winsClone,
 	}

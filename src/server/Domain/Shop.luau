@@ -1,11 +1,11 @@
 --!strict
 -- Objets de la boutique : lequel appartient à quel pass, et qui peut le porter.
--- Un pass donne une apparence, jamais un avantage dans la partie.
+-- Un pass donne une apparence, ou un bonus en partie.
 
 export type Pass = {
 	-- Numéro du pass sur Roblox. 0 tant qu'il n'est pas en vente.
 	passId: number,
-	-- Champ du profil où ranger le choix du joueur.
+	-- Champ du profil où ranger le choix du joueur, ou "perk" pour un bonus.
 	kind: string,
 	items: { string },
 }

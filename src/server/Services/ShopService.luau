@@ -26,6 +26,11 @@ function ShopService.getOwned(player: Player): Shop.Owned
 	return if session then session.owned else {}
 end
 
+-- Un bonus sert dès l'achat, quel que soit le rôle du joueur : il ne trahit donc rien.
+function ShopService.hasPerk(player: Player, name: string): boolean
+	return ShopService.getOwned(player)[name] == true
+end
+
 -- `listener` est appelé quand un joueur reçoit un pass ou un pack.
 function ShopService.onChange(listener: (player: Player) -> ())
 	table.insert(listeners, listener)

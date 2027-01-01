@@ -20,6 +20,16 @@ return {
 		assert(NIGHT - SETTINGS.breakLatest > 2 * needed)
 	end,
 
+	["il faut être resté assez longtemps pour réparer, deux fois moins avec le bonus"] = function()
+		assert(SETTINGS.repairSecondsWithPerk == SETTINGS.repairSeconds / 2)
+		assert(Generator.canRepair(SETTINGS.repairSeconds, false, SETTINGS))
+		assert(Generator.canRepair(SETTINGS.repairSecondsWithPerk, true, SETTINGS))
+		assert(not Generator.canRepair(0, false, SETTINGS))
+		assert(not Generator.canRepair(0, true, SETTINGS))
+		-- Sans le bonus, aller à la vitesse du bonus ne marche pas, même avec la marge.
+		assert(not Generator.canRepair(SETTINGS.repairSecondsWithPerk, false, SETTINGS))
+	end,
+
 	["une réparation tient jusqu'à la fin de la nuit"] = function()
 		local at = Generator.pickBreakdown(0.5, SETTINGS)
 		assert(not Generator.isBroken(at + 1, at, true))

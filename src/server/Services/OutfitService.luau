@@ -1,0 +1,137 @@
+--!strict
+-- Tenue de chaque joueur, avec une couleur à lui pour reconnaître qui est gelé.
+-- Elle est mise à l'arrivée et à chaque réapparition, et ne change qu'avant la partie : un clone
+-- qui changerait de tenue ne ressemblerait plus à son corps gelé.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
+local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
+local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+
+local OutfitService = {}
+
+-- Gardée tant que le joueur est là, puis rendue aux suivants.
+local colors: { [Player]: number } = {}
+-- Tenue de la partie en cours. Le choix du joueur peut déjà être différent pour la suivante.
+local worn: { [Player]: Outfits.Outfit } = {}
+local isNight = false
+
+local function getColor(player: Player): Color3
+	if not colors[player] then
+		local taken: { [number]: boolean } = {}
+		for _, index in colors do
+			taken[index] = true
+		end
+		colors[player] = Outfits.pickColor(#Config.outfit.colors, function(index)
+			return taken[index] == true
+		end) or 1
+	end
+	return Color3.fromHex(Config.outfit.colors[colors[player]])
+end
+
+-- Un rôdeur n'a pas de tenue : ils se ressemblent tous.
+local function isProwler(player: Player): boolean
+	local participant = MatchService.roster.get(player.UserId)
+	return participant ~= nil and participant.role == "prowler"
+end
+
+-- La nuit, un bâton éclaire plus loin qu'une lampe. Le jour, il ne fait que luire.
+local function updateLight(player: Player)
+	local factor = OutfitPerks.get(player).lightFactor
+	if player.Character and factor then
+		local magic = Config.outfit.magic
+		OutfitModel.setLight(
+			player.Character,
+			if isNight then Config.lamp.range * factor else magic.lightRange,
+			if isNight then Config.lamp.brightness else magic.lightBrightness
+		)
+	end
+end
+
+local function dress(player: Player, character: Model)
+	OutfitModel.dress(character, worn[player] or Outfits.lumberjack, getColor(player))
+	OutfitModel.hold(character)
+	updateLight(player)
+end
+
+local function onCharacter(player: Player, character: Model)
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or isProwler(player) then
+		return
+	end
+	OutfitModel.simplifyBody(humanoid)
+	-- Pendant l'attente, le joueur a pu partir ou réapparaître.
+	if player.Character ~= character then
+		return
+	end
+	if isProwler(player) then
+		-- Exilé pendant l'attente : Roblox vient de lui rendre les vêtements de son avatar. Un
+		-- nouveau personnage reprend l'apparence de rôdeur.
+		player:LoadCharacterAsync()
+		return
+	end
+	dress(player, character)
+	CosmeticService.replaceLamp(player)
+end
+
+local function applyChoice(player: Player)
+	local phase = MatchService.getPhase()
+	if phase ~= "lobby" and phase ~= "intro" then
+		return
+	end
+	local outfit = Outfits.find(ProgressionService.getChoice(player, "outfit"))
+	if outfit == worn[player] then
+		return
+	end
+	worn[player] = outfit
+	OutfitPerks.setWorn(player, outfit.id)
+	local character = player.Character
+	-- Sinon, le personnage arrive à peine et sera habillé dans un instant.
+	if character and OutfitModel.find(character) then
+		dress(player, character)
+	end
+end
+
+local function onPlayerAdded(player: Player)
+	getColor(player)
+	applyChoice(player)
+	-- Roblox a fini de mettre les vêtements de l'avatar : on peut les remplacer.
+	player.CharacterAppearanceLoaded:Connect(function(character)
+		onCharacter(player, character)
+	end)
+	if player.Character and player:HasAppearanceLoaded() then
+		onCharacter(player, player.Character)
+	end
+end
+
+function OutfitService.start()
+	Players.PlayerAdded:Connect(onPlayerAdded)
+	for _, player in Players:GetPlayers() do
+		task.spawn(onPlayerAdded, player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		colors[player] = nil
+		worn[player] = nil
+	end)
+	ProgressionService.onProfile(applyChoice)
+	MatchService.onPhase(function(state)
+		isNight = state.phase == "night"
+		for _, player in Players:GetPlayers() do
+			updateLight(player)
+		end
+		if state.phase == "lobby" then
+			for _, player in Players:GetPlayers() do
+				applyChoice(player)
+			end
+		end
+	end)
+end
+
+return OutfitService

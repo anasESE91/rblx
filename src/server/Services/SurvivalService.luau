@@ -9,7 +9,15 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local ShopService = require(ServerScriptService.Server.Services.ShopService)
+local WoodService = require(ServerScriptService.Server.Services.WoodService)
+
+local LOG_THICKNESS = 1.1
+-- Bûches sur le dos, par rapport à son milieu : deux l'une sur l'autre, puis une dans leur creux.
+local LOG_PLACES =
+	{ Vector3.new(0, 0.6, 1.1), Vector3.new(0, -0.5, 1.1), Vector3.new(0, 0.05, 2.05) }
 
 local SurvivalService = {}
 
@@ -35,6 +43,8 @@ local isBroken = false
 local nightStart: number? = nil
 local breakdownAt = 0
 local isRepaired = false
+-- Joueurs au générateur pendant une panne, et depuis quand.
+local arrivals: { [Player]: number } = {}
 
 local function setFire(level: number)
 	fireLevel = level
@@ -71,13 +81,20 @@ local function updateGenerator()
 	end
 end
 
--- La bûche portée est visible par tous, sur le dos du joueur.
-local function findCarriedLog(player: Player): Instance?
-	local character = player.Character
-	return if character then character:FindFirstChild("CarriedLog") else nil
+-- Les bûches portées sont visibles par tous, sur le dos du joueur.
+local function getCarriedLogs(player: Player): { Instance }
+	local logs: { Instance } = {}
+	if player.Character then
+		for _, item in player.Character:GetChildren() do
+			if item.Name == "CarriedLog" then
+				table.insert(logs, item)
+			end
+		end
+	end
+	return logs
 end
 
-local function carryLog(player: Player)
+local function carryLog(player: Player, place: Vector3)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not character or not root or not root:IsA("BasePart") then
@@ -86,14 +103,14 @@ local function carryLog(player: Player)
 	local log = Instance.new("Part")
 	log.Name = "CarriedLog"
 	log.Shape = Enum.PartType.Cylinder
-	log.Size = Vector3.new(3.4, 1.1, 1.1)
+	log.Size = Vector3.new(3.4, LOG_THICKNESS, LOG_THICKNESS)
 	log.Color = Color3.fromRGB(78, 52, 33)
 	log.Material = Enum.Material.Wood
 	log.CanCollide = false
 	log.CanTouch = false
 	log.CanQuery = false
 	log.Massless = true
-	log.CFrame = root.CFrame * CFrame.new(0, 0.6, 1.1)
+	log.CFrame = root.CFrame * CFrame.new(place)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = root
 	weld.Part1 = log
@@ -101,9 +118,8 @@ local function carryLog(player: Player)
 	log.Parent = character
 end
 
-local function dropLog(player: Player)
-	local log = findCarriedLog(player)
-	if log then
+local function dropLogs(player: Player)
+	for _, log in getCarriedLogs(player) do
 		log:Destroy()
 	end
 end
@@ -116,21 +132,14 @@ local function canWork(player: Player, target: BasePart): boolean
 		and PositionService.isNear(player, target.Position, Config.tasks.reach)
 end
 
-local function connectWoodPiles()
-	for _, prompt in map:WaitForChild("Props"):GetDescendants() do
-		if prompt:IsA("ProximityPrompt") and prompt.Name == "TakeWood" then
-			local pile = prompt.Parent :: BasePart
-			prompt.Triggered:Connect(function(player)
-				if
-					MatchService.getPhase() == "night"
-					and canWork(player, pile)
-					and not findCarriedLog(player)
-				then
-					carryLog(player)
-				end
-			end)
-		end
+local function takeWood(player: Player, pile: BasePart): boolean
+	local count = #getCarriedLogs(player)
+	local limit = OutfitPerks.getLogLimit(player, ShopService.hasPerk(player, "strongArms"))
+	if MatchService.getPhase() ~= "night" or not canWork(player, pile) or count >= limit then
+		return false
 	end
+	carryLog(player, LOG_PLACES[math.min(count + 1, #LOG_PLACES)])
+	return true
 end
 
 local function connectFire()
@@ -138,23 +147,45 @@ local function connectFire()
 	prompt.Triggered:Connect(function(player)
 		-- Le jour aussi : une bûche rapportée juste après l'aube n'est pas perdue.
 		local phase = MatchService.getPhase()
-		if
-			(phase == "night" or phase == "day")
-			and canWork(player, firePoint)
-			and findCarriedLog(player)
-		then
-			dropLog(player)
-			setFire(Fire.addLog(fireLevel, Config.fire))
+		local count = #getCarriedLogs(player)
+		if (phase == "night" or phase == "day") and canWork(player, firePoint) and count > 0 then
+			dropLogs(player)
+			local factor = OutfitPerks.get(player).logFactor or 1
+			setFire(Fire.addLogs(fireLevel, count, factor, Config.fire))
 		end
 	end)
+end
+
+local function updateArrivals()
+	local now = os.clock()
+	local present: { [Player]: number } = {}
+	if isBroken then
+		for _, player in Players:GetPlayers() do
+			if canWork(player, engine) then
+				present[player] = arrivals[player] or now
+			end
+		end
+	end
+	arrivals = present
 end
 
 local function connectGenerator()
 	local prompt = engine:WaitForChild("RepairGenerator") :: ProximityPrompt
 	prompt.Triggered:Connect(function(player)
-		if isBroken and canWork(player, engine) then
+		local arrival = arrivals[player]
+		if not isBroken or not arrival or not canWork(player, engine) then
+			return
+		end
+		local hasPerk = ShopService.hasPerk(player, "toolbox")
+		if Generator.canRepair(os.clock() - arrival, hasPerk, Config.generator) then
 			isRepaired = true
 			updateGenerator()
+		end
+	end)
+	task.spawn(function()
+		while true do
+			updateArrivals()
+			task.wait(Config.tasks.checkSeconds)
 		end
 	end)
 end
@@ -164,7 +195,7 @@ function SurvivalService.isFireBurning(): boolean
 end
 
 function SurvivalService.start()
-	connectWoodPiles()
+	WoodService.start(takeWood)
 	connectFire()
 	connectGenerator()
 
@@ -176,8 +207,9 @@ function SurvivalService.start()
 		setBroken(false)
 		if state.phase == "intro" or state.phase == "lobby" then
 			setFire(Config.fire.max)
+			WoodService.reset()
 			for _, player in Players:GetPlayers() do
-				dropLog(player)
+				dropLogs(player)
 			end
 		end
 	end)
