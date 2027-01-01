@@ -79,12 +79,12 @@ local Config = {
 		colors = {
 			"c8201c",
 			"2050b0",
-			"ffd21a",
+			"e7be16",
 			"3aa040",
-			"f2efe6",
+			"bac6d1",
 			"8a3fc8",
 			"26282e",
-			"ff80c0",
+			"ff5fae",
 		},
 	},
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place

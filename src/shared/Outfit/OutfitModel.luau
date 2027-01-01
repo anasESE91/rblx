@@ -119,7 +119,8 @@ local function addPiece(folder: Folder, limb: BasePart, piece: Outfits.Piece, co
 	part.Name = "Piece"
 	part.Size = limb.Size * Vector3.new(piece.size.x, piece.size.y, piece.size.z)
 	part.Color = color
-	part.Material = Enum.Material.Fabric
+	-- Comme le corps. Le tissu de Roblox assombrit beaucoup les couleurs.
+	part.Material = Enum.Material.SmoothPlastic
 	part.CanCollide = false
 	part.CanTouch = false
 	part.CanQuery = false

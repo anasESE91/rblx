@@ -30,6 +30,18 @@ local function seeFrozen(color)
 	return channels
 end
 
+-- Part de lumière renvoyée, de 0 à 1.
+local function getBrightness(color)
+	local brightness = 0
+	for index, weight in { 0.2126, 0.7152, 0.0722 } do
+		local channel = tonumber(string.sub(color, index * 2 - 1, index * 2), 16) / 255
+		brightness += weight * (if channel <= 0.04045
+			then channel / 12.92
+			else ((channel + 0.055) / 1.055) ^ 2.4)
+	end
+	return brightness
+end
+
 -- Les parts visibles de la couleur du joueur, vues de face et de dos, sur le buste et les bras.
 local BODY = {
 	UpperTorso = { 2, 1.6 },
@@ -68,6 +80,26 @@ return {
 			end
 			-- 8 joueurs et leurs corps gelés, sur un téléphone.
 			assert(#outfit.pieces <= 28, `{outfit.id} : {#outfit.pieces} blocs, c'est trop`)
+		end
+	end,
+
+	-- Sous une lampe, un blanc pur devient une tache de lumière : il cache le joueur et sa couleur.
+	["aucune couleur n'éblouit sous une lampe"] = function()
+		local function check(owner, color)
+			assert(
+				not isHex(color) or getBrightness(color) <= 0.56,
+				`{owner} : {color} est trop clair`
+			)
+		end
+		for _, outfit in everyOutfit do
+			check(outfit.id, outfit.top)
+			check(outfit.id, outfit.legs)
+			for _, piece in outfit.pieces do
+				check(outfit.id, piece.color)
+			end
+		end
+		for _, color in Config.outfit.colors do
+			check("joueur", color)
 		end
 	end,
 

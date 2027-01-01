@@ -91,23 +91,24 @@ Outfits.lumberjack = create("lumberjack", "player", "2f3d5c", {}, {
 
 -- Tenues vendues dans la boutique, dans l'ordre affiché.
 Outfits.shop = {
-	create("trapper", "7a5230", "4b3a2b", HAT, {
+	create("trapper", "7a5230", "4b3a2b", HOOD, {
 		-- Manteau bordé de fourrure, mitaines et ceinture à la couleur du joueur.
-		block("UpperTorso", "ead9b8", { 0.34, 1.03, 1.06 }),
-		block("UpperTorso", "ead9b8", { 1.06, 0.22, 1.16 }, { 0, 0.44, 0 }),
+		block("UpperTorso", "d0c1a3", { 0.34, 1.03, 1.06 }),
+		block("UpperTorso", "d0c1a3", { 1.06, 0.22, 1.16 }, { 0, 0.44, 0 }),
 		block("UpperTorso", "player", { 1.05, 0.2, 1.12 }, { 0, -0.36, 0 }),
 		block("LowerTorso", "7a5230", { 1.06, 1.3, 1.1 }),
-		block("LowerArm", "ead9b8", { 1.08, 0.25, 1.1 }, { 0, -0.35, 0 }),
+		block("LowerArm", "d0c1a3", { 1.08, 0.25, 1.1 }, { 0, -0.35, 0 }),
 		block("Hand", "player", { 1.08, 1.3, 1.08 }),
-		block("UpperLeg", "ead9b8", { 1.07, 0.2, 1.1 }, { 0, 0.3, 0 }),
+		block("UpperLeg", "d0c1a3", { 1.07, 0.2, 1.1 }, { 0, 0.3, 0 }),
 		block("LowerLeg", "5a3a22", { 1.08, 0.6, 1.1 }, { 0, -0.2, 0 }),
-		block("LowerLeg", "ead9b8", { 1.14, 0.16, 1.16 }, { 0, 0.12, 0 }),
+		block("LowerLeg", "d0c1a3", { 1.14, 0.16, 1.16 }, { 0, 0.12, 0 }),
 		block("Foot", "3b2618", { 1.1, 1.1, 1.16 }),
-		-- Chapka, avec une queue dans le dos.
+		-- Chapka qui couvre les oreilles et la nuque, avec une queue dans le dos.
 		block("Head", "7a5230", { 1.12, 0.4, 1.12 }, { 0, 0.5, 0 }),
-		block("Head", "ead9b8", { 1.18, 0.24, 1.2 }, { 0, 0.3, 0 }),
+		block("Head", "d0c1a3", { 1.18, 0.24, 1.2 }, { 0, 0.3, 0 }),
 		block("Head", "7a5230", { 0.14, 0.75, 0.6 }, { -0.56, 0, 0.08 }),
 		block("Head", "7a5230", { 0.14, 0.75, 0.6 }, { 0.56, 0, 0.08 }),
+		block("Head", "7a5230", { 1.12, 0.75, 0.14 }, { 0, 0, 0.56 }),
 		block("Head", "4b3a2b", { 0.28, 0.9, 0.3 }, { 0.3, 0.3, 0.75 }),
 	}),
 	create("explorer", "f07818", "26282e", HOOD, {
@@ -120,24 +121,24 @@ Outfits.shop = {
 		block("LowerTorso", "26282e", { 1.07, 0.5, 1.12 }, { 0, -0.1, 0 }),
 		block("LowerArm", "player", { 1.03, 0.26, 1.05 }, { 0, 0.1, 0 }),
 		block("Hand", "26282e", { 1.1, 1.4, 1.1 }, { 0, 0.1, 0 }),
-		block("LowerLeg", "e8e4da", { 1.1, 0.7, 1.12 }, { 0, -0.2, 0 }),
+		block("LowerLeg", "c5c2b9", { 1.1, 0.7, 1.12 }, { 0, -0.2, 0 }),
 		block("Foot", "50535c", { 1.14, 1.1, 1.2 }),
 		-- Capuche bordée de fourrure, et lunettes relevées sur le front.
 		block("Head", "f07818", { 1.2, 0.2, 1.1 }, { 0, 0.55, 0.1 }),
 		block("Head", "f07818", { 0.14, 1.1, 1 }, { -0.57, 0, 0.14 }),
 		block("Head", "f07818", { 0.14, 1.1, 1 }, { 0.57, 0, 0.14 }),
 		block("Head", "f07818", { 1.2, 1.1, 0.14 }, { 0, 0, 0.58 }),
-		block("Head", "f1e7d0", { 1.34, 0.16, 0.18 }, { 0, 0.56, -0.44 }),
-		block("Head", "f1e7d0", { 0.16, 1.15, 0.18 }, { -0.6, 0, -0.44 }),
-		block("Head", "f1e7d0", { 0.16, 1.15, 0.18 }, { 0.6, 0, -0.44 }),
+		block("Head", "cac2ae", { 1.34, 0.16, 0.18 }, { 0, 0.56, -0.44 }),
+		block("Head", "cac2ae", { 0.16, 1.15, 0.18 }, { -0.6, 0, -0.44 }),
+		block("Head", "cac2ae", { 0.16, 1.15, 0.18 }, { 0.6, 0, -0.44 }),
 		block("Head", "26282e", { 0.96, 0.24, 0.14 }, { 0, 0.34, -0.54 }),
 		block("Head", "5cc8ff", { 0.84, 0.16, 0.1 }, { 0, 0.34, -0.6 }),
 	}),
 	create("penguin", "1d2230", "1d2230", HOOD, {
 		-- Ventre blanc.
-		block("UpperTorso", "f6f6f2", { 0.72, 1.01, 0.3 }, { 0, -0.06, -0.4 }),
-		block("LowerTorso", "f6f6f2", { 0.72, 1.05, 0.3 }, { 0, 0, -0.42 }),
-		block("UpperLeg", "f6f6f2", { 0.7, 0.5, 0.3 }, { 0, 0.26, -0.4 }),
+		block("UpperTorso", "b8c5d3", { 0.72, 1.01, 0.3 }, { 0, -0.06, -0.4 }),
+		block("LowerTorso", "b8c5d3", { 0.72, 1.05, 0.3 }, { 0, 0, -0.42 }),
+		block("UpperLeg", "b8c5d3", { 0.7, 0.5, 0.3 }, { 0, 0.26, -0.4 }),
 		-- Écharpe à la couleur du joueur, avec un pan devant et un derrière.
 		block("UpperTorso", "player", { 1.07, 0.26, 1.22 }, { 0, 0.42, 0 }),
 		block("UpperTorso", "player", { 0.24, 0.7, 0.14 }, { 0.25, 0.1, -0.6 }),
@@ -151,10 +152,10 @@ Outfits.shop = {
 		block("Head", "1d2230", { 0.14, 1.06, 1.1 }, { 0.54, 0.02, 0.02 }),
 		block("Head", "1d2230", { 1.14, 1.06, 0.14 }, { 0, 0.02, 0.54 }),
 		block("Head", "ff9a1f", { 0.4, 0.16, 0.5 }, { 0, 0.42, -0.72 }),
-		block("Head", "f6f6f2", { 0.14, 0.14, 0.1 }, { -0.32, 0.5, -0.58 }),
-		block("Head", "f6f6f2", { 0.14, 0.14, 0.1 }, { 0.32, 0.5, -0.58 }),
+		block("Head", "b8c5d3", { 0.14, 0.14, 0.1 }, { -0.32, 0.5, -0.58 }),
+		block("Head", "b8c5d3", { 0.14, 0.14, 0.1 }, { 0.32, 0.5, -0.58 }),
 	}),
-	create("snowman", "f2f6fa", "f2f6fa", HAT, {
+	create("snowman", "b4c6da", "b4c6da", HOOD, {
 		-- Boutons de charbon.
 		block("UpperTorso", "26282e", { 0.12, 0.15, 0.1 }, { 0, 0.1, -0.53 }),
 		block("UpperTorso", "26282e", { 0.12, 0.15, 0.1 }, { 0, -0.24, -0.53 }),
@@ -166,7 +167,7 @@ Outfits.shop = {
 		-- Bras en bois, et bottes.
 		block("LowerArm", "6b4526", { 1.04, 0.3, 1.04 }, { 0, -0.35, 0 }),
 		block("Hand", "6b4526", { 1.04, 1.1, 1.04 }),
-		block("LowerLeg", "d6e2ee", { 1.06, 0.14, 1.08 }),
+		block("LowerLeg", "9ea7b0", { 1.06, 0.14, 1.08 }),
 		block("Foot", "26282e", { 1.1, 1.1, 1.16 }),
 		-- Chapeau haut de forme et nez en carotte.
 		block("Head", "26282e", { 1.5, 0.12, 1.5 }, { 0, 0.5, 0 }),
@@ -174,13 +175,13 @@ Outfits.shop = {
 		block("Head", "player", { 1.08, 0.2, 1.08 }, { 0, 0.65, 0 }),
 		block("Head", "ff8a1e", { 0.14, 0.14, 0.45 }, { 0, -0.04, -0.68 }),
 	}),
-	create("yeti", "dce8f2", "dce8f2", HOOD, {
+	create("yeti", "92acc6", "92acc6", HOOD, {
 		-- Ventre bleu et touffes de poils.
 		block("UpperTorso", "8fbbdc", { 0.66, 0.8, 0.3 }, { 0, -0.1, -0.4 }),
-		block("LowerTorso", "f6fafd", { 1.06, 1.3, 1.14 }),
-		block("UpperArm", "f6fafd", { 1.14, 0.45, 1.16 }, { 0, 0.3, 0 }),
-		block("LowerArm", "f6fafd", { 1.14, 0.5, 1.16 }, { 0, -0.2, 0 }),
-		block("LowerLeg", "f6fafd", { 1.14, 0.5, 1.18 }, { 0, -0.1, 0 }),
+		block("LowerTorso", "b4c6da", { 1.06, 1.3, 1.14 }),
+		block("UpperArm", "b4c6da", { 1.14, 0.45, 1.16 }, { 0, 0.3, 0 }),
+		block("LowerArm", "b4c6da", { 1.14, 0.5, 1.16 }, { 0, -0.2, 0 }),
+		block("LowerLeg", "b4c6da", { 1.14, 0.5, 1.18 }, { 0, -0.1, 0 }),
 		-- Écharpe et ceinture à la couleur du joueur.
 		block("UpperTorso", "player", { 1.08, 0.26, 1.22 }, { 0, 0.42, 0 }),
 		block("LowerTorso", "player", { 1.1, 0.6, 1.2 }, { 0, 0.35, 0 }),
@@ -189,35 +190,35 @@ Outfits.shop = {
 		block("Foot", "8fbbdc", { 1.16, 1.2, 1.3 }, { 0, 0, -0.08 }),
 		block("Foot", "2c3442", { 0.9, 0.5, 0.3 }, { 0, -0.2, -0.75 }),
 		-- Capuche de fourrure à cornes.
-		block("Head", "f6fafd", { 1.26, 0.34, 1.24 }, { 0, 0.5, 0.02 }),
-		block("Head", "f6fafd", { 0.2, 1.15, 1.1 }, { -0.57, 0, 0.1 }),
-		block("Head", "f6fafd", { 0.2, 1.15, 1.1 }, { 0.57, 0, 0.1 }),
-		block("Head", "f6fafd", { 1.2, 1.15, 0.2 }, { 0, 0, 0.57 }),
+		block("Head", "b4c6da", { 1.26, 0.34, 1.24 }, { 0, 0.5, 0.02 }),
+		block("Head", "b4c6da", { 0.2, 1.15, 1.1 }, { -0.57, 0, 0.1 }),
+		block("Head", "b4c6da", { 0.2, 1.15, 1.1 }, { 0.57, 0, 0.1 }),
+		block("Head", "b4c6da", { 1.2, 1.15, 0.2 }, { 0, 0, 0.57 }),
 		block("Head", "5c6f86", { 0.2, 0.4, 0.2 }, { -0.45, 0.85, 0 }),
 		block("Head", "5c6f86", { 0.2, 0.4, 0.2 }, { 0.45, 0.85, 0 }),
-		block("Head", "c9d6e2", { 0.14, 0.25, 0.14 }, { -0.5, 1.15, 0 }),
-		block("Head", "c9d6e2", { 0.14, 0.25, 0.14 }, { 0.5, 1.15, 0 }),
+		block("Head", "a1abb5", { 0.14, 0.25, 0.14 }, { -0.5, 1.15, 0 }),
+		block("Head", "a1abb5", { 0.14, 0.25, 0.14 }, { 0.5, 1.15, 0 }),
 	}),
 	create("iceKing", "2a4590", "1c2c5a", HAT, {
 		-- Veste à boutons dorés. Le plastron et la cape sont à la couleur du joueur.
 		block("UpperTorso", "player", { 0.44, 1.02, 1.05 }),
-		block("UpperTorso", "ffd21a", { 0.1, 0.12, 0.1 }, { 0, 0.14, -0.54 }),
-		block("UpperTorso", "ffd21a", { 0.1, 0.12, 0.1 }, { 0, -0.2, -0.54 }),
+		block("UpperTorso", "e7be16", { 0.1, 0.12, 0.1 }, { 0, 0.14, -0.54 }),
+		block("UpperTorso", "e7be16", { 0.1, 0.12, 0.1 }, { 0, -0.2, -0.54 }),
 		block("UpperTorso", "player", { 1.1, 1.9, 0.14 }, { 0, -0.5, 0.66 }),
-		block("UpperTorso", "f6fafd", { 1.3, 0.24, 1.5 }, { 0, 0.44, 0 }),
+		block("UpperTorso", "b4c6da", { 1.3, 0.24, 1.5 }, { 0, 0.44, 0 }),
 		block("LowerTorso", "2a4590", { 1.05, 1.1, 1.08 }),
-		block("LowerTorso", "ffd21a", { 1.07, 0.45, 1.12 }, { 0, 0.3, 0 }),
-		block("LowerArm", "ffd21a", { 1.08, 0.22, 1.1 }, { 0, -0.35, 0 }),
-		block("Hand", "f6fafd", { 1.06, 1.2, 1.06 }),
-		block("LowerLeg", "d9e6f5", { 1.08, 0.6, 1.1 }, { 0, -0.2, 0 }),
-		block("Foot", "d9e6f5", { 1.1, 1.1, 1.16 }),
+		block("LowerTorso", "e7be16", { 1.07, 0.45, 1.12 }, { 0, 0.3, 0 }),
+		block("LowerArm", "e7be16", { 1.08, 0.22, 1.1 }, { 0, -0.35, 0 }),
+		block("Hand", "b4c6da", { 1.06, 1.2, 1.06 }),
+		block("LowerLeg", "98b0cc", { 1.08, 0.6, 1.1 }, { 0, -0.2, 0 }),
+		block("Foot", "98b0cc", { 1.1, 1.1, 1.16 }),
 		-- Couronne de glace.
-		block("Head", "8fe0ff", { 1.14, 0.2, 1.14 }, { 0, 0.5, 0 }),
-		block("Head", "b9ecff", { 0.2, 0.5, 0.2 }, { 0, 0.8, -0.47 }),
-		block("Head", "8fe0ff", { 0.18, 0.36, 0.2 }, { -0.45, 0.74, -0.47 }),
-		block("Head", "8fe0ff", { 0.18, 0.36, 0.2 }, { 0.45, 0.74, -0.47 }),
-		block("Head", "8fe0ff", { 0.18, 0.36, 0.2 }, { -0.45, 0.74, 0.45 }),
-		block("Head", "8fe0ff", { 0.18, 0.36, 0.2 }, { 0.45, 0.74, 0.45 }),
+		block("Head", "82cce9", { 1.14, 0.2, 1.14 }, { 0, 0.5, 0 }),
+		block("Head", "9dc9d9", { 0.2, 0.5, 0.2 }, { 0, 0.8, -0.47 }),
+		block("Head", "82cce9", { 0.18, 0.36, 0.2 }, { -0.45, 0.74, -0.47 }),
+		block("Head", "82cce9", { 0.18, 0.36, 0.2 }, { 0.45, 0.74, -0.47 }),
+		block("Head", "82cce9", { 0.18, 0.36, 0.2 }, { -0.45, 0.74, 0.45 }),
+		block("Head", "82cce9", { 0.18, 0.36, 0.2 }, { 0.45, 0.74, 0.45 }),
 	}),
 }
 

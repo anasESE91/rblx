@@ -17,6 +17,8 @@ local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
 local TURN = 205
 local TILT = 8
 local FIELD_OF_VIEW = 40
+-- D'où vient la lumière, vue de la caméra : de derrière elle, un peu d'en haut et de la gauche.
+local LIGHT = Vector3.new(0.4, -0.6, -1)
 -- Debout, les bras le long du corps.
 local STANDING: FrozenPoses.Pose = { name = "debout", limbs = {} }
 
@@ -63,6 +65,8 @@ function BodyPreview.create(parent: Instance, size: UDim2): BodyPreview
 			* CFrame.Angles(0, math.rad(TURN), 0)
 			* CFrame.Angles(-math.rad(TILT), 0, 0)
 			* CFrame.new(0, 0, distance)
+		-- Le modèle garde l'orientation du joueur : la lumière tourne avec la caméra.
+		view.LightDirection = camera.CFrame:VectorToWorldSpace(LIGHT)
 	end
 	view:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeCamera)
 
