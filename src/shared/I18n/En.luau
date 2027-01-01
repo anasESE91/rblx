@@ -39,6 +39,10 @@ return {
 	goalWood = "The fire is dying: bring wood",
 	goalRelight = "The fire is out! Bring wood",
 	goalRepair = "Power is out: repair the generator",
+	-- Surprises de la nuit, à la place de l'objectif.
+	surpriseGust = "Whiteout! You can't see a thing",
+	surpriseLampsOut = "Every lamp goes out!",
+	surpriseFireDip = "The fire suddenly dies down!",
 	goalDay = "Who is no longer human? Talk it over",
 
 	takenTitle = "The storm took you",

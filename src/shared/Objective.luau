@@ -4,6 +4,17 @@
 
 local Objective = {}
 
+local surprises: { [string]: string } = {
+	gust = "surpriseGust",
+	lampsOut = "surpriseLampsOut",
+	fireDip = "surpriseFireDip",
+}
+
+-- Clé du texte qui annonce une surprise de la nuit.
+function Objective.announce(surprise: string): string?
+	return surprises[surprise]
+end
+
 -- Renvoie la clé du texte à afficher, ou nil s'il n'y a rien à faire.
 function Objective.pick(
 	phase: string,

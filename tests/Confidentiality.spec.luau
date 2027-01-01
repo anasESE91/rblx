@@ -8,6 +8,8 @@ local ATTRIBUTES = {
 	FireLevel = true,
 	GeneratorBroken = true,
 	Weather = true,
+	-- Surprise de la nuit, écrite seulement quand elle commence.
+	Surprise = true,
 	-- Sur les copies de corps gelés, envoyées aux joueurs proches seulement.
 	PieceCount = true,
 	SentAt = true,

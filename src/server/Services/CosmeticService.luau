@@ -11,6 +11,7 @@ local LampModel = require(ServerScriptService.Server.Services.LampModel)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local RareLamps = require(ServerScriptService.Server.Domain.RareLamps)
+local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 
 local LAMP_NAME = "BeltLamp"
 
@@ -81,7 +82,15 @@ local function update(player: Player)
 	lamp.Color = getColor(equipped)
 	light.Color = lamp.Color
 	LampModel.dress(lamp, equipped)
-	LampModel.setLit(lamp, isNight)
+	local areOut = SurpriseService.areLampsOut()
+	lamp.Material = if areOut then Enum.Material.SmoothPlastic else Enum.Material.Neon
+	LampModel.setLit(lamp, isNight and not areOut)
+end
+
+local function updateAll()
+	for _, player in Players:GetPlayers() do
+		update(player)
+	end
 end
 
 -- À appeler quand la taille du corps a changé : la lampe revient contre la hanche.
@@ -108,10 +117,9 @@ function CosmeticService.start()
 	ProgressionService.onProfile(update)
 	MatchService.onPhase(function(state)
 		isNight = state.phase == "night"
-		for _, player in Players:GetPlayers() do
-			update(player)
-		end
+		updateAll()
 	end)
+	SurpriseService.onChange(updateAll)
 end
 
 return CosmeticService

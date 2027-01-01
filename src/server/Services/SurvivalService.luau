@@ -12,6 +12,7 @@ local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
+local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 local WoodService = require(ServerScriptService.Server.Services.WoodService)
 
 local LOG_THICKNESS = 1.1
@@ -58,19 +59,25 @@ local function setFire(level: number)
 	glow.Brightness = 0.6 + 1.4 * share
 end
 
+-- Lampes du chalet, éteintes par une panne ou par une surprise.
+local function updateLamps()
+	local areLit = not isBroken and not SurpriseService.areLampsOut()
+	for _, lamp in lamps do
+		lamp.Material = if areLit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		for _, light in lamp:GetChildren() do
+			if light:IsA("PointLight") then
+				light.Enabled = areLit
+			end
+		end
+	end
+end
+
 -- La panne se voit de partout : lampes du chalet éteintes et fumée au générateur.
 local function setBroken(broken: boolean)
 	isBroken = broken
 	workspace:SetAttribute("GeneratorBroken", broken)
 	smoke.Enabled = broken
-	for _, lamp in lamps do
-		lamp.Material = if broken then Enum.Material.SmoothPlastic else Enum.Material.Neon
-		for _, light in lamp:GetChildren() do
-			if light:IsA("PointLight") then
-				light.Enabled = not broken
-			end
-		end
-	end
+	updateLamps()
 end
 
 local function updateGenerator()
@@ -194,6 +201,11 @@ function SurvivalService.isFireBurning(): boolean
 	return fireLevel > 0
 end
 
+-- Vrai si une surprise peut encore faire faiblir le feu.
+function SurvivalService.canFireDip(): boolean
+	return fireLevel > Config.surprise.fireFloor
+end
+
 function SurvivalService.start()
 	WoodService.start(takeWood)
 	connectFire()
@@ -211,6 +223,13 @@ function SurvivalService.start()
 			for _, player in Players:GetPlayers() do
 				dropLogs(player)
 			end
+		end
+	end)
+
+	SurpriseService.onChange(function(kind)
+		updateLamps()
+		if kind == "fireDip" then
+			setFire(Fire.dip(fireLevel, Config.surprise.fireLoss, Config.surprise.fireFloor))
 		end
 	end)
 

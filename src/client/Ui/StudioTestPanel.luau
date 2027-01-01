@@ -124,6 +124,9 @@ function StudioTestPanel.start()
 		NetController.request("StudioGiveShop")
 	end)
 	addButton("Silhouette", SilhouetteController.showSoon)
+	addButton("Surprise", function()
+		NetController.request("StudioSurprise")
+	end)
 
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame

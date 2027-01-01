@@ -52,6 +52,9 @@ local outfitPerks: { [string]: OutfitPerk } = {
 	iceKing = { lightFactor = 2 },
 }
 
+-- Durée de chaque surprise de la nuit, en secondes. Le feu, lui, faiblit d'un coup.
+local surpriseSeconds: { [string]: number } = { gust = 15, lampsOut = 15, fireDip = 5 }
+
 -- Petites particules autour d'une tenue.
 export type Particles = {
 	color: string,
@@ -176,6 +179,24 @@ local Config = {
 		repairSecondsWithPerk = 2,
 		-- Le serveur mesure le temps passé au générateur, avec cette marge pour le réseau.
 		repairMargin = 1,
+	},
+	-- Surprise : une par nuit, entre ces deux moments en secondes. Elle finit avant le jour et laisse
+	-- le temps de rapporter du bois.
+	surprise = {
+		earliest = 20,
+		latest = 95,
+		seconds = surpriseSeconds,
+		-- Durée du message qui l'annonce, et passage d'une ambiance à l'autre.
+		noticeSeconds = 5,
+		transitionSeconds = 1.5,
+		-- Rafale : on voit juste un peu plus loin que soi, caméra reculée au maximum.
+		gustViewDistance = 20,
+		-- Lampes éteintes : part de la lumière du ciel qui reste.
+		darkShare = 0.6,
+		-- Ce que le feu perd d'un coup, et le niveau sous lequel cette perte ne descend pas.
+		fireLoss = 30,
+		fireFloor = 15,
+		checkSeconds = 0.25,
 	},
 	-- Tâches : distance en studs acceptée par le serveur et temps d'appui.
 	tasks = {
@@ -307,7 +328,8 @@ local Config = {
 	},
 	-- Sons à choisir dans la boutique de créations Roblox. Un son dont `id` vaut 0 reste muet.
 	sounds = {
-		storm = { id = 0, volume = 0.6, insideShare = 0.35, dayShare = 0.2 },
+		-- Pendant une rafale, la tempête est plus forte de `gustFactor`.
+		storm = { id = 0, volume = 0.6, insideShare = 0.35, dayShare = 0.2, gustFactor = 1.5 },
 		fire = { id = 0, volume = 0.5 },
 		breakdown = { id = 0, volume = 0.6 },
 		discovery = { id = 0, volume = 0.7 },
