@@ -63,6 +63,19 @@ local Config = {
 		breakdownFactor = 1.5,
 		updateSeconds = 1,
 	},
+	-- Une couleur de chemise par joueur. Elles restent faciles à distinguer à travers la glace.
+	outfit = {
+		shirts = {
+			"c8201c",
+			"2050b0",
+			"ffd21a",
+			"3aa040",
+			"f2efe6",
+			"8a3fc8",
+			"26282e",
+			"ff80c0",
+		},
+	},
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
 	-- à un autre, à plus de `appearBeyond` studs des joueurs : personne ne le voit surgir.
 	wood = {

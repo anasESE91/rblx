@@ -46,6 +46,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
+- **La tenue** : chacun garde la tête de son avatar et porte une tenue de bûcheron, avec une couleur de chemise que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
 - **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
@@ -71,7 +72,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 | 1 | **Boucle de partie** : salon, 3 nuits, fin, relance | Une partie complète à 4 joueurs se joue sans intervention, même si un joueur quitte |
 | 2 | **Survie** : feu, bois, générateur | Le feu baisse avec le temps et les tâches obligent à se séparer |
 | 3 | **Remplacement** : passage d'humain à clone | Seul le joueur concerné est informé, et aucun autre client ne reçoit cette information |
-| 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'avatar exact du joueur remplacé, et le vote fonctionne sans chat |
+| 4 | **Enquête** : corps gelés et vote d'exil | Le corps a l'apparence exacte du joueur remplacé, et le vote fonctionne sans chat |
 | 5 | **Progression** : expérience, niveau, quelques apparences à débloquer ou à acheter | La progression et les achats sont retrouvés après déconnexion |
 
 **Contraintes pour toutes les fonctionnalités** :

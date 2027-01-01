@@ -73,6 +73,7 @@ tests/               Tests des règles de Domain/
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
+| `OutfitService` | 4. Enquête | Tenue de bûcheron, avec une couleur de chemise par joueur |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
@@ -223,6 +224,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
+| Tenue `Outfit` | Couleur de chemise donnée à l'arrivée, première couleur libre | Non. Elle reste la même toute la partie, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 
