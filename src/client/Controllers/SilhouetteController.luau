@@ -96,23 +96,20 @@ function SilhouetteController.start()
 	mapOnly.FilterDescendantsInstances = { map }
 
 	local shown: Shown? = nil
-	-- Gardée d'une fois sur l'autre, et refaite quand le joueur change de personnage.
-	local figure: SilhouetteFigure.Figure? = nil
-	local figureOwner: Model? = nil
+	-- Gardées d'une fois sur l'autre, et refaites quand le joueur change de personnage.
+	local figures: { [SilhouetteFigure.Kind]: SilhouetteFigure.Figure } = {}
 	player.CharacterRemoving:Connect(function()
-		if figure then
+		for _, figure in figures do
 			figure.destroy()
 		end
-		shown, figure, figureOwner = nil, nil, nil
+		table.clear(figures)
+		shown = nil
 	end)
 
-	local function getFigure(character: Model): SilhouetteFigure.Figure
-		if figure and figureOwner == character then
-			return figure
-		end
-		local new = SilhouetteFigure.create(character)
-		figure, figureOwner = new, character
-		return new
+	local function getFigure(character: Model, kind: SilhouetteFigure.Kind): SilhouetteFigure.Figure
+		local figure = figures[kind] or SilhouetteFigure.create(character, kind)
+		figures[kind] = figure
+		return figure
 	end
 
 	local function tryShow()
@@ -121,12 +118,12 @@ function SilhouetteController.start()
 		for _ = 1, if camera and character and here then settings.tries else 0 do
 			local feet = pickPlace(camera :: Camera, here :: Vector3, mapOnly)
 			if feet then
-				local isRed = NearbyController.hasProwler()
+				local isLikeProwler = NearbyController.hasProwler()
 					and math.random() < settings.prowlerShare
-				local look = if isRed then Config.prowlers.look else settings.look
-				local body = getFigure(character :: Model)
+				local kind: SilhouetteFigure.Kind = if isLikeProwler then "prowler" else "dark"
+				local body = getFigure(character :: Model, kind)
 				local startDistance = getFlatDistance(here :: Vector3, feet)
-				body.show(feet, here :: Vector3, look)
+				body.show(feet, here :: Vector3)
 				shown = {
 					figure = body,
 					state = Silhouette.begin(math.random(), settings),

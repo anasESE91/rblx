@@ -43,7 +43,7 @@ local function getColor(player: Person): Color3
 	return Color3.fromHex(Config.outfit.colors[colors[player]])
 end
 
--- Un rôdeur n'a pas de tenue : ils se ressemblent tous.
+-- Un rôdeur perd sa tenue : ils se ressemblent tous.
 local function isProwler(player: Player): boolean
 	local participant = MatchService.roster.get(player.UserId)
 	return participant ~= nil and participant.role == "prowler"
@@ -53,7 +53,8 @@ end
 -- luire.
 local function updateLight(player: Player)
 	local factor = OutfitPerks.get(player).lightFactor
-	if player.Character and factor then
+	-- L'arc d'un rôdeur garde sa lumière, la même pour tous.
+	if player.Character and factor and not isProwler(player) then
 		local magic = Config.outfit.magic
 		OutfitModel.setLight(
 			player.Character,

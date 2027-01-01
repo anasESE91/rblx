@@ -9,6 +9,7 @@ local InvestigationService = require(ServerScriptService.Server.Services.Investi
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
+local ProwlerService = require(ServerScriptService.Server.Services.ProwlerService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local SurpriseService = require(ServerScriptService.Server.Services.SurpriseService)
 local WeatherService = require(ServerScriptService.Server.Services.WeatherService)
@@ -49,6 +50,14 @@ function StudioTestService.start()
 	end)
 	NetService.onRequest("StudioGiveShop", ShopService.giveAll)
 	NetService.onRequest("StudioSurprise", SurpriseService.showNext)
+	NetService.onRequest("StudioExileMe", function(player)
+		local participant = MatchService.roster.get(player.UserId)
+		if participant and participant.role ~= "prowler" then
+			ProwlerService.exile(player, MatchService.getState().night)
+		else
+			print("[Test] Devenir rôdeur : il faut être dans une partie")
+		end
+	end)
 	task.spawn(reportDoors)
 end
 

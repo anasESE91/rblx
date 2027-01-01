@@ -12,6 +12,7 @@ export type RequestName =
 	| "StudioNextPhase"
 	| "StudioGiveShop"
 	| "StudioSurprise"
+	| "StudioExileMe"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult" | "Ranking"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged"
@@ -102,6 +103,7 @@ local studioRequests: { [string]: { string } } = {
 	StudioNextPhase = {},
 	StudioGiveShop = {},
 	StudioSurprise = {},
+	StudioExileMe = {},
 }
 
 return {
