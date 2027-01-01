@@ -77,6 +77,12 @@ return {
 		assert(spawnPoint.Size.X * spawnPoint.Size.Z >= 200, "point d'apparition trop petit")
 	end,
 
+	["la lumière ne traverse ni les murs ni le toit"] = function()
+		for _, item in map:GetDescendants() do
+			assert(not item:IsA("Light") or item.Shadows, `{item:GetFullName()} n'a pas d'ombres`)
+		end
+	end,
+
 	["toutes les pièces sont fixées"] = function()
 		for _, item in map:GetDescendants() do
 			assert(not item:IsA("BasePart") or item.Anchored, `{item.Name} tomberait`)

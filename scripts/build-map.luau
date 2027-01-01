@@ -35,6 +35,8 @@ local TREE_SPACING = 10
 
 local COLORS = {
 	snow = Color3.fromRGB(235, 240, 250),
+	-- Plus sombre que le sol : en pente, le toit reçoit le soleil de face.
+	roof = Color3.fromRGB(196, 205, 222),
 	path = Color3.fromRGB(196, 204, 220),
 	wood = Color3.fromRGB(110, 75, 45),
 	darkWood = Color3.fromRGB(78, 52, 33),
@@ -89,6 +91,15 @@ local function invisible(item)
 	item.CanQuery = false
 	item.CastShadow = false
 	return item
+end
+
+-- Lumière chaude. Sans ombres, elle traverserait les murs et le toit.
+local function addLight(parent)
+	local light = Instance.new("PointLight")
+	light.Color = COLORS.window
+	light.Shadows = true
+	light.Parent = parent
+	return light
 end
 
 local map = Instance.new("Folder")
@@ -225,7 +236,7 @@ local function buildChalet()
 			"Roof",
 			Vector3.new(INSIDE.X + 8, 1, slope),
 			CFrame.new(0, y, z) * CFrame.Angles(direction * angle, 0, 0),
-			COLORS.snow,
+			COLORS.roof,
 			Enum.Material.Snow
 		)
 	end
@@ -262,10 +273,7 @@ local function buildChalet()
 	)
 	addPrompt(firePoint, "FeedFire", Config.tasks.holdSeconds)
 	Instance.new("Fire").Parent = firePoint
-	local glow = Instance.new("PointLight")
-	glow.Name = "Glow"
-	glow.Color = COLORS.window
-	glow.Parent = firePoint
+	addLight(firePoint).Name = "Glow"
 
 	-- Deux lampes suspendues éclairent toute la pièce.
 	for _, x in { -11, 11 } do
@@ -280,11 +288,9 @@ local function buildChalet()
 			)
 		)
 		lamp.CastShadow = false
-		local light = Instance.new("PointLight")
-		light.Color = COLORS.window
+		local light = addLight(lamp)
 		light.Range = 34
 		light.Brightness = 1.2
-		light.Parent = lamp
 	end
 
 	local spawnPoint = part(
