@@ -1,6 +1,7 @@
 --!strict
--- Tenue de chaque joueur. Chacun a sa couleur de chemise, pour reconnaître qui est gelé.
--- Elle est mise à l'arrivée et à chaque réapparition, jamais au moment d'un remplacement.
+-- Tenue de chaque joueur, avec une couleur à lui pour reconnaître qui est gelé.
+-- Elle est mise à l'arrivée et à chaque réapparition, et ne change qu'avant la partie : un clone
+-- qui changerait de tenue ne ressemblerait plus à son corps gelé.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,23 +12,26 @@ local CosmeticService = require(ServerScriptService.Server.Services.CosmeticServ
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 
 local OutfitService = {}
 
 -- Gardée tant que le joueur est là, puis rendue aux suivants.
-local shirts: { [Player]: number } = {}
+local colors: { [Player]: number } = {}
+-- Tenue de la partie en cours. Le choix du joueur peut déjà être différent pour la suivante.
+local worn: { [Player]: Outfits.Outfit } = {}
 
-local function getShirt(player: Player): Color3
-	if not shirts[player] then
-		local worn: { [number]: boolean } = {}
-		for _, index in shirts do
-			worn[index] = true
+local function getColor(player: Player): Color3
+	if not colors[player] then
+		local taken: { [number]: boolean } = {}
+		for _, index in colors do
+			taken[index] = true
 		end
-		shirts[player] = Outfits.pickShirt(#Config.outfit.shirts, function(index)
-			return worn[index] == true
+		colors[player] = Outfits.pickColor(#Config.outfit.colors, function(index)
+			return taken[index] == true
 		end) or 1
 	end
-	return Color3.fromHex(Config.outfit.shirts[shirts[player]])
+	return Color3.fromHex(Config.outfit.colors[colors[player]])
 end
 
 -- Un rôdeur n'a pas de tenue : ils se ressemblent tous.
@@ -37,6 +41,10 @@ local function isProwler(player: Player): boolean
 end
 
 local function dress(player: Player, character: Model)
+	OutfitModel.dress(character, worn[player] or Outfits.lumberjack, getColor(player))
+end
+
+local function onCharacter(player: Player, character: Model)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or isProwler(player) then
 		return
@@ -52,18 +60,36 @@ local function dress(player: Player, character: Model)
 		player:LoadCharacterAsync()
 		return
 	end
-	OutfitModel.dress(character, Outfits.lumberjack, getShirt(player))
+	dress(player, character)
 	CosmeticService.replaceLamp(player)
 end
 
+local function applyChoice(player: Player)
+	local phase = MatchService.getPhase()
+	if phase ~= "lobby" and phase ~= "intro" then
+		return
+	end
+	local outfit = Outfits.find(ProgressionService.getChoice(player, "outfit"))
+	if outfit == worn[player] then
+		return
+	end
+	worn[player] = outfit
+	local character = player.Character
+	-- Sinon, le personnage arrive à peine et sera habillé dans un instant.
+	if character and OutfitModel.find(character) then
+		dress(player, character)
+	end
+end
+
 local function onPlayerAdded(player: Player)
-	getShirt(player)
+	getColor(player)
+	applyChoice(player)
 	-- Roblox a fini de mettre les vêtements de l'avatar : on peut les remplacer.
 	player.CharacterAppearanceLoaded:Connect(function(character)
-		dress(player, character)
+		onCharacter(player, character)
 	end)
 	if player.Character and player:HasAppearanceLoaded() then
-		dress(player, player.Character)
+		onCharacter(player, player.Character)
 	end
 end
 
@@ -73,7 +99,16 @@ function OutfitService.start()
 		task.spawn(onPlayerAdded, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		shirts[player] = nil
+		colors[player] = nil
+		worn[player] = nil
+	end)
+	ProgressionService.onProfile(applyChoice)
+	MatchService.onPhase(function(state)
+		if state.phase == "lobby" then
+			for _, player in Players:GetPlayers() do
+				applyChoice(player)
+			end
+		end
 	end)
 end
 

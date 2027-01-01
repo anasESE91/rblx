@@ -15,11 +15,11 @@ local function play(profile, matchId)
 end
 
 return {
-	["la pose et la glace choisies sont relues, un champ abîmé est ignoré"] = function()
-		local profile = Progression.read({ pose = "statue", ice = "gold" })
-		assert(profile.pose == "statue" and profile.ice == "gold")
-		local damaged = Progression.read({ pose = 12, ice = {} })
-		assert(damaged.pose == nil and damaged.ice == nil)
+	["la pose, la glace et la tenue choisies sont relues, un champ abîmé est ignoré"] = function()
+		local profile = Progression.read({ pose = "statue", ice = "gold", outfit = "yeti" })
+		assert(profile.pose == "statue" and profile.ice == "gold" and profile.outfit == "yeti")
+		local damaged = Progression.read({ pose = 12, ice = {}, outfit = true })
+		assert(damaged.pose == nil and damaged.ice == nil and damaged.outfit == nil)
 	end,
 
 	["humains et clones gagnent autant en cas de victoire"] = function()

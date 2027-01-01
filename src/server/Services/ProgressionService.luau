@@ -64,7 +64,10 @@ local function needsSaving(session: Session): boolean
 end
 
 -- Objet de la boutique choisi pour cette sorte, ou nil pour le choix gratuit.
-function ProgressionService.getChoice(player: Player, kind: "equipped" | "pose" | "ice"): string?
+function ProgressionService.getChoice(
+	player: Player,
+	kind: "equipped" | "pose" | "ice" | "outfit"
+): string?
 	local profile = getCurrent(player.UserId)
 	local owned = ShopService.getOwned(player)
 	local choice = if profile then (profile :: any)[kind] else nil
@@ -99,6 +102,7 @@ local function show(userId: number, gainedXp: number?)
 			equipped = ProgressionService.getEquipped(player),
 			pose = ProgressionService.getChoice(player, "pose"),
 			ice = ProgressionService.getChoice(player, "ice"),
+			outfit = ProgressionService.getChoice(player, "outfit"),
 			passes = passes,
 		})
 		for _, listener in listeners do

@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.3, du 31 décembre 2026 : ajout de la boutique
+- **Version** : 1.4, du 1er janvier 2027 : ajout des tenues dans la boutique
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -46,7 +46,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
-- **La tenue** : chacun garde la tête de son avatar et porte une tenue de bûcheron, avec une couleur de chemise que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
+- **La tenue** : chacun garde la tête de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
 - **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
@@ -91,10 +91,16 @@ Elle change seulement l'apparence. Un joueur qui paie n'a aucun avantage dans la
 | Poses gelées | Statue, danse, chute : la pose que prend ton corps gelé | 99 Robux |
 | Glaces spéciales | Dorée, arc-en-ciel, pastèque | 79 Robux |
 | Lampes rares | Flammes, étoiles, citrouille | 49 Robux |
-| Pack Hiver | Les trois ensemble | 179 Robux |
+| Pack Hiver | Les poses, les glaces et les lampes ensemble | 179 Robux |
+| Tenues Trappeur et Explorateur polaire | Chacune s'achète à part | 99 Robux |
+| Tenues Pingouin et Bonhomme de neige | Chacune s'achète à part | 149 Robux |
+| Tenue Yéti | | 199 Robux |
+| Tenue Roi des glaces | | 249 Robux |
 | Serveur privé entre amis | Réglage de Roblox | 100 Robux par mois |
 
-Avant d'acheter, le joueur voit la pose ou la glace sur son propre avatar gelé. Cet aperçu n'est visible que par lui.
+Avant d'acheter, le joueur voit la tenue, la pose ou la glace sur son propre avatar. Cet aperçu n'est visible que par lui.
+
+Chaque tenue garde des éléments à la couleur du joueur, comme l'écharpe ou la ceinture : deux joueurs qui portent la même restent faciles à distinguer. Une tenue se change seulement avant la partie, pour qu'un clone ressemble toujours à son corps gelé.
 
 Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs/production/monetization/passes) : on paie une fois et on garde.
 

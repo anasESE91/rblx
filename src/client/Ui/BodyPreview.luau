@@ -1,22 +1,28 @@
 --!strict
--- Aperçu du corps gelé, avec l'avatar du joueur. Tout reste sur son appareil : ni le serveur ni
+-- Aperçu du corps gelé ou d'une tenue, avec l'avatar du joueur. Tout reste sur son appareil : ni le serveur ni
 -- les autres joueurs ne le voient.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Framing = require(ReplicatedStorage.Shared.Framing)
 local FrozenBodyModel = require(ReplicatedStorage.Shared.FrozenBody.FrozenBodyModel)
 local FrozenIces = require(ReplicatedStorage.Shared.FrozenBody.FrozenIces)
 local FrozenPoses = require(ReplicatedStorage.Shared.FrozenBody.FrozenPoses)
+local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
+local Outfits = require(ReplicatedStorage.Shared.Outfit.Outfits)
 
 -- De face, un peu de côté et d'au-dessus.
 local TURN = 205
 local TILT = 8
 local FIELD_OF_VIEW = 40
+-- Debout, les bras le long du corps.
+local STANDING: FrozenPoses.Pose = { name = "debout", limbs = {} }
 
 export type BodyPreview = {
-	show: (poseId: string?, iceId: string?) -> (),
+	showFrozen: (poseId: string?, iceId: string?) -> (),
+	showOutfit: (outfitId: string) -> (),
 	clear: () -> (),
 }
 
@@ -41,19 +47,19 @@ function BodyPreview.create(parent: Instance, size: UDim2): BodyPreview
 	local world = Instance.new("WorldModel")
 	world.Parent = view
 
-	local shown: Model? = nil
+	local shown: { model: Model, center: CFrame, size: Vector3 }? = nil
 
 	local function placeCamera()
 		local screen = view.AbsoluteSize
 		if not shown or screen.Y <= 0 then
 			return
 		end
-		local center, ice = FrozenBodyModel.getIce(shown)
+		local box = shown.size
 		local distance = Framing.getDistance(
-			{ width = ice.X, height = ice.Y, depth = ice.Z },
+			{ width = box.X, height = box.Y, depth = box.Z },
 			{ turn = TURN, tilt = TILT, fieldOfView = FIELD_OF_VIEW, aspect = screen.X / screen.Y }
 		)
-		camera.CFrame = center
+		camera.CFrame = shown.center
 			* CFrame.Angles(0, math.rad(TURN), 0)
 			* CFrame.Angles(-math.rad(TILT), 0, 0)
 			* CFrame.new(0, 0, distance)
@@ -62,19 +68,32 @@ function BodyPreview.create(parent: Instance, size: UDim2): BodyPreview
 
 	local function clear()
 		if shown then
-			shown:Destroy()
+			shown.model:Destroy()
 			shown = nil
 		end
 	end
 
-	-- Le corps ne bouge pas : rien n'est recalculé tant que l'aperçu reste le même.
-	local function show(poseId: string?, iceId: string?)
-		clear()
+	local function getCharacter(): Model?
 		local character = Players.LocalPlayer.Character
+		if character then
+			FrozenBodyModel.allowCopy(character)
+		end
+		return character
+	end
+
+	-- Le modèle ne bouge pas : rien n'est recalculé tant que l'aperçu reste le même.
+	local function show(model: Model, center: CFrame, box: Vector3)
+		model.Parent = world
+		shown = { model = model, center = center, size = box }
+		placeCamera()
+	end
+
+	local function showFrozen(poseId: string?, iceId: string?)
+		clear()
+		local character = getCharacter()
 		if not character then
 			return
 		end
-		FrozenBodyModel.allowCopy(character)
 		local pose = FrozenPoses.pick(poseId, math.random())
 		local body = FrozenBodyModel.create(character, pose, FrozenIces.find(iceId))
 		-- Roblox n'affiche pas le givre dans un aperçu.
@@ -82,12 +101,22 @@ function BodyPreview.create(parent: Instance, size: UDim2): BodyPreview
 		if frost then
 			frost:Destroy()
 		end
-		body.Parent = world
-		shown = body
-		placeCamera()
+		show(body, FrozenBodyModel.getIce(body))
 	end
 
-	return { show = show, clear = clear }
+	local function showOutfit(outfitId: string)
+		clear()
+		local character = getCharacter()
+		if not character then
+			return
+		end
+		local color = OutfitModel.getColor(character) or Color3.fromHex(Config.outfit.colors[1])
+		local model = FrozenBodyModel.copy(character, STANDING)
+		OutfitModel.dress(model, Outfits.find(outfitId), color)
+		show(model, FrozenBodyModel.getBounds(model))
+	end
+
+	return { showFrozen = showFrozen, showOutfit = showOutfit, clear = clear }
 end
 
 return BodyPreview

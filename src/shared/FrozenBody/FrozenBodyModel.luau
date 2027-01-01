@@ -6,6 +6,7 @@ local BodyPoser = require(script.Parent.BodyPoser)
 local Config = require(script.Parent.Parent.Config)
 local FrozenIces = require(script.Parent.FrozenIces)
 local FrozenPoses = require(script.Parent.FrozenPoses)
+local OutfitModel = require(script.Parent.Parent.Outfit.OutfitModel)
 
 -- Glace gratuite.
 local PLAIN_ICE: FrozenIces.Ice = {
@@ -57,22 +58,34 @@ local function getReach(place: CFrame, size: Vector3): Vector3
 	) / 2
 end
 
--- Un bloc par couche. Taille calculée sur les membres seulement, pour que des ailes ne donnent
--- pas un bloc géant.
-local function addIce(body: Model, layers: { FrozenIces.Layer })
+-- Centre et taille de la boîte autour des membres et de la tenue. Les accessoires ne comptent pas,
+-- pour que des cheveux géants ne donnent pas un bloc géant.
+function FrozenBodyModel.getBounds(body: Model): (CFrame, Vector3)
 	local origin = body:GetPivot()
 	local low, high = Vector3.zero, Vector3.zero
-	for _, limb in body:GetChildren() do
-		if limb:IsA("BasePart") then
-			local place = origin:ToObjectSpace(limb.CFrame)
-			local reach = getReach(place, limb.Size)
-			low = low:Min(place.Position - reach)
-			high = high:Max(place.Position + reach)
+	local function include(container: Instance)
+		for _, part in container:GetChildren() do
+			if part:IsA("BasePart") then
+				local place = origin:ToObjectSpace(part.CFrame)
+				local reach = getReach(place, part.Size)
+				low = low:Min(place.Position - reach)
+				high = high:Max(place.Position + reach)
+			end
 		end
 	end
+	include(body)
+	local outfit = OutfitModel.find(body)
+	if outfit then
+		include(outfit)
+	end
+	return origin * CFrame.new((low + high) / 2), high - low
+end
 
-	local size = high - low + Vector3.one * Config.body.iceMargin
-	local bottom = origin * CFrame.new((low + high) / 2) * CFrame.new(0, -size.Y / 2, 0)
+-- Un bloc par couche.
+local function addIce(body: Model, layers: { FrozenIces.Layer })
+	local center, bounds = FrozenBodyModel.getBounds(body)
+	local size = bounds + Vector3.one * Config.body.iceMargin
+	local bottom = center * CFrame.new(0, -size.Y / 2, 0)
 	for _, layer in layers do
 		local height = size.Y * layer.height
 		local ice = Instance.new("Part")
@@ -127,13 +140,8 @@ end
 
 -- Copie le personnage au lieu de recharger l'avatar depuis Roblox : c'est l'apparence exacte
 -- du moment, sans requête web, avec une pose en plus. Le modèle rendu n'est rangé nulle part.
--- `allowCopy` doit avoir été appelé avant. Sans `ice`, la glace est normale.
-function FrozenBodyModel.create(
-	character: Model,
-	pose: FrozenPoses.Pose,
-	ice: FrozenIces.Ice?
-): Model
-	local look = ice or PLAIN_ICE
+-- `allowCopy` doit avoir été appelé avant.
+function FrozenBodyModel.copy(character: Model, pose: FrozenPoses.Pose): Model
 	local body = character:Clone() :: Model
 
 	body.Name = "FrozenBody"
@@ -154,6 +162,17 @@ function FrozenBodyModel.create(
 	end
 
 	BodyPoser.apply(body, pose)
+	return body
+end
+
+-- Une copie dans la glace. Sans `ice`, la glace est normale.
+function FrozenBodyModel.create(
+	character: Model,
+	pose: FrozenPoses.Pose,
+	ice: FrozenIces.Ice?
+): Model
+	local look = ice or PLAIN_ICE
+	local body = FrozenBodyModel.copy(character, pose)
 	addIce(body, look.layers)
 	createFrost(look.frost).Parent = body
 	return body

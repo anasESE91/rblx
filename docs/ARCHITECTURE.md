@@ -48,6 +48,7 @@ scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
     FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
+    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience
@@ -74,7 +75,7 @@ tests/               Tests des règles de Domain/
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
-| `OutfitService` | 4. Enquête | Tenue de bûcheron, avec une couleur de chemise par joueur |
+| `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur |
 | `CosmeticService` | 5. Progression | Lampe portée par chaque joueur, avec la couleur ou le décor choisi |
 | `ShopService` | 5. Progression | Passes et packs achetés, vérifiés auprès de Roblox |
 | `ProfileStore` | 5. Progression | DataStore, ou mémoire dans Studio |
@@ -148,6 +149,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 | `gamesPlayed`, `winsHuman`, `winsClone` | nombres | Statistiques |
 | `equipped` | texte | Lampe choisie |
 | `pose`, `ice` | textes | Pose et glace choisies pour le corps gelé |
+| `outfit` | texte | Tenue choisie |
 | `recentMatches` | 5 identifiants max | Évite de compter deux fois la même partie |
 
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
@@ -180,7 +182,7 @@ Le bois et le générateur utilisent les `ProximityPrompt` de Roblox, compatible
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
-| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose et glace choisies, passes achetés, premier essai ou non |
+| `ProfileChanged` | Joueur concerné seulement | Expérience, niveau, points gagnés, lampe, pose, glace et tenue choisies, passes achetés, premier essai ou non |
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken`, que Roblox copie chez tous les joueurs.
 
@@ -225,7 +227,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûche portée `CarriedLog` | Joueur qui rapporte du bois | Non. Humains et clones peuvent en porter |
 | Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
-| Tenue `Outfit` | Couleur de chemise donnée à l'arrivée, première couleur libre | Non. Elle reste la même toute la partie, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
+| Tenue `Outfit`, attributs `PlayerColor` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
 | Personnage du joueur | Position, apparence, animations | Non. Rien n'y change au moment d'un remplacement |
 

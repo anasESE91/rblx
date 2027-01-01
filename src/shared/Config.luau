@@ -7,14 +7,21 @@ local passes: { [string]: { passId: number, kind: string, items: { string } } } 
 	poses = { passId = 0, kind = "pose", items = { "statue", "dance", "fall" } },
 	ices = { passId = 0, kind = "ice", items = { "gold", "rainbow", "watermelon" } },
 	lamps = { passId = 0, kind = "equipped", items = { "flame", "stars", "pumpkin" } },
+	-- Chaque tenue s'achète à part.
+	trapper = { passId = 0, kind = "outfit", items = { "trapper" } },
+	explorer = { passId = 0, kind = "outfit", items = { "explorer" } },
+	penguin = { passId = 0, kind = "outfit", items = { "penguin" } },
+	snowman = { passId = 0, kind = "outfit", items = { "snowman" } },
+	yeti = { passId = 0, kind = "outfit", items = { "yeti" } },
+	iceKing = { passId = 0, kind = "outfit", items = { "iceKing" } },
 }
 -- Un pack est un pass de plus, qui donne tous ceux de sa liste.
 local packs: { [string]: { passId: number, passes: { string } } } = {
 	winter = { passId = 0, passes = { "poses", "ices", "lamps" } },
 }
--- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, et la glace normale. Pour les
--- lampes, ce sont celles de `cosmetics`.
-local free: { [string]: string } = { pose = "random", ice = "plain" }
+-- Choix gratuits, par sorte : une pose tirée au sort à chaque fois, la glace normale et la tenue de
+-- bûcheron. Pour les lampes, ce sont celles de `cosmetics`.
+local free: { [string]: string } = { pose = "random", ice = "plain", outfit = "lumberjack" }
 
 local Config = {
 	players = {
@@ -63,9 +70,9 @@ local Config = {
 		breakdownFactor = 1.5,
 		updateSeconds = 1,
 	},
-	-- Une couleur de chemise par joueur. Elles restent faciles à distinguer à travers la glace.
+	-- Une couleur par joueur, portée par sa tenue. Elles restent faciles à distinguer à travers la glace.
 	outfit = {
-		shirts = {
+		colors = {
 			"c8201c",
 			"2050b0",
 			"ffd21a",

@@ -46,11 +46,13 @@ return {
 		assert(Shop.getKind(PASSES, FREE, { winter = true }, "poses") == nil)
 	end,
 
-	["le Pack Hiver contient tous les passes"] = function()
+	["le Pack Hiver contient tous les passes, sauf les tenues"] = function()
 		local count = 0
-		for name in Config.shop.passes do
-			assert(table.find(Config.shop.packs.winter.passes, name), `{name} n'y est pas`)
-			count += 1
+		for name, pass in Config.shop.passes do
+			if pass.kind ~= "outfit" then
+				assert(table.find(Config.shop.packs.winter.passes, name), `{name} n'y est pas`)
+				count += 1
+			end
 		end
 		assert(count == #Config.shop.packs.winter.passes)
 	end,
