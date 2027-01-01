@@ -46,7 +46,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
-- **La tenue** : chacun garde la tête de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
+- **La tenue** : chacun garde le visage de son avatar et porte une tenue de bûcheron, ou une tenue de la boutique, avec une couleur que personne d'autre n'a. On reconnaît ainsi un corps gelé d'un coup d'œil.
 - Un premier clone existe au plus tard à la fin de la nuit 1, pour éviter une partie sans menace.
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
 - **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.

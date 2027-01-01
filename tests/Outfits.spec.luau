@@ -131,7 +131,8 @@ return {
 			for _, piece in outfit.pieces do
 				local color = piece.color
 				assert(OutfitPen.body[piece.limb], `{outfit.id} : {piece.limb}`)
-				assert(color == "player" or color == "playerShade" or isHex(color), color)
+				local isNamed = color == "player" or color == "playerShade" or color == "skin"
+				assert(isNamed or isHex(color), color)
 				-- Roblox ne sait pas aplatir un cylindre.
 				assert(piece.shape ~= "cylinder" or piece.size.x == piece.size.z, outfit.id)
 				local middle = OutfitPen.body[piece.limb].at

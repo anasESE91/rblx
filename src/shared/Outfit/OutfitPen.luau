@@ -9,7 +9,8 @@ export type Shape = "block" | "ball" | "cylinder" | "wedge"
 export type Piece = {
 	limb: string,
 	shape: Shape,
-	-- Couleur, ou "player" et "playerShade" pour celle du joueur et sa version plus sombre.
+	-- Couleur, ou "player" et "playerShade" pour celle du joueur et sa version plus sombre, ou "skin"
+	-- pour la peau de son avatar.
 	color: string,
 	size: Axes,
 	-- Place depuis le milieu du membre, et angles en degrés.
@@ -105,7 +106,7 @@ local function addTurn(turn: Triple, next: Triple): Triple
 end
 
 -- Point placé à `x`, `y` sur une forme tournée de `turn`.
-local function along(at: Triple, turn: Triple, x: number, y: number): Triple
+function OutfitPen.along(at: Triple, turn: Triple, x: number, y: number): Triple
 	local r = toRotation(turn)
 	return {
 		at[1] + r[1] * x + r[2] * y,
@@ -245,7 +246,7 @@ function OutfitPen.create()
 		local angles = turn or { 0, 0, 0 }
 		add(limb, "block", color, size, at, angles)
 		-- La pointe est un carré posé sur un coin, au bout de la colonne.
-		local tip = along(at, angles, 0, size[2] / 2)
+		local tip = OutfitPen.along(at, angles, 0, size[2] / 2)
 		local side = size[1] / math.sqrt(2)
 		add(limb, "block", color, { side, side, size[3] }, tip, { angles[1], 0, angles[3] + 45 })
 	end
@@ -267,7 +268,7 @@ function OutfitPen.create()
 				"wedge",
 				if side < 0 then light else dark,
 				{ size[3], size[2], size[1] / 2 },
-				along(at, angles, side * size[1] / 4, size[2] / 2),
+				OutfitPen.along(at, angles, side * size[1] / 4, size[2] / 2),
 				addTurn(angles, { 0, side * -90, 0 })
 			)
 		end

@@ -14,6 +14,7 @@ local HELD_NAME = "Held"
 
 -- Part de noir dans la version sombre de la couleur du joueur.
 local SHADE = 0.4
+local DEFAULT_SKIN = Color3.fromRGB(204, 142, 105)
 -- En studs cubes.
 local SHADOW_VOLUME = 0.5
 
@@ -233,11 +234,15 @@ function OutfitModel.getColor(character: Model): Color3?
 end
 
 function OutfitModel.dress(character: Model, outfit: Outfits.Outfit, playerColor: Color3)
+	local head = character:FindFirstChild("Head")
+	local skin = if head and head:IsA("BasePart") then head.Color else DEFAULT_SKIN
 	local function getColor(name: string): Color3
 		if name == "player" then
 			return playerColor
 		elseif name == "playerShade" then
 			return playerColor:Lerp(Color3.new(), SHADE)
+		elseif name == "skin" then
+			return skin
 		end
 		return Color3.fromHex(name)
 	end

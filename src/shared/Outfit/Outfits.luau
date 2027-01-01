@@ -24,7 +24,7 @@ local HOOD = { "HatAttachment", "HairAttachment" }
 local Outfits = {}
 
 -- Tenue gratuite.
-Outfits.lumberjack = { id = "lumberjack", hides = {}, pieces = LumberjackLook() } :: Outfit
+Outfits.lumberjack = { id = "lumberjack", hides = HOOD, pieces = LumberjackLook() } :: Outfit
 
 -- Tenues vendues dans la boutique, dans l'ordre affiché.
 Outfits.shop = {
