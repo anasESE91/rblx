@@ -9,7 +9,7 @@
       "Server": { "$path": "src/server" }
     },
     "StarterPlayer": {
-      "$properties": { "NameDisplayDistance": 30, "HealthDisplayDistance": 0 },
+      "$properties": { "NameDisplayDistance": 30, "HealthDisplayDistance": 0, "CameraMaxZoomDistance": 16 },
       "StarterPlayerScripts": {
         "Client": { "$path": "src/client" }
       }

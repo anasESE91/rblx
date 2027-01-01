@@ -42,6 +42,15 @@ local Config = {
 		-- La lumière du chalet s'affiche au-delà de cette distance.
 		beaconFrom = 30,
 	},
+	-- Caméra, distances en studs. Le dézoom maximum est dans default.project.json.
+	camera = {
+		-- Un déplacement plus long en une image est un trajet décidé par le serveur.
+		turnAfter = 40,
+		-- Largeur dégagée entre la caméra et le joueur.
+		clearWidth = 3,
+		branchTransparency = 0.85,
+		fadeSeconds = 0.2,
+	},
 	-- Le feu baisse la nuit : `burnPerSecond` + `burnPerPlayer` fois le nombre de joueurs.
 	fire = {
 		max = 100,

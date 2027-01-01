@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Client = script.Parent
 local BodyController = require(Client.Controllers.BodyController)
+local CameraController = require(Client.Controllers.CameraController)
 local HelpScreen = require(Client.Ui.HelpScreen)
 local LampScreen = require(Client.Ui.LampScreen)
 local LobbyScreen = require(Client.Ui.LobbyScreen)
@@ -26,6 +27,7 @@ local WeatherController = require(Client.Controllers.WeatherController)
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 WeatherController.start()
+CameraController.start()
 PromptController.start()
 SoundController.start()
 BodyController.start(function(body, seconds)
