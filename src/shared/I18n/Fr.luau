@@ -30,6 +30,9 @@ return {
 	boardCloneText = "Même visage, même nom : toi seul le sais. À toi de geler ceux qui sont seuls dehors.",
 	boardVoteTitle = "Enquêtez et votez",
 	boardVoteText = "Un corps gelé montre qui a été remplacé. Le jour, votez pour exiler un clone dans la tempête.",
+	boardRankingTitle = "Le plus de victoires",
+	boardRankingEmpty = "Aucune victoire pour l'instant. La première place est libre !",
+	boardRankingOwn = "Tes victoires : %d",
 	boardWinTitle = "Qui gagne ?",
 	boardWinText = "Les humains, si le feu brûle encore après la dernière nuit et s'ils sont plus nombreux que les clones. Sinon, les clones !",
 

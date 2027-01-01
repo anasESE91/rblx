@@ -13,7 +13,7 @@ export type RequestName =
 	| "StudioGiveShop"
 	| "StudioSurprise"
 
-export type PublicEventName = "MatchState" | "VoteState" | "MatchResult"
+export type PublicEventName = "MatchState" | "VoteState" | "MatchResult" | "Ranking"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged"
 
 -- Contenu de MatchState, le même pour tous les joueurs : jamais d'information sur un rôle.
@@ -53,6 +53,9 @@ export type MatchResult = {
 	stories: { Story },
 }
 
+-- Contenu de Ranking : les meilleurs joueurs, dans l'ordre. Envoyé au salon seulement.
+export type RankingRow = { name: string, wins: number }
+
 -- Contenu de ProfileChanged, envoyé seulement au joueur concerné.
 export type ProfileView = {
 	level: number,
@@ -63,6 +66,8 @@ export type ProfileView = {
 	gainedXp: number?,
 	-- Vrai tant que le joueur n'a fini aucune partie.
 	isNew: boolean,
+	-- Parties gagnées, comme humain ou comme clone.
+	wins: number,
 	-- Lampe portée.
 	equipped: string,
 	-- Pose choisie pour son corps gelé. Absente si elle est tirée au sort.
@@ -107,6 +112,6 @@ return {
 	studioRequests = studioRequests,
 
 	-- Du serveur vers les joueurs. Un message privé ne peut pas être envoyé à tout le monde.
-	publicEvents = { "MatchState", "VoteState", "MatchResult" },
+	publicEvents = { "MatchState", "VoteState", "MatchResult", "Ranking" },
 	privateEvents = { "PrivateRole", "ProfileChanged" },
 }

@@ -131,7 +131,7 @@ Les objets se vendent avec les [passes de Roblox](https://create.roblox.com/docs
 - Coffres payants au contenu tiré au hasard
 - Autres cartes, événements et rôles spéciaux
 - Chat vocal de proximité
-- Classements, clans, échanges
+- Clans et échanges
 - Portage hors Roblox
 
 Ces idées iront dans la liste Backlog avec le label « plus tard ».

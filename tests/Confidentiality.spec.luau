@@ -23,7 +23,7 @@ local ATTRIBUTES = {
 	-- Sur le personnage d'un robot : son numéro. Son nom dit déjà que c'est un robot.
 	BotId = true,
 }
-local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true }
+local PUBLIC_MESSAGES = { MatchState = true, VoteState = true, MatchResult = true, Ranking = true }
 
 local function readServer(folder: string, sources: { [string]: string })
 	for _, name in fs.readDir(folder) do

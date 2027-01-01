@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Leaderboard = require(ServerScriptService.Server.Domain.Leaderboard)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local NetService = require(ServerScriptService.Server.Services.NetService)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
@@ -35,6 +36,7 @@ local store = ProfileStore.create()
 local settings = Config.progression
 local sessions: { [number]: Session } = {}
 local listeners: { (player: Player) -> () } = {}
+local savedListeners: { (userId: number, profile: Progression.Profile) -> () } = {}
 
 local function apply(
 	profile: Progression.Profile,
@@ -86,6 +88,11 @@ function ProgressionService.onProfile(listener: (player: Player) -> ())
 	table.insert(listeners, listener)
 end
 
+-- `listener` est appelé quand Roblox a donné ou enregistré un profil.
+function ProgressionService.onSaved(listener: (userId: number, profile: Progression.Profile) -> ())
+	table.insert(savedListeners, listener)
+end
+
 local function show(userId: number, gainedXp: number?)
 	local player = Players:GetPlayerByUserId(userId)
 	local profile = getCurrent(userId)
@@ -100,6 +107,7 @@ local function show(userId: number, gainedXp: number?)
 			nextLevelXp = Progression.getNextLevelXp(profile.xp, settings.levelXp),
 			gainedXp = gainedXp,
 			isNew = profile.gamesPlayed == 0,
+			wins = Leaderboard.countWins(profile),
 			equipped = ProgressionService.getEquipped(player),
 			pose = ProgressionService.getChoice(player, "pose"),
 			ice = ProgressionService.getChoice(player, "ice"),
@@ -154,6 +162,9 @@ local function synchronize(userId: number)
 	end
 	if isFirst then
 		show(userId)
+	end
+	for _, listener in savedListeners do
+		listener(userId, result)
 	end
 end
 

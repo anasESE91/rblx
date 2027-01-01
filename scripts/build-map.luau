@@ -447,6 +447,24 @@ local SCENES = {
 		end
 		addDummy(scene, at * CFrame.new(-2.8, 0, 0), 0.4, { shirt = COLORS.blue, isClone = true })
 	end,
+	-- Podium : le premier au milieu, le deuxième à sa droite, le troisième à sa gauche.
+	Ranking = function(scene, at)
+		local steps = { { 0, 1.5, "rug" }, { -2.4, 1, "blue" }, { 2.4, 0.5, "green" } }
+		for index, step in steps do
+			local x, height, shirt = step[1], step[2], COLORS[step[3]]
+			ghost(
+				part(
+					scene,
+					`Step{index}`,
+					Vector3.new(2.3, height, 2),
+					at * CFrame.new(x, height / 2, 0),
+					COLORS.wood,
+					Enum.Material.Wood
+				)
+			)
+			addDummy(scene, at * CFrame.new(x, height, 0), 0.4, { shirt = shirt })
+		end
+	end,
 }
 
 local function buildSalon()
@@ -525,21 +543,23 @@ local function buildSalon()
 	)
 	addSpawnPoint(salon, CFrame.new(0, floor + 0.1, 5), true)
 
-	-- De gauche à droite quand on entre : un panneau à gauche, trois en face, un à droite.
+	-- Les règles, de gauche à droite quand on entre : un panneau à gauche, trois en face, un à droite.
+	-- Le classement est à gauche aussi, plus près de l'entrée.
 	-- L'avant de chaque place regarde la pièce.
 	local function facing(x, z, turn)
 		return CFrame.new(x, floor, z) * CFrame.Angles(0, turn, 0)
 	end
 	local places = {
-		Goal = facing(-halfX, -5, -math.pi / 2),
+		Goal = facing(-halfX, -7, -math.pi / 2),
 		Danger = facing(-14, -halfZ, math.pi),
 		Clone = facing(0, -halfZ, math.pi),
 		Vote = facing(14, -halfZ, math.pi),
-		Win = facing(halfX, -5, math.pi / 2),
+		Win = facing(halfX, -7, math.pi / 2),
+		Ranking = facing(-halfX, 6.5, -math.pi / 2),
 	}
-	for _, name in { "Goal", "Danger", "Clone", "Vote", "Win" } do
+	for _, name in { "Goal", "Danger", "Clone", "Vote", "Win", "Ranking" } do
 		local at = places[name]
-		-- Le texte vient de l'appareil du joueur, dans sa langue (RuleBoards).
+		-- Le texte vient de l'appareil du joueur, dans sa langue (SalonBoard).
 		ghost(part(boards, name, BOARD, at * CFrame.new(0, 8.2, -BOARD.Z / 2), COLORS.board))
 		local scene = group("Model", `{name}Scene`, salon)
 		part(
