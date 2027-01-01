@@ -58,7 +58,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 - **Un clone** peut geler un humain s'il est seul avec lui dehors, avec un temps d'attente entre deux attaques.
 - **Les clones ne se connaissent pas entre eux.** Attaquer un autre clone ne fait rien, à part consommer le temps d'attente.
 - **Un joueur qui arrive en pleine partie** joue tout de suite comme rôdeur.
-- **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube.
+- **Le jour**, le groupe peut voter une fois pour exiler quelqu'un. L'exilé devient un rôdeur : il reste dehors, peut attaquer les joueurs isolés, et ne compte plus à l'aube. La nuit, il voit en bleu le pseudo des clones proches : il ne peut pas les geler.
 - **À l'aube de la troisième nuit**, les humains gagnent si le feu brûle encore et s'ils sont plus nombreux que les clones. Sinon, les clones gagnent.
 
 ## 6. Parcours utilisateur

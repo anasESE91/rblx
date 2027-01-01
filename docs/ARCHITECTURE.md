@@ -76,6 +76,7 @@ tests/               Tests des règles de Domain/
 | `VoteService` | 4. Enquête | Votes d'exil |
 | `ResultService` | 1. Boucle de partie | Gagnant fixé à l'aube, histoire révélée à la fin |
 | `ProwlerService` | 1 et 4 | Rôdeurs : apparence, place dehors, entrée du chalet interdite |
+| `CloneSightService` | 3 et 4 | Dit à un rôdeur, et à lui seul, quels joueurs proches sont des clones |
 | `ProgressionService` | 5. Progression | Expérience et gains en attente d'enregistrement |
 | `LeaderboardService` | 5. Progression | Classement du salon : 10 meilleurs joueurs, par victoires |
 | `OutfitService` | 4 et 5 | Tenue choisie ou de bûcheron, avec une couleur par joueur. La remet si Roblox la fait tomber |
@@ -123,9 +124,9 @@ stateDiagram-v2
 - Si le feu s'éteint, le chalet ne protège plus. On peut le rallumer avec du bois. Il doit brûler à l'aube.
 - Un joueur est **isolé** s'il est exposé, sans témoin à moins de 35 studs, pendant 8 secondes. Un rôdeur n'est pas un témoin.
 - **La tempête** prend un joueur isolé tant qu'il y a moins d'un clone pour 4 joueurs. Vingt secondes avant la fin de la nuit 1, s'il n'y a aucun clone, elle prend le joueur le plus exposé, même au chalet.
-- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques. Il attaque d'un clic droit court sur le joueur, avec la touche F ou avec le bouton « Geler » sur téléphone : les trois envoient la même demande, vérifiée par le serveur.
+- **Un clone** attaque à 10 studs, la nuit, quand la cible et lui sont exposés et sans autre témoin à moins de 35 studs. Il attend 15 secondes après son remplacement, puis 35 secondes entre deux attaques. Il attaque d'un clic droit court sur le joueur, avec la touche F ou avec le bouton « Geler » sur téléphone : les trois envoient la même demande, vérifiée par le serveur. Le bouton ne s'allume que si l'attaque est possible d'après son écran (`AttackHint`, mêmes règles que `Domain/Attack`).
 - **Un corps gelé** reste à l'endroit exact jusqu'à la fin de la partie. Un témoin proche ne le voit pas surgir : il le découvre après s'être éloigné une fois. Une victime prise au chalet devant les autres laisse son corps au dernier endroit où elle était dehors.
-- **Un rôdeur** est un exilé, un retardataire ou un joueur revenu après avoir quitté. Il attaque comme un clone, ne vote pas, ne nourrit pas le feu et ne compte pas à l'aube. Un retardataire arrivé pendant l'intro joue comme humain.
+- **Un rôdeur** est un exilé, un retardataire ou un joueur revenu après avoir quitté. Il attaque comme un clone, ne vote pas, ne nourrit pas le feu et ne compte pas à l'aube. La nuit, il voit en bleu le pseudo des clones à moins de 35 studs, qu'il ne peut pas geler. Un retardataire arrivé pendant l'intro joue comme humain.
 - **Le salon** est une pièce fermée, 200 studs au-dessus du chalet, cachée par le brouillard. On y attend entre deux parties. Pendant une partie, le serveur ramène au chalet toute personne qui s'y trouverait.
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
@@ -200,6 +201,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 |---|---|---|
 | `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, robots à venir |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
+| `NearbyClones` | **Un rôdeur seulement**, la nuit | Numéros des clones à moins de 35 studs de lui. Liste vide quand il n'y en a plus |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `Ranking` | Tous, au salon ou en fin de partie | Nom et nombre de victoires des 10 meilleurs joueurs |
 | `MatchResult` | Tous, en fin de partie | Gagnant, qui a été remplacé et quand, qui a été exilé |
@@ -207,7 +209,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 
 Le niveau du feu est public. Il est écrit dans l'attribut `FireLevel` du `Workspace`, comme la panne dans `GeneratorBroken` et la surprise en cours dans `Surprise`, que Roblox copie chez tous les joueurs.
 
-`PrivateRole` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
+`PrivateRole`, `NearbyClones` et `ProfileChanged` sont déclarés privés : `NetService` refuse de les envoyer à tous les joueurs à la fois.
 
 **Les achats passent par Roblox**, pas par nos messages. L'appareil ouvre la fenêtre d'achat, puis le serveur demande à Roblox si le joueur possède le pass.
 
@@ -225,7 +227,7 @@ Un tricheur peut lire tout ce que son appareil reçoit et envoyer n'importe quel
 
 | Menace | Protection |
 |---|---|
-| Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné. Un test vérifie que les messages publics ne le contiennent pas et ne changent pas avec le nombre d'humains |
+| Lire qui est clone | Le rôle n'est envoyé qu'au joueur concerné, et aux rôdeurs proches la nuit. Un test vérifie que les messages publics ne le contiennent pas et ne changent pas avec le nombre d'humains |
 | Voir les corps gelés à travers la carte | Le corps n'est pas dans le `Workspace` du serveur. Il est affiché seulement chez les joueurs proches, et la nuit le brouillard de la tempête cache son apparition |
 | Deviner un remplacement par un détail | Même vitesse, mêmes animations et même apparence pour un clone et un humain. Ce qui change est sur l'écran et dans les oreilles du joueur concerné : son objectif secret, et le froid, qu'un clone ne ressent plus |
 | Attaquer de loin ou voter deux fois | Tout est revérifié par le serveur |
@@ -271,7 +273,7 @@ Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à 
 
 **Chat** : on garde celui de Roblox, sans zone de texte libre à nous. Il n'y a donc rien à filtrer.
 
-**Limite assumée** : on ne peut pas empêcher des amis de se parler en appel vocal.
+**Limites assumées** : on ne peut pas empêcher des amis de se parler en appel vocal. Un rôdeur sait qui est clone autour de lui, et peut donc le dire à ses amis, en appel ou dans le chat de Roblox. Pour limiter cela, la liste ne part que la nuit, pour les clones proches, et jamais pendant le vote.
 
 ## 9. Tests
 

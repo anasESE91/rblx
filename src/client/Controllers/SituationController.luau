@@ -2,6 +2,7 @@
 -- Situation du joueur de cet appareil : phase, rôle, abri et témoins. Sert au froid et aux
 -- silhouettes, et n'est envoyée à personne.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ChaletController = require(script.Parent.ChaletController)
@@ -26,19 +27,25 @@ function SituationController.setRole(role: Net.Role)
 	currentRole = role
 end
 
--- nil tant que le joueur n'a pas de personnage.
-function SituationController.get(): Cold.Situation?
-	local witnesses = NearbyController.listWitnesses()
-	if not witnesses then
-		return nil
-	end
+-- Au chalet, avec le feu allumé.
+function SituationController.isSheltered(position: Vector3): boolean
 	local fireLevel = workspace:GetAttribute("FireLevel")
 	local isFireOut = type(fireLevel) == "number" and fireLevel <= 0
+	return ChaletController.contains(position) and not isFireOut
+end
+
+-- nil tant que le joueur n'a pas de personnage.
+function SituationController.get(): Cold.Situation?
+	local here = NearbyController.getPosition(Players.LocalPlayer)
+	local witnessCount = NearbyController.countWitnesses()
+	if not here or not witnessCount then
+		return nil
+	end
 	return {
 		phase = currentPhase,
 		role = currentRole,
-		isSheltered = ChaletController.isInside() and not isFireOut,
-		witnessCount = #witnesses,
+		isSheltered = SituationController.isSheltered(here),
+		witnessCount = witnessCount,
 	}
 end
 

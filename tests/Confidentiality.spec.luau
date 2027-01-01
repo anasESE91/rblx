@@ -4,6 +4,8 @@
 
 local fs = require("@lune/fs")
 
+local Net = require("../src/shared/Net")
+
 local ATTRIBUTES = {
 	FireLevel = true,
 	GeneratorBroken = true,
@@ -62,6 +64,22 @@ return {
 
 	["seuls les messages relus partent chez tous"] = function()
 		checkCalls("sendToAll", PUBLIC_MESSAGES)
+	end,
+
+	["le rôle d'un autre ne part que vers un rôdeur, dans un message privé"] = function()
+		assert(table.find(Net.privateEvents, "NearbyClones"))
+		assert(not table.find(Net.publicEvents, "NearbyClones"))
+		for path, source in sources do
+			local isSender = string.find(path, "CloneSightService", 1, true) ~= nil
+			local isNamed = string.find(source, "NearbyClones", 1, true) ~= nil
+			assert(isNamed == isSender, path)
+			if isSender then
+				-- Les listes viennent toutes de la règle testée, qui vérifie le rôle et la phase.
+				local _, sent = string.gsub(source, "NetService%.send", "")
+				local _, listed = string.gsub(source, "CloneSight%.list", "")
+				assert(sent == 1 and listed == 1, `{sent} envois, {listed} listes`)
+			end
+		end
 	end,
 
 	["aucune équipe, étiquette ni score visible"] = function()

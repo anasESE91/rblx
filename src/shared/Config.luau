@@ -293,6 +293,12 @@ local Config = {
 		-- Contour rouge.
 		look = { outline = "ff3c32", outlineTransparency = 0 },
 	},
+	-- Un rôdeur voit en bleu le pseudo des clones à moins de `distance` studs, la nuit : jamais plus
+	-- loin que le brouillard.
+	cloneSight = {
+		distance = 35,
+		checkSeconds = 0.5,
+	},
 	-- Silhouettes qu'un joueur seul croit voir la nuit, sur son écran seulement. Distances en studs.
 	silhouettes = {
 		-- Temps passé seul avant la suivante, tiré au sort entre les deux.

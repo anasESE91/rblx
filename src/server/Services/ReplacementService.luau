@@ -1,6 +1,7 @@
 --!strict
 -- Remplacement d'un humain par un clone, par la tempête ou par un autre clone. Le rôle reste dans la
--- mémoire du serveur : seul le joueur concerné reçoit un message.
+-- mémoire du serveur : seuls le joueur concerné et, par `CloneSightService`, les rôdeurs proches
+-- reçoivent un message.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")

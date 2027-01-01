@@ -86,7 +86,7 @@ assets/              carte et modèles en .rbxmx
 ## Sécurité du jeu
 
 - Le serveur décide de tout. Un message du client est une demande à vérifier : type, phase, distance, temps d'attente, fréquence.
-- **Le rôle d'un joueur ne part jamais vers un autre client avant la fin de la partie** : ni message, ni attribut, ni équipe, ni étiquette, ni objet du `Workspace`, ni différence visible.
+- **Le rôle d'un joueur ne part jamais vers un autre client avant la fin de la partie** : ni message, ni attribut, ni équipe, ni étiquette, ni objet du `Workspace`, ni différence visible. Seule exception, voulue par l'utilisateur : la nuit, un rôdeur reçoit la liste des clones proches de lui (`NearbyClones`, envoyé par `CloneSightService`).
 - Un corps gelé n'est envoyé qu'aux joueurs proches.
 - L'identité vient du `Player` fourni par Roblox, jamais du contenu d'un message.
 - Un robot suit les mêmes règles et les mêmes contrôles qu'un joueur : `PeopleService` réunit les deux.

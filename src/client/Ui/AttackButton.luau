@@ -1,16 +1,20 @@
 --!strict
 -- Attaque du clone et du rôdeur : clic droit sur un joueur, touche F, ou bouton « Geler » pour les
--- téléphones. Le bouton s'allume quand une cible semble possible.
+-- téléphones. Le bouton s'allume quand une cible est possible, d'après ce que voit cet appareil.
 -- C'est une aide : le serveur vérifie tout et ne répond pas à une demande refusée.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Aim = require(ReplicatedStorage.Shared.Aim)
+local AttackHint = require(ReplicatedStorage.Shared.AttackHint)
 local ClickController = require(script.Parent.Parent.Controllers.ClickController)
+local CloneSightController = require(script.Parent.Parent.Controllers.CloneSightController)
 local Config = require(ReplicatedStorage.Shared.Config)
 local NearbyController = require(script.Parent.Parent.Controllers.NearbyController)
 local NetController = require(script.Parent.Parent.Controllers.NetController)
+local SituationController = require(script.Parent.Parent.Controllers.SituationController)
 local TextController = require(script.Parent.Parent.Controllers.TextController)
 local Theme = require(script.Parent.Theme)
 
@@ -18,20 +22,50 @@ local KEY = Enum.KeyCode.F
 
 local AttackButton = {}
 
--- Renvoie la cible la plus proche si personne d'autre n'est en vue.
-local function findTarget(): NearbyController.Neighbor?
-	local witnesses = NearbyController.listWitnesses()
-	if not witnesses or #witnesses ~= 1 then
+type Target = { userId: number, position: Vector3 }
+
+local function describe(userId: number, position: Vector3, isWitness: boolean): AttackHint.Person
+	return {
+		userId = userId,
+		x = position.X,
+		z = position.Z,
+		isExposed = not SituationController.isSheltered(position),
+		isWitness = isWitness,
+		isKnownClone = CloneSightController.isKnownClone(userId),
+	}
+end
+
+local function findTarget(): Target?
+	local player = Players.LocalPlayer
+	local here = NearbyController.getPosition(player)
+	if not here then
 		return nil
 	end
-	local only = witnesses[1]
-	return if only.distance <= Config.attack.reach then only else nil
+	local others: { AttackHint.Person } = {}
+	local positions: { [number]: Vector3 } = {}
+	for userId, character in NearbyController.listOthers() do
+		local position = NearbyController.getRootPosition(character)
+		if position then
+			positions[userId] = position
+			table.insert(
+				others,
+				describe(userId, position, not NearbyController.isProwler(character))
+			)
+		end
+	end
+	local target = AttackHint.findTarget(
+		describe(player.UserId, here, false),
+		others,
+		Config.attack.reach,
+		Config.isolation.witnessDistance
+	)
+	return if target then { userId = target.userId, position = positions[target.userId] } else nil
 end
 
 function AttackButton.create(screen: ScreenGui)
 	local texts = TextController.get()
 	local readyAt = 0
-	local target: NearbyController.Neighbor? = nil
+	local target: Target? = nil
 
 	-- Avec un clavier, le bouton rappelle aussi comment attaquer sans lui.
 	local hasKeyboard = UserInputService.KeyboardEnabled
