@@ -299,6 +299,12 @@ local Config = {
 		-- Contour bleu glace, qui se voit à travers le brouillard. Le corps garde ses couleurs.
 		look = { outline = "6fdcff", outlineTransparency = 0.15, fillTransparency = 1 },
 	},
+	-- Un rôdeur voit en bleu le pseudo des clones à moins de `distance` studs, la nuit : jamais plus
+	-- loin que le brouillard.
+	cloneSight = {
+		distance = 35,
+		checkSeconds = 0.5,
+	},
 	-- Silhouettes qu'un joueur seul croit voir la nuit, sur son écran seulement. Distances en studs.
 	silhouettes = {
 		-- Temps passé seul avant la suivante, tiré au sort entre les deux.

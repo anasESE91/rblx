@@ -15,7 +15,7 @@ export type RequestName =
 	| "StudioExileMe"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult" | "Ranking"
-export type PrivateEventName = "PrivateRole" | "ProfileChanged"
+export type PrivateEventName = "PrivateRole" | "ProfileChanged" | "NearbyClones"
 
 -- Contenu de MatchState, le même pour tous les joueurs : jamais d'information sur un rôle.
 export type MatchState = {
@@ -86,6 +86,9 @@ export type ProfileView = {
 -- l'heure du serveur à partir de laquelle il peut attaquer.
 export type Role = "human" | "clone" | "prowler"
 
+-- Contenu de NearbyClones, envoyé seulement à un rôdeur : numéros des clones proches de lui. C'est le
+-- seul message qui donne le rôle d'un autre joueur pendant la partie.
+
 -- Contenu attendu de chaque demande, dans l'ordre. Types possibles : voir Domain/RequestShape.
 local requests: { [string]: { string } } = {
 	SetReady = { "boolean" },
@@ -116,5 +119,5 @@ return {
 
 	-- Du serveur vers les joueurs. Un message privé ne peut pas être envoyé à tout le monde.
 	publicEvents = { "MatchState", "VoteState", "MatchResult", "Ranking" },
-	privateEvents = { "PrivateRole", "ProfileChanged" },
+	privateEvents = { "PrivateRole", "ProfileChanged", "NearbyClones" },
 }

@@ -10,6 +10,8 @@ Theme.colors = {
 	active = Color3.fromRGB(45, 140, 90),
 	fire = Color3.fromRGB(255, 150, 60),
 	danger = Color3.fromRGB(225, 70, 60),
+	-- Pseudo d'un clone, pour un rôdeur.
+	clone = Color3.fromRGB(80, 180, 255),
 }
 
 -- Hauteur minimale d'un bouton facile à toucher au pouce.

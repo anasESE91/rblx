@@ -53,7 +53,7 @@ return {
 	takenTitle = "The storm took you",
 	takenText = "Your body lies frozen in the snow. You are now a clone. Nobody knows.",
 	prowlerTitle = "You are a prowler",
-	prowlerText = "You are stuck outside in the storm. Freeze anyone who walks alone.",
+	prowlerText = "You are stuck outside in the storm. Freeze anyone who walks alone. Blue name: already a clone.",
 	goalProwler = "Prowler: freeze anyone alone",
 	freeze = "Freeze",
 	freezeKeys = "Right-click or F",
