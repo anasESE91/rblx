@@ -124,6 +124,13 @@ function OutfitPen.face(degrees: number, lean: number): Triple
 	return addTurn({ 0, -degrees, 0 }, { lean, 0, 0 })
 end
 
+-- Angles d'une forme dont le haut part de `from` vers `to`, et distance entre les deux.
+function OutfitPen.toward(from: Triple, to: Triple): (Triple, number)
+	local x, y, z = to[1] - from[1], to[2] - from[2], to[3] - from[3]
+	local length = math.sqrt(x * x + y * y + z * z)
+	return { math.deg(math.atan2(z, y)), 0, -math.deg(math.asin(x / length)) }, length
+end
+
 -- Les quatre quarts d'une pyramide, ceux de devant d'abord, chacun avec l'angle qui met sa pointe au
 -- milieu.
 local QUARTERS = {
@@ -226,6 +233,13 @@ function OutfitPen.create(materials: { [string]: string }?)
 	-- Plein derrière, en pente vers l'avant.
 	function pen.wedge(limb: string, color: string, size: Triple, at: Triple, turn: Triple?)
 		add(limb, "wedge", color, size, at, turn)
+	end
+
+	-- Barre de `from` à `to`.
+	function pen.bar(limb: string, color: string, width: number, from: Triple, to: Triple)
+		local turn, length = OutfitPen.toward(from, to)
+		local middle = { (from[1] + to[1]) / 2, (from[2] + to[2]) / 2, (from[3] + to[3]) / 2 }
+		add(limb, "block", color, { width, length, width }, middle, turn)
 	end
 
 	-- Bloc aux côtés arrondis : torse, ceinture, écharpe.

@@ -12,6 +12,7 @@ export type RequestName =
 	| "StudioNextPhase"
 	| "StudioGiveShop"
 	| "StudioSurprise"
+	| "StudioExileMe"
 
 export type PublicEventName = "MatchState" | "VoteState" | "MatchResult" | "Ranking"
 export type PrivateEventName = "PrivateRole" | "ProfileChanged" | "NearbyClones"
@@ -24,6 +25,7 @@ export type MatchState = {
 	aborted: boolean,
 	readyCount: number,
 	neededCount: number,
+	missingCount: number,
 	botCount: number,
 }
 
@@ -105,6 +107,7 @@ local studioRequests: { [string]: { string } } = {
 	StudioNextPhase = {},
 	StudioGiveShop = {},
 	StudioSurprise = {},
+	StudioExileMe = {},
 }
 
 return {

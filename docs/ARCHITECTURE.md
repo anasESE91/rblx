@@ -48,9 +48,9 @@ scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
     FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
-    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu. Un fichier `…Look` par
-                     dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la taille du corps,
-                     `OutfitEffects` pour la lumière et les particules
+    Outfit/          Tenues des joueurs et corps des rôdeurs, les mêmes en partie et dans l'aperçu. Un
+                     fichier `…Look` par dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la
+                     taille du corps, `OutfitEffects` pour la lumière et les particules
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience
@@ -86,6 +86,7 @@ tests/               Tests des règles de Domain/
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
+| `MapLights` | 2. Survie | Lampes, fenêtres et lanternes de la carte : allumées la nuit, éteintes le jour |
 | `MovementService` | Toutes | Refuse les déplacements impossibles d'un tricheur |
 | `PeopleService` | Toutes | Joueurs et robots réunis, pour les règles communes |
 | `BotService` | 1. Boucle de partie | Robots : ce qu'ils voient et ce qu'ils font. `BotBody` crée leur personnage, `BotWalker` les fait marcher |
@@ -96,7 +97,7 @@ tests/               Tests des règles de Domain/
 ```mermaid
 stateDiagram-v2
     [*] --> Salon
-    Salon --> Intro : 4 joueurs prêts, ou tous les présents
+    Salon --> Intro : 4 joueurs prêts
     Intro --> Nuit
     Nuit --> Jour : nuits 1 et 2
     Jour --> Nuit : fin du vote
@@ -132,10 +133,12 @@ stateDiagram-v2
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
 - Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
-- **À moins de 4**, la partie démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 6. Elle s'arrête quand le dernier vrai joueur part.
+- **À moins de 4**, la partie ne démarre pas, et l'écran du salon dit combien de joueurs manquent. La règle est dans `Domain/Lobby`.
+- **Dans Studio seulement**, elle démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 4. Elle s'arrête quand le dernier vrai joueur part.
 
 ### Robots
 
+- Il n'y en a que dans Studio, pour tester une partie seul.
 - Un robot est une `Person`, comme un joueur : un numéro, un nom et un personnage. Son numéro est négatif, à partir de -1001. Il n'a ni message, ni sauvegarde, ni achat.
 - **Ses actions passent par les mêmes fonctions que celles des joueurs** (`WoodService.take`, `SurvivalService.feedFire` et `repair`, `ReplacementService.attack`, `VoteService.cast`), avec les mêmes contrôles de phase, de distance et de témoins.
 - **Ses décisions** sont dans `Domain/BotBrain`, sans Roblox. Il ne sait que ce qu'un joueur saurait à sa place : les gens à moins de 60 studs, son propre rôle, et les corps gelés près desquels il est passé. Il reconnaît une victime 6 fois sur 10.
@@ -170,7 +173,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 
 Magasin ordonné `Wins`, clé `<userId>` : nombre de victoires, humain et clone confondus. Il est recopié depuis le profil à chaque arrivée et à chaque victoire, et sert seulement à trouver les 10 meilleurs joueurs. On classe par victoires et non par points, pour qu'un bonus payant ne fasse monter personne.
 
-- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total. Une partie avec des robots en rapporte 2 fois moins.
+- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total.
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
@@ -199,7 +202,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 
 | Message | Destinataire | Contenu |
 |---|---|---|
-| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, robots à venir |
+| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, joueurs manquants, robots à venir |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `NearbyClones` | **Un rôdeur seulement**, la nuit | Numéros des clones à moins de 35 studs de lui. Liste vide quand il n'y en a plus |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
@@ -243,7 +246,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 | Élément visible par tous | Contenu | Trahit un rôle ? |
 |---|---|---|
-| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, robots à venir | Non. Il ne part pas au moment d'un remplacement |
+| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, joueurs manquants, robots à venir | Non. Il ne part pas au moment d'un remplacement |
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `Ranking` | Meilleurs joueurs et leurs victoires | Non. Il n'est envoyé à tous qu'au salon ou à l'écran de fin, quand les rôles sont déjà révélés. Un joueur qui arrive en pleine partie reçoit celui d'avant la partie |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |
@@ -251,8 +254,8 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Attribut `Surprise` | Surprise en cours | Non. Elle est tirée au sort sans regarder les rôles. Il reste vide jusqu'à ce qu'elle commence : on ne peut pas la lire à l'avance |
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Plus d'une bûche : il a le bonus ou la tenue Yéti | Non. Humains et clones peuvent en porter autant |
-| Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
-| Tenue `Outfit`, attributs `PlayerColor`, `IsHeld` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre, sa lumière et ses particules en dépendent seulement. Un rôdeur n'en a pas |
+| Apparence de rôdeur : contour `ProwlerLook` et chasseur de glace dans `Outfit` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone, et quelle que soit sa tenue d'avant : ni sa tête, ni sa couleur n'y restent, et la lumière de l'arc ne dépend pas de son avantage |
+| Tenue `Outfit`, attributs `PlayerColor`, `IsHeld` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre, sa lumière et ses particules en dépendent seulement. Un rôdeur la perd |
 | Attribut `WornOutfit` du joueur | Nom de la tenue portée, d'où vient son avantage (`OutfitPerks`) | Non. La tenue se voit déjà, et il ne change qu'au salon |
 | Lumière du bâton du Roi des glaces | La nuit, elle porte 2 fois plus loin qu'une lampe | Non. La même pour un humain et un clone. Un corps gelé et un rôdeur n'en ont pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
@@ -265,7 +268,7 @@ Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà
 
 Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
-Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur qui les voit, et rien n'est envoyé. Un humain et un clone en voient autant. Elles ne montrent que des membres noirs : ni nom, ni couleur, ni tenue, donc aucune fausse preuve contre quelqu'un. Le contour rouge imite un rôdeur, dont le rôle est déjà public.
+Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur qui les voit, et rien n'est envoyé. Un humain et un clone en voient autant. Elles ne montrent que des membres noirs, ou le corps d'un rôdeur, dont le rôle est déjà public : ni nom, ni couleur, ni tenue de quelqu'un, donc aucune fausse preuve.
 
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 

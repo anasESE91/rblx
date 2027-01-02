@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local CosmeticService = require(ServerScriptService.Server.Services.CosmeticService)
 local DarkBody = require(ReplicatedStorage.Shared.DarkBody)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local OutfitModel = require(ReplicatedStorage.Shared.Outfit.OutfitModel)
 local PeopleService = require(ServerScriptService.Server.Services.PeopleService)
 local PositionService = require(ServerScriptService.Server.Services.PositionService)
 local ReplacementService = require(ServerScriptService.Server.Services.ReplacementService)
@@ -19,11 +20,15 @@ local ProwlerService = {}
 
 local roster = MatchService.roster
 local prowlers: { [Person]: true } = {}
+-- Dernière fois que chaque personnage a reçu son corps de rôdeur.
+local dressedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
--- Silhouette noire à contour rouge, la même pour tous. Elle ne dit pas si l'exilé était un clone.
+-- Chasseur de glace, le même pour tous. Il ne dit pas si l'exilé était un clone.
 local function dress(character: Model)
+	dressedAt[character] = os.clock()
 	CosmeticService.removeLamp(character)
-	DarkBody.paint(character)
+	DarkBody.dressAsProwler(character)
+	OutfitModel.hold(character)
 	if not character:FindFirstChild("ProwlerLook") then
 		local look = Instance.new("Highlight")
 		look.Name = "ProwlerLook"
@@ -44,7 +49,9 @@ end
 -- Rend son apparence à un rôdeur qui vient de réapparaître, et le renvoie dehors.
 function ProwlerService.restore(person: Person)
 	if prowlers[person] and person.Character then
-		dress(person.Character)
+		if not OutfitModel.isWorn(person.Character) then
+			dress(person.Character)
+		end
 		PositionService.sendToForest(person)
 	end
 end
@@ -77,12 +84,27 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
-local function keepOutOfChalet()
+-- Roblox peut donner de nouveaux membres à un personnage déjà habillé : son corps de rôdeur tombe.
+local function keepDressed(person: Person)
+	local character = person.Character
+	if
+		character
+		and character:FindFirstChild("HumanoidRootPart")
+		and not OutfitModel.isWorn(character)
+		and os.clock() - (dressedAt[character] or 0) >= Config.outfit.waitSeconds
+	then
+		dress(character)
+	end
+end
+
+local function watchProwlers()
 	while true do
 		for player in prowlers do
 			if PositionService.isInChalet(player) then
 				PositionService.sendToDoorstep(player)
 			end
+			-- Dans un fil à part : une erreur ne doit pas arrêter le contrôle des autres.
+			task.spawn(keepDressed, player)
 		end
 		task.wait(Config.prowlers.checkSeconds)
 	end
@@ -112,7 +134,7 @@ function ProwlerService.start()
 			end
 		end
 	end)
-	task.spawn(keepOutOfChalet)
+	task.spawn(watchProwlers)
 end
 
 return ProwlerService
