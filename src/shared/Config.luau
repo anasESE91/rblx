@@ -68,7 +68,7 @@ export type Particles = {
 
 local Config = {
 	players = {
-		min = 6,
+		min = 4,
 		max = 8,
 	},
 	-- Robots qui complètent une partie jusqu'à `players.min`, dans Studio seulement.

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 6 à 8 joueurs. Un joueur isolé est remplacé par un clone, et son corps gelé dans la neige sert de preuve.
+Jeu Roblox « Remplacé » (nom provisoire) : horreur légère et déduction, 4 à 8 joueurs. Un joueur isolé est remplacé par un clone, et son corps gelé dans la neige sert de preuve.
 
 - Règles du jeu et MVP : `docs/PRD.md`
 - Choix techniques : `docs/ARCHITECTURE.md`

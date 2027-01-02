@@ -40,7 +40,7 @@ local function describeWholeMatch(situation)
 	while state.phase ~= "lobby" do
 		table.insert(
 			messages,
-			PublicMatch.describe(state, 0, { neededCount = 6, missingCount = 0, botCount = 0 })
+			PublicMatch.describe(state, 0, { neededCount = 4, missingCount = 0, botCount = 0 })
 		)
 		now += 1
 		state = MatchFlow.step(state, now, situation, Config.match)

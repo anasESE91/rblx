@@ -95,7 +95,7 @@ tests/               Tests des règles de Domain/
 ```mermaid
 stateDiagram-v2
     [*] --> Salon
-    Salon --> Intro : 6 joueurs prêts
+    Salon --> Intro : 4 joueurs prêts
     Intro --> Nuit
     Nuit --> Jour : nuits 1 et 2
     Jour --> Nuit : fin du vote
@@ -130,9 +130,9 @@ stateDiagram-v2
 - Un joueur qui meurt ou tombe réapparaît au chalet et garde son rôle.
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
-- Quand 6 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
-- **À moins de 6**, la partie ne démarre pas, et l'écran du salon dit combien de joueurs manquent. La règle est dans `Domain/Lobby`.
-- **Dans Studio seulement**, elle démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 6. Elle s'arrête quand le dernier vrai joueur part.
+- Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
+- **À moins de 4**, la partie ne démarre pas, et l'écran du salon dit combien de joueurs manquent. La règle est dans `Domain/Lobby`.
+- **Dans Studio seulement**, elle démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 4. Elle s'arrête quand le dernier vrai joueur part.
 
 ### Robots
 
