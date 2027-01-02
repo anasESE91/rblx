@@ -85,6 +85,7 @@ tests/               Tests des règles de Domain/
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
+| `MapLights` | 2. Survie | Lampes, fenêtres et lanternes de la carte : allumées la nuit, éteintes le jour |
 | `MovementService` | Toutes | Refuse les déplacements impossibles d'un tricheur |
 | `PeopleService` | Toutes | Joueurs et robots réunis, pour les règles communes |
 | `BotService` | 1. Boucle de partie | Robots : ce qu'ils voient et ce qu'ils font. `BotBody` crée leur personnage, `BotWalker` les fait marcher |
