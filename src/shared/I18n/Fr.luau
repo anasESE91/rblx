@@ -5,6 +5,7 @@ return {
 	ready = "Prêt",
 	cancelReady = "Pas prêt",
 	readyCount = "%d / %d prêts",
+	missingPlayers = "Joueurs manquants : %d",
 	withBots = "avec %d robots",
 
 	lobby = "En attente de joueurs",

@@ -24,6 +24,7 @@ export type MatchState = {
 	aborted: boolean,
 	readyCount: number,
 	neededCount: number,
+	missingCount: number,
 	botCount: number,
 }
 

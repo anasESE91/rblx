@@ -1,6 +1,6 @@
 --!strict
--- Robots qui complètent une partie à moins de 4 joueurs. Tout le monde sait qui est un robot : son
--- nom le dit. Son rôle, lui, reste secret comme celui d'un joueur.
+-- Robots qui complètent une partie de test dans Studio. Tout le monde sait qui est un robot : son nom
+-- le dit. Son rôle, lui, reste secret comme celui d'un joueur.
 
 local NAMES = { "Léo", "Mia", "Tom", "Zoé", "Max", "Lou", "Noa" }
 -- Plus bas que les numéros des joueurs simulés par Studio, qui sont aussi négatifs.

@@ -75,7 +75,7 @@ end
 -- Sa place au chalet : en rond, chacun la sienne.
 local function getSeat(mind: Mind): BotBrain.Point
 	local center = PositionService.getHome()
-	local angle = 2 * math.pi * mind.index / Config.bots.fillTo
+	local angle = 2 * math.pi * mind.index / Config.players.min
 	return { x = center.X + 7 * math.cos(angle), z = center.Z + 7 * math.sin(angle) }
 end
 

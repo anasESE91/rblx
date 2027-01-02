@@ -11,6 +11,7 @@ local ALLOWED = {
 	aborted = true,
 	readyCount = true,
 	neededCount = true,
+	missingCount = true,
 	botCount = true,
 }
 local ROLE_WORDS = { "human", "clone", "prowler", "role" }
@@ -39,7 +40,7 @@ local function describeWholeMatch(situation)
 	while state.phase ~= "lobby" do
 		table.insert(
 			messages,
-			PublicMatch.describe(state, { readyCount = 0, neededCount = 4, botCount = 0 })
+			PublicMatch.describe(state, 0, { neededCount = 4, missingCount = 0, botCount = 0 })
 		)
 		now += 1
 		state = MatchFlow.step(state, now, situation, Config.match)
