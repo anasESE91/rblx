@@ -125,10 +125,19 @@ end
 
 local everyOutfit = table.clone(Outfits.shop)
 table.insert(everyOutfit, Outfits.lumberjack)
+-- Avec le corps des rôdeurs, qui n'est pas une tenue de joueur.
+local everyLook = table.clone(everyOutfit)
+table.insert(everyLook, Outfits.prowler)
+
+-- 8 joueurs et leurs corps gelés, sur un téléphone.
+local MAX_PIECES = 350
+-- Un rôdeur remplace un joueur habillé, et il y en a peu à la fois.
+local MAX_PROWLER_PIECES = 440
 
 return {
 	["chaque forme est posée sur un membre qui existe, avec une vraie couleur"] = function()
-		for _, outfit in everyOutfit do
+		for _, outfit in everyLook do
+			local isProwler = outfit == Outfits.prowler
 			for _, piece in outfit.pieces do
 				local color = piece.color
 				assert(OutfitPen.body[piece.limb], `{outfit.id} : {piece.limb}`)
@@ -137,24 +146,27 @@ return {
 				-- Roblox ne sait pas aplatir un cylindre.
 				assert(piece.shape ~= "cylinder" or piece.size.x == piece.size.z, outfit.id)
 				local middle = OutfitPen.body[piece.limb].at
+				-- Un arc tendu en travers du corps dépasse plus qu'un bâton.
+				local reach = if isProwler and piece.isHeld then 4 else 2.5
 				assert(
-					math.abs(middle.x + piece.at.x) < 2.5,
+					math.abs(middle.x + piece.at.x) < reach,
 					`{outfit.id} : une forme est loin du corps`
 				)
 			end
-			-- 8 joueurs et leurs corps gelés, sur un téléphone.
-			assert(#outfit.pieces <= 350, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
+			local most = if isProwler then MAX_PROWLER_PIECES else MAX_PIECES
+			assert(#outfit.pieces <= most, `{outfit.id} : {#outfit.pieces} formes, c'est trop`)
 		end
 	end,
 
 	["chaque forme a un nom, une matière et un effet connus"] = function()
 		local materials = { SmoothPlastic = true, Neon = true, Metal = true, Leather = true }
-		for _, outfit in everyOutfit do
+		local known = { magic = true, snow = true, mist = true }
+		for _, outfit in everyLook do
 			local effects = 0
 			for _, piece in outfit.pieces do
 				assert(#piece.name > 0 and materials[piece.material], `{outfit.id} : {piece.name}`)
 				if piece.effect then
-					assert(piece.effect == "magic" or piece.effect == "snow", piece.effect)
+					assert(known[piece.effect], piece.effect)
 					effects += 1
 				end
 			end
@@ -194,7 +206,7 @@ return {
 				`{owner} : {color} est trop clair`
 			)
 		end
-		for _, outfit in everyOutfit do
+		for _, outfit in everyLook do
 			for _, piece in outfit.pieces do
 				check(outfit.id, piece.color)
 			end
@@ -230,7 +242,7 @@ return {
 
 		-- Bras tendu, la main est à la hauteur de l'épaule.
 		local shoulder = 3.76
-		for _, outfit in everyOutfit do
+		for _, outfit in everyLook do
 			for _, held in outfit.pieces do
 				assert(not held.isHeld or held.at.z < shoulder, outfit.id)
 			end
@@ -256,6 +268,41 @@ return {
 			assert(faceShare >= 0.65, `{outfit.id} : visage visible à {faceShare}`)
 			assert(eyeShare >= 0.9, `{outfit.id} : yeux visibles à {eyeShare}`)
 		end
+	end,
+
+	["une barre va exactement d'un point à l'autre"] = function()
+		local pen = OutfitPen.create()
+		local from, to = { 0.3, 3, -0.4 }, { -0.9, 3.7, -1.1 }
+		pen.bar("UpperTorso", "4b3529", 0.1, from, to)
+		local piece = pen.pieces[1]
+		local middle, turn = OutfitPen.body.UpperTorso.at, piece.turn
+		for side, expected in { [-1] = from, [1] = to } do
+			local tip = OutfitPen.along(
+				{ middle.x + piece.at.x, middle.y + piece.at.y, middle.z + piece.at.z },
+				{ turn.x, turn.y, turn.z },
+				0,
+				side * piece.size.y / 2
+			)
+			for axis = 1, 3 do
+				assert(math.abs(tip[axis] - expected[axis]) < 1e-6, `axe {axis}`)
+			end
+		end
+	end,
+
+	["rien sur un rôdeur ne dit quel joueur c'est"] = function()
+		for _, piece in Outfits.prowler.pieces do
+			assert(isHex(piece.color), `{piece.name} : {piece.color}`)
+		end
+		-- Ses yeux remplacent ceux de l'avatar, dont `DarkBody` cache la tête.
+		local glowing = 0
+		forEachVisible(Outfits.prowler, -1, function(x, y, _, isGlowing)
+			if isGlowing and math.abs(x) < 0.5 and math.abs(y - 4.67) < 0.15 then
+				glowing += 1
+			end
+		end)
+		assert(glowing >= 4, `{glowing} points lumineux dans les yeux`)
+		-- Il n'est pas à vendre.
+		assert(Outfits.find("prowler") == Outfits.lumberjack)
 	end,
 
 	["une tenue inconnue devient celle de bûcheron"] = function()

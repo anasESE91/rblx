@@ -1,8 +1,13 @@
 --!strict
--- Lumière et particules d'une tenue. Les mêmes pour un humain et pour un clone. Un corps gelé et un
--- rôdeur n'en ont pas.
+-- Lumière et particules d'une tenue. Les mêmes pour un humain et pour un clone. Un corps gelé n'en a
+-- pas.
 
 local Config = require(script.Parent.Parent.Config)
+
+-- Fumée de Roblox, sans fichier à envoyer.
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+-- Ouverture du souffle, en degrés.
+local BREATH_SPREAD = 18
 
 local OutfitEffects = {}
 
@@ -32,6 +37,17 @@ local effects: { [string]: (part: BasePart) -> () } = {
 	end,
 	snow = function(part)
 		createParticles(Config.outfit.snow).Parent = part
+	end,
+	-- Souffle froid qui sort devant la forme, grandit et s'efface.
+	mist = function(part)
+		local settings = Config.outfit.mist
+		local breath = createParticles(settings)
+		breath.Texture = SMOKE
+		breath.EmissionDirection = Enum.NormalId.Front
+		breath.SpreadAngle = Vector2.new(BREATH_SPREAD, BREATH_SPREAD)
+		breath.Size = NumberSequence.new(settings.size * 0.3, settings.size)
+		breath.Transparency = NumberSequence.new(0.5, 1)
+		breath.Parent = part
 	end,
 }
 

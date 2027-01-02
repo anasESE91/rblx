@@ -48,9 +48,9 @@ scripts/             Lancement des tests, génération de la carte
 src/
   shared/            Visible par les joueurs : réglages, textes, noms des messages réseau
     FrozenBody/      Modèle du corps gelé, le même en partie et dans l'aperçu de la boutique
-    Outfit/          Tenues des joueurs, les mêmes en partie et dans l'aperçu. Un fichier `…Look` par
-                     dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la taille du corps,
-                     `OutfitEffects` pour la lumière et les particules
+    Outfit/          Tenues des joueurs et corps des rôdeurs, les mêmes en partie et dans l'aperçu. Un
+                     fichier `…Look` par dessin, `OutfitPen` pour dessiner, `OutfitFit` pour suivre la
+                     taille du corps, `OutfitEffects` pour la lumière et les particules
   server/
     Main.server.luau Démarre les services
     Domain/          Règles pures, sans Roblox : rôles, votes, victoire, expérience
@@ -252,8 +252,8 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 | Attribut `Surprise` | Surprise en cours | Non. Elle est tirée au sort sans regarder les rôles. Il reste vide jusqu'à ce qu'elle commence : on ne peut pas la lire à l'avance |
 | Tas de bois `Wood1` à `Wood24` | Où il reste du bois | Non. Un tas bouge quand il est vide, quel que soit le rôle du joueur |
 | Bûches portées `CarriedLog` | Joueur qui rapporte du bois. Plus d'une bûche : il a le bonus ou la tenue Yéti | Non. Humains et clones peuvent en porter autant |
-| Apparence de rôdeur `ProwlerLook` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone |
-| Tenue `Outfit`, attributs `PlayerColor`, `IsHeld` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre, sa lumière et ses particules en dépendent seulement. Un rôdeur n'en a pas |
+| Apparence de rôdeur : contour `ProwlerLook` et chasseur de glace dans `Outfit` | Exilés et retardataires | Rôle public. La même, que l'exilé ait été humain ou clone, et quelle que soit sa tenue d'avant : ni sa tête, ni sa couleur n'y restent, et la lumière de l'arc ne dépend pas de son avantage |
+| Tenue `Outfit`, attributs `PlayerColor`, `IsHeld` et `OutfitTransparency` | Tenue choisie au salon, et couleur donnée à l'arrivée, première libre | Non. Elle reste la même toute la partie, même si le joueur en choisit une autre, et rien n'y change au moment d'un remplacement. Le bras tendu d'une tenue avec un sceptre, sa lumière et ses particules en dépendent seulement. Un rôdeur la perd |
 | Attribut `WornOutfit` du joueur | Nom de la tenue portée, d'où vient son avantage (`OutfitPerks`) | Non. La tenue se voit déjà, et il ne change qu'au salon |
 | Lumière du bâton du Roi des glaces | La nuit, elle porte 2 fois plus loin qu'une lampe | Non. La même pour un humain et un clone. Un corps gelé et un rôdeur n'en ont pas |
 | Lampe `BeltLamp` | Couleur ou décor choisi au salon | Non. Même lumière pour tous, et rien n'y change au moment d'un remplacement. Un rôdeur n'en a pas |
@@ -266,7 +266,7 @@ Les sons sont joués par l'appareil du joueur, à partir de ce qu'il voit déjà
 
 Le givre et le cœur qui bat (`ColdController`) préviennent un joueur seul dehors la nuit. Son appareil les calcule avec les positions qu'il a déjà, et n'envoie rien. Ils ne disent pas si la tempête va vraiment frapper : le nombre de clones reste secret.
 
-Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur qui les voit, et rien n'est envoyé. Un humain et un clone en voient autant. Elles ne montrent que des membres noirs : ni nom, ni couleur, ni tenue, donc aucune fausse preuve contre quelqu'un. Le contour rouge imite un rôdeur, dont le rôle est déjà public.
+Les silhouettes (`SilhouetteController`) n'existent que sur l'appareil du joueur qui les voit, et rien n'est envoyé. Un humain et un clone en voient autant. Elles ne montrent que des membres noirs, ou le corps d'un rôdeur, dont le rôle est déjà public : ni nom, ni couleur, ni tenue de quelqu'un, donc aucune fausse preuve.
 
 Les demandes refusées ne reçoivent aucune réponse, pour ne rien apprendre à un tricheur.
 

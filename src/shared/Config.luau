@@ -197,6 +197,16 @@ local Config = {
 			rise = -1,
 			glow = 0.3,
 		},
+		-- Souffle du rôdeur.
+		mist = {
+			color = "bfe4f2",
+			size = 1.1,
+			rate = 5,
+			seconds = 1.3,
+			speed = 1.2,
+			rise = 0.6,
+			glow = 0.2,
+		},
 	},
 	outfitPerks = outfitPerks,
 	-- Bois : `places` possibles dans la forêt, dont `piles` avec du bois. Un tas vide laisse sa place
@@ -284,10 +294,10 @@ local Config = {
 	prowlers = {
 		-- Temps entre deux contrôles de la porte du chalet, interdite aux rôdeurs.
 		checkSeconds = 0.2,
+		-- Membres noirs des silhouettes, et du rôdeur sous sa tenue.
 		skinColor = "10121a",
-		skinTransparency = 0.2,
-		-- Contour rouge.
-		look = { outline = "ff3c32", outlineTransparency = 0 },
+		-- Contour bleu glace, qui se voit à travers le brouillard. Le corps garde ses couleurs.
+		look = { outline = "6fdcff", outlineTransparency = 0.15, fillTransparency = 1 },
 	},
 	-- Silhouettes qu'un joueur seul croit voir la nuit, sur son écran seulement. Distances en studs.
 	silhouettes = {
@@ -316,7 +326,7 @@ local Config = {
 		retrySeconds = 1,
 		checkSeconds = 0.25,
 		-- Contour pâle. S'il y a un vrai rôdeur dehors, elle lui ressemble une fois sur deux.
-		look = { outline = "8ca5d2", outlineTransparency = 0.55 },
+		look = { outline = "8ca5d2", outlineTransparency = 0.55, fillTransparency = 0.2 },
 		prowlerShare = 0.5,
 		-- Tête un peu penchée, en degrés.
 		headTilt = 10,

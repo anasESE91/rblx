@@ -1,5 +1,5 @@
 --!strict
--- Tenues des joueurs. Chacune garde des éléments à la couleur du joueur : deux joueurs qui portent la
+-- Tenues des joueurs et corps des rôdeurs. Chaque tenue garde des éléments à la couleur du joueur : deux joueurs qui portent la
 -- même restent faciles à distinguer. Chaque dessin est dans son propre fichier.
 
 local ExplorerLook = require("./ExplorerLook")
@@ -7,6 +7,7 @@ local IceKingLook = require("./IceKingLook")
 local LumberjackLook = require("./LumberjackLook")
 local OutfitPen = require("./OutfitPen")
 local PenguinLook = require("./PenguinLook")
+local ProwlerLook = require("./ProwlerLook")
 local SnowmanLook = require("./SnowmanLook")
 local TrapperLook = require("./TrapperLook")
 local YetiLook = require("./YetiLook")
@@ -25,6 +26,9 @@ local Outfits = {}
 
 -- Tenue gratuite.
 Outfits.lumberjack = { id = "lumberjack", hides = HOOD, pieces = LumberjackLook() } :: Outfit
+
+-- Corps des rôdeurs, mis par `DarkBody`. Il remplace tout l'avatar : il ne cache donc rien.
+Outfits.prowler = { id = "prowler", hides = {}, pieces = ProwlerLook() } :: Outfit
 
 -- Tenues vendues dans la boutique, dans l'ordre affiché.
 Outfits.shop = {

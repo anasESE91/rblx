@@ -127,6 +127,9 @@ function StudioTestPanel.start()
 	addButton("Surprise", function()
 		NetController.request("StudioSurprise")
 	end)
+	addButton("Devenir rôdeur", function()
+		NetController.request("StudioExileMe")
+	end)
 
 	local distanceLabel: TextLabel = createRow("TextLabel", 3)
 	distanceLabel.Parent = frame
