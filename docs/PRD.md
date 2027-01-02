@@ -1,6 +1,6 @@
 # PRD : Remplacé (nom provisoire)
 
-- **Version** : 1.9, du 1er janvier 2027 : des robots complètent les parties à moins de 4 joueurs
+- **Version** : 1.10, du 2 janvier 2027 : 4 joueurs minimum, et plus de robots dans le jeu en ligne
 - **Date** : 31 décembre 2026
 - **Phase** : 1, cadrage, terminée
 
@@ -44,7 +44,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 ## 5. Règles d'une partie
 
 - 4 à 8 joueurs, environ 10 minutes, 3 nuits séparées par de courtes journées.
-- **À moins de 4 joueurs**, des robots complètent la partie jusqu'à 6. Leur nom commence par « Bot ». Ils rapportent du bois, réparent, votent, et peuvent être remplacés, attaquer et être exilés, avec les mêmes règles que les joueurs. Une partie avec des robots rapporte 2 fois moins de points.
+- **À moins de 4 joueurs, la partie ne démarre pas** : l'écran du salon dit combien de joueurs manquent. Les robots essayés le 1er janvier n'étaient pas drôles : ils ne restent que dans Studio, pour tester seul.
 - **La nuit**, il faut sortir chercher du bois et réparer le générateur. Les tâches sont éloignées, donc le groupe doit se séparer.
 - **Le remplacement** : un joueur isolé dehors peut être pris par la tempête. Son corps reste gelé dans la neige et il rejoue aussitôt comme clone, avec la même apparence. Lui seul le sait.
 - **Le froid** : un joueur seul dehors la nuit voit du givre avancer sur son écran et entend son cœur accélérer, pendant 8 secondes. Ensuite, la tempête peut le prendre. Revenir près de quelqu'un ou au chaud arrête tout.
@@ -65,7 +65,7 @@ Les chiffres viennent de sites de statistiques externes qui se contredisent. Auc
 
 1. Le joueur voit la miniature : un ami à côté de lui, et le même ami gelé dans la neige.
 2. Il arrive dans le salon d'attente et comprend le but en moins de 10 secondes, sans long texte. S'il veut en savoir plus, cinq panneaux avec une petite scène en 3D expliquent les règles.
-3. La partie démarre dès que 4 joueurs sont prêts : tout le monde part au chalet. À moins de 4, elle démarre quand tous les présents sont prêts, avec des robots.
+3. La partie démarre dès que 4 joueurs sont prêts : tout le monde part au chalet.
 4. Première nuit : il reçoit une tâche claire et sort.
 5. Soit il revient humain et observe les autres, soit il est remplacé et reçoit son objectif secret.
 6. Quelqu'un trouve un corps gelé. Les soupçons montent, puis le vote a lieu.
@@ -141,7 +141,7 @@ Ces idées iront dans la liste Backlog avec le label « plus tard ».
 | Risque | Gravité | Réponse |
 |---|---|---|
 | Deceive occupe déjà le créneau | Forte | Tout miser sur le corps gelé, visible dès la miniature |
-| Serveurs vides au lancement | Forte | Des robots complètent la partie à moins de 4 joueurs. Parties courtes, invitations d'amis, lancement groupé avec des testeurs |
+| Serveurs vides au lancement : il faut 4 joueurs en même temps | Forte | Parties courtes, invitations d'amis, lancement groupé avec des testeurs à une heure fixée. |
 | Peu de raisons de revenir le lendemain | Forte | Progression dans le MVP, puis nouvelles cartes si le test est bon |
 | Des amis en appel vocal se disent qui est clone | Moyenne | Récompenser la victoire du clone. Impossible à bloquer totalement |
 | Règles trop compliquées pour les plus jeunes | Moyenne | Un seul objectif affiché à la fois, test avec de vrais joueurs |

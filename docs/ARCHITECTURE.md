@@ -85,6 +85,7 @@ tests/               Tests des règles de Domain/
 | `SurpriseService` | 2. Survie | Tire la surprise de la nuit et la lance, avec le bouton de test de Studio |
 | `WeatherService` | Toutes | Jour ou nuit, écrit dans l'attribut `Weather` de `Lighting` |
 | `PositionService` | Toutes | Position des joueurs, dedans ou dehors, et trajets entre le salon et le chalet |
+| `MapLights` | 2. Survie | Lampes, fenêtres et lanternes de la carte : allumées la nuit, éteintes le jour |
 | `MovementService` | Toutes | Refuse les déplacements impossibles d'un tricheur |
 | `PeopleService` | Toutes | Joueurs et robots réunis, pour les règles communes |
 | `BotService` | 1. Boucle de partie | Robots : ce qu'ils voient et ce qu'ils font. `BotBody` crée leur personnage, `BotWalker` les fait marcher |
@@ -95,7 +96,7 @@ tests/               Tests des règles de Domain/
 ```mermaid
 stateDiagram-v2
     [*] --> Salon
-    Salon --> Intro : 4 joueurs prêts, ou tous les présents
+    Salon --> Intro : 4 joueurs prêts
     Intro --> Nuit
     Nuit --> Jour : nuits 1 et 2
     Jour --> Nuit : fin du vote
@@ -131,10 +132,12 @@ stateDiagram-v2
 - Un joueur qui quitte ne compte plus. S'il reste moins de 2 joueurs, la partie s'arrête et tout le monde revient au salon.
 - Toutes les durées sont dans `src/shared/Config.luau`.
 - Quand 4 joueurs sont prêts, **tous les présents jouent**, même ceux qui n'ont pas appuyé sur « Prêt ».
-- **À moins de 4**, la partie démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 6. Elle s'arrête quand le dernier vrai joueur part.
+- **À moins de 4**, la partie ne démarre pas, et l'écran du salon dit combien de joueurs manquent. La règle est dans `Domain/Lobby`.
+- **Dans Studio seulement**, elle démarre dès que tous les présents sont prêts, et des robots la complètent jusqu'à 4. Elle s'arrête quand le dernier vrai joueur part.
 
 ### Robots
 
+- Il n'y en a que dans Studio, pour tester une partie seul.
 - Un robot est une `Person`, comme un joueur : un numéro, un nom et un personnage. Son numéro est négatif, à partir de -1001. Il n'a ni message, ni sauvegarde, ni achat.
 - **Ses actions passent par les mêmes fonctions que celles des joueurs** (`WoodService.take`, `SurvivalService.feedFire` et `repair`, `ReplacementService.attack`, `VoteService.cast`), avec les mêmes contrôles de phase, de distance et de témoins.
 - **Ses décisions** sont dans `Domain/BotBrain`, sans Roblox. Il ne sait que ce qu'un joueur saurait à sa place : les gens à moins de 60 studs, son propre rôle, et les corps gelés près desquels il est passé. Il reconnaît une victime 6 fois sur 10.
@@ -169,7 +172,7 @@ Magasin `PlayerProfile`, clé `u_<userId>` :
 
 Magasin ordonné `Wins`, clé `<userId>` : nombre de victoires, humain et clone confondus. Il est recopié depuis le profil à chaque arrivée et à chaque victoire, et sert seulement à trouver les 10 meilleurs joueurs. On classe par victoires et non par points, pour qu'un bonus payant ne fasse monter personne.
 
-- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total. Une partie avec des robots en rapporte 2 fois moins.
+- **Points** : 50 par partie finie, 50 de plus en cas de victoire. Le bonus « Double points » double ce total.
 - **Achats** : ils ne sont pas enregistrés ici. Roblox les garde, et le serveur les redemande à chaque connexion.
 - **Écriture** : une fois en fin de partie, avec `UpdateAsync`, qui ajoute des points au lieu de remplacer la valeur. Deux serveurs ne peuvent donc pas effacer la progression l'un de l'autre.
 - **Panne** : le joueur joue quand même. Ses gains attendent dans la mémoire du serveur, avec un nouvel essai toutes les 30 secondes, même après son départ, et jusqu'à l'arrêt du serveur.
@@ -198,7 +201,7 @@ Le temps d'appui est compté par l'appareil du joueur, donc un tricheur peut le 
 
 | Message | Destinataire | Contenu |
 |---|---|---|
-| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, robots à venir |
+| `MatchState` | Tous | Phase, numéro de nuit, heure de fin, joueurs prêts, joueurs manquants, robots à venir |
 | `PrivateRole` | **Joueur concerné seulement** | Son rôle, et pour un clone l'heure de sa prochaine attaque |
 | `VoteState` | Tous | Qui peut être visé, qui a voté mais pas pour qui, puis le résultat sans dire si l'exilé était un clone |
 | `Ranking` | Tous, au salon ou en fin de partie | Nom et nombre de victoires des 10 meilleurs joueurs |
@@ -241,7 +244,7 @@ Liste relue avec la carte 20. `tests/Confidentiality.spec.luau` refuse tout ajou
 
 | Élément visible par tous | Contenu | Trahit un rôle ? |
 |---|---|---|
-| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, robots à venir | Non. Il ne part pas au moment d'un remplacement |
+| Message `MatchState` | Phase, nuit, heure de fin, joueurs prêts, joueurs manquants, robots à venir | Non. Il ne part pas au moment d'un remplacement |
 | Message `VoteState` | Joueurs à viser, qui a voté, nom de l'exilé | Non. Les cibles sont secrètes |
 | Message `Ranking` | Meilleurs joueurs et leurs victoires | Non. Il n'est envoyé à tous qu'au salon ou à l'écran de fin, quand les rôles sont déjà révélés. Un joueur qui arrive en pleine partie reçoit celui d'avant la partie |
 | Message `MatchResult` | Toute l'histoire | Oui, mais seulement à l'écran de fin |

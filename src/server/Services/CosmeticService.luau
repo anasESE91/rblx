@@ -90,7 +90,9 @@ local function update(person: Person)
 	light.Color = lamp.Color
 	LampModel.dress(lamp, equipped)
 	local areOut = SurpriseService.areLampsOut()
-	lamp.Material = if areOut then Enum.Material.SmoothPlastic else Enum.Material.Neon
+	-- Au salon, elle brille sans éclairer : le joueur voit celle qu'il choisit.
+	local isBright = (isNight or MatchService.getPhase() == "lobby") and not areOut
+	lamp.Material = if isBright then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	LampModel.setLit(lamp, isNight and not areOut)
 end
 

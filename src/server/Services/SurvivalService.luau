@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Fire = require(ServerScriptService.Server.Domain.Fire)
 local Generator = require(ServerScriptService.Server.Domain.Generator)
+local MapLights = require(ServerScriptService.Server.Services.MapLights)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local OutfitPerks = require(ReplicatedStorage.Shared.OutfitPerks)
 local MovementService = require(ServerScriptService.Server.Services.MovementService)
@@ -34,12 +35,6 @@ local glow = firePoint:WaitForChild("Glow") :: PointLight
 local engine =
 	map:WaitForChild("Props"):WaitForChild("Generator"):WaitForChild("Engine") :: BasePart
 local smoke = engine:WaitForChild("Smoke") :: Smoke
-local lamps: { BasePart } = {}
-for _, item in map:WaitForChild("Chalet"):GetChildren() do
-	if item.Name == "Lamp" and item:IsA("BasePart") then
-		table.insert(lamps, item)
-	end
-end
 
 local random = Random.new()
 local fireLevel = Config.fire.max
@@ -63,17 +58,10 @@ local function setFire(level: number)
 	glow.Brightness = 0.6 + 1.4 * share
 end
 
--- Lampes du chalet, éteintes par une panne ou par une surprise.
+-- Une panne ou une surprise éteint les lampes du chalet.
 local function updateLamps()
-	local areLit = not isBroken and not SurpriseService.areLampsOut()
-	for _, lamp in lamps do
-		lamp.Material = if areLit then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		for _, light in lamp:GetChildren() do
-			if light:IsA("PointLight") then
-				light.Enabled = areLit
-			end
-		end
-	end
+	local isNight = MatchService.getPhase() == "night"
+	MapLights.set(isNight, not isBroken and not SurpriseService.areLampsOut())
 end
 
 -- La panne se voit de partout : lampes du chalet éteintes et fumée au générateur.

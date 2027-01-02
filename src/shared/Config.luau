@@ -71,12 +71,8 @@ local Config = {
 		min = 4,
 		max = 8,
 	},
-	-- Robots qui complètent une partie à moins de `players.min` joueurs.
+	-- Robots qui complètent une partie jusqu'à `players.min`, dans Studio seulement.
 	bots = {
-		-- Nombre de participants, joueurs compris.
-		fillTo = 6,
-		-- Points de fin de partie par rapport à une partie entre joueurs.
-		xpFactor = 0.5,
 		-- Niveau du feu au-dessus duquel ils se reposent, et en dessous duquel ils repartent.
 		restAbove = 65,
 		workBelow = 45,
@@ -370,6 +366,8 @@ local Config = {
 		range = 14,
 		brightness = 1,
 	},
+	-- Lampes, fenêtres et lanternes de la carte quand elles sont éteintes.
+	lightOffColor = "8f9aa6",
 	-- Couleurs de lampe, débloquées par niveau. La première est celle de départ.
 	cosmetics = {
 		{ id = "amber", level = 1, color = "ffaa46" },
